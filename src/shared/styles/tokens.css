@@ -1,0 +1,93 @@
+/* ==========================================================================
+   ChessNoob Design System — Calm Craftsmanship (90-8-2 Rule)
+   Light Mode Default: Warm Paper | Dark Mode: Soft Slate (No Pure Black/White)
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+  /* 90% Neutral Canvas & Surfaces */
+  --bg-canvas: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efece4;
+  --bg-sidebar: #f2efe8;
+  --border-hairline: #e5e1d8;
+  --border-strong: #d3cdc0;
+
+  /* Ink Typography (~11:1 contrast) */
+  --text-primary: #1c2430;
+  --text-secondary: #5b6574;
+  --text-muted: #86909e;
+  --text-on-accent: #ffffff;
+
+  /* 8% Single Forest Emerald Accent */
+  --accent-primary: #2c7a57;
+  --accent-hover: #236346;
+  --accent-soft: #e6f2ec;
+  --accent-border: #b8dac9;
+
+  /* 2% Semantic States */
+  --state-ok: #1e8e5a;
+  --state-ok-soft: #e7f6ee;
+  --state-err: #c94444;
+  --state-err-soft: #fbecec;
+  --state-gold: #c6841d;
+  --state-gold-soft: #fbf3e4;
+  --state-blue: #3b72b2;
+  --state-blue-soft: #ebf2fa;
+
+  /* Soft Craft Shadows */
+  --shadow-card: 0 2px 8px rgba(28, 36, 48, 0.045);
+  --shadow-float: 0 8px 24px rgba(28, 36, 48, 0.11);
+  --shadow-node: 0 4px 0 rgba(28, 36, 48, 0.12);
+  --shadow-node-accent: 0 4px 0 #1f5a3f;
+
+  /* Typography */
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Radii (8pt Grid) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --sidebar-width: 224px;
+  --header-height: 52px;
+  --bottom-nav-height: 62px;
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #16191f;
+  --bg-surface: #20242d;
+  --bg-subtle: #282d38;
+  --bg-sidebar: #1a1e26;
+  --border-hairline: #2e3442;
+  --border-strong: #3d4557;
+
+  --text-primary: #e3e6ec;
+  --text-secondary: #9ca4b4;
+  --text-muted: #6f7787;
+  --text-on-accent: #ffffff;
+
+  --accent-primary: #3fa375;
+  --accent-hover: #4bb483;
+  --accent-soft: rgba(63, 163, 117, 0.14);
+  --accent-border: rgba(63, 163, 117, 0.34);
+
+  --state-ok: #34b37a;
+  --state-ok-soft: rgba(52, 179, 122, 0.14);
+  --state-err: #e56b6b;
+  --state-err-soft: rgba(229, 107, 107, 0.14);
+  --state-gold: #e5a93c;
+  --state-gold-soft: rgba(229, 169, 60, 0.14);
+  --state-blue: #6aa0de;
+  --state-blue-soft: rgba(106, 160, 222, 0.14);
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-node: 0 4px 0 rgba(0, 0, 0, 0.35);
+  --shadow-node-accent: 0 4px 0 #266f4d;
+}
