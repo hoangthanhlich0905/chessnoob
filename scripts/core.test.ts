@@ -1,5 +1,5 @@
-import { guideStory, welcomeStory } from '@content/guides/stories'
-import { tourStops } from '@content/guides/help'
+import { guideKey, guideStory, welcomeStory } from '@content/guides/stories'
+import { help, tourStops } from '@content/guides/help'
 import { boardPractice } from '@engine/board-practice'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -13,15 +13,32 @@ import { feedback, branchStart, initial } from '@engine/opening-drill.engine'
 import { generate, bank } from '@engine/exam.engine'
 import { Chess } from 'chess.js'
 const ts = await Promise.all(defs.map(load))
-test('Mỗi học phần đều có đủ mục tiêu, ví dụ và cách luyện', () => {
+test('Mỗi học phần đều có đủ mục tiêu, ví dụ và cách luyện; hướng dẫn khai cuộc viết chung', () => {
   assert.equal(welcomeStory.length, 7)
-  for (const id of [...ts.map((t) => t.id), 'basics', 'personal']) {
+  const keys = [...new Set([...ts.map(guideKey), 'basics', 'personal'])]
+  for (const id of keys) {
     const scenes = guideStory(id)
     assert.deepEqual(
       scenes.map((s) => s.kicker),
       ['Mục tiêu', 'Ví dụ trên bàn', 'Cách luyện'],
     )
     assert.equal(typeof scenes[1].art, 'object')
+  }
+  // Mọi khai cuộc chính thức (trắng/đen) dùng chung bộ giới thiệu tổng quát 'openings'
+  for (const t of ts.filter((x) => x.side)) assert.equal(guideKey(t), 'openings')
+  // Hướng dẫn Tour/Help, Welcome slides và slide Khai cuộc không nhắc riêng Khai cuộc Ý
+  const specificRe = /Khai cuộc Ý|khai cuộc Ý|Giuoco Pianissimo|Fried Liver/i
+  for (const [k, tip] of Object.entries(help)) {
+    assert(
+      !specificRe.test(tip.title + ' ' + tip.meaning + ' ' + tip.action),
+      'help.' + k + ' còn gắn riêng vào một khai cuộc cụ thể',
+    )
+  }
+  for (const f of [...welcomeStory, ...guideStory('openings')]) {
+    assert(
+      !specificRe.test(f.title + ' ' + f.body),
+      'Slide ' + f.title + ' còn gắn riêng vào Khai cuộc Ý',
+    )
   }
   assert.equal(tourStops.length, new Set(tourStops.map((s) => s.topic)).size)
 })
@@ -352,4 +369,29 @@ test('Không còn bài tập trùng lặp, lý thuyết đủ cấu trúc 2000+,
     ),
     [4, 3, 2],
   )
+})
+test('100% nước đi trong khai cuộc và PGN cá nhân đều có minh họa trực quan hợp lệ', () => {
+  for (const s of sources(ts.filter((x) => x.side))) {
+    for (const v of s.lesson.lines ?? []) {
+      for (const m of v.moves) {
+        assert(
+          m.visuals && m.visuals.length > 0,
+          s.lesson.id + ' thiếu visuals ở nước ' + m.san,
+        )
+        assert(
+          m.visuals.some((x) => Boolean(x.label)),
+          s.lesson.id + ' thiếu nhãn chú giải ở nước ' + m.san,
+        )
+      }
+    }
+  }
+  const custom = imported({
+    id: 'test-pgn',
+    side: 'white',
+    title: 'PGN thử',
+    pgn: '1. d4 d5 2. c4 {Tấn công trung tâm d5}',
+  })
+  const moves = custom.units[0].lessons[0].lines![0].moves
+  assert(moves.every((m) => (m.visuals?.length ?? 0) > 0))
+  assert(moves[2].visuals!.some((x) => x.to === 'd5'))
 })

@@ -28,7 +28,7 @@ export const help = {
   wings: tip(
     'Tách riêng khai cuộc bên Trắng và bên Đen',
     'Cầm Trắng và cầm Đen có cách đánh khác hẳn nhau, nên ChessNoob tách riêng lộ trình, tiến độ và lịch ôn độc lập cho từng bên.',
-    'Chọn màu quân muốn luyện, mở Khai cuộc Ý rồi đi từng nước có giải thích trước khi sang chế độ Luyện thuộc.',
+    'Chọn màu quân muốn luyện, mở một bộ khai cuộc trong kho rồi học từng nước có mũi tên, ô nổi bật và giải thích trước khi sang chế độ Luyện thuộc.',
   ),
   pgn: tip(
     'Tự nhập khai cuộc riêng bằng PGN',
@@ -97,7 +97,7 @@ export const help = {
   ),
   drill: tip(
     'Học từng nước vs. Luyện thuộc biến',
-    'Ở "Học từng nước", có mũi tên và giải thích lý do từng nước đi. Sang "Luyện thuộc", mũi tên sẽ ẩn đi để bạn tự đánh lại toàn bộ biến từ trí nhớ.',
+    'Ở "Học từng nước", bàn cờ trực quan hóa mũi tên nước đi cùng các ô bị đe dọa, bảo vệ hay tuyến xoay quân kèm lời giải thích. Sang "Luyện thuộc", gợi ý ẩn đi để bạn tự đánh lại toàn biến từ trí nhớ.',
     'Nếu đi sai vào bẫy, bàn cờ sẽ chiếu ngay đòn phản công để bạn hiểu bản chất và không mắc lại nữa.',
   ),
   report: tip(

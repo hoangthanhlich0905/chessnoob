@@ -7,8 +7,9 @@ import { feedback, initial, branchStart } from '@engine/opening-drill.engine'
 import { play, arrow, pieceNames } from '@engine/chess-core'
 import { edit } from '@engine/storage.db'
 import { best, stop } from '@engine/stockfish.service'
+import { inferOpeningVisuals } from '@content/openings/visuals'
 import { Chess } from 'chess.js'
-import type { OpeningVariation } from '@models/opening.types'
+import type { OpeningVariation, OpeningVisual } from '@models/opening.types'
 import type { ArrowShape } from '@models/chess.types'
 import { Lightbulb, RotateCcw, FastForward } from 'lucide-react'
 
@@ -24,6 +25,19 @@ function lastMoveFrom(
     return last ? [last.from, last.to] : undefined
   } catch {
     return undefined
+  }
+}
+
+function demoVisuals(baseFen: string, demo: string[]): OpeningVisual[] {
+  if (!demo.length) return []
+  try {
+    const prev = play(demo.slice(0, -1), baseFen)
+    const before = new Chess(prev.fen())
+    const after = new Chess(prev.fen())
+    const move = after.move(demo.at(-1)!)
+    return inferOpeningVisuals(before, after, move, '')
+  } catch {
+    return []
   }
 }
 
@@ -55,7 +69,9 @@ export function Drill({
     [wrong, set] = useState(''),
     [demo, run] = useState<string[]>([]),
     [busy, wait] = useState(false),
-    [msg, notify] = useState('')
+    [msg, notify] = useState(''),
+    [showVisuals, setShowVisuals] = useState(true),
+    [activeVisual, setActiveVisual] = useState<number | null>(null)
   const moves = v.moves,
     step = moves[i],
     n = p.settings.depth
@@ -67,6 +83,9 @@ export function Drill({
     lastMove = lastMoveFrom(v.startFen, [...prefixSans, ...demo]),
     reaction = wrong ? feedback(step, wrong) : undefined
   useEffect(() => () => stop(), [])
+  useEffect(() => {
+    setActiveVisual(null)
+  }, [i, drill, v.id])
   const mark: ArrowShape[] = demo.length
     ? [
         arrow(
@@ -80,10 +99,16 @@ export function Drill({
       : hint >= 2
         ? [[arrow(base, step.san)[0], '', 'blue']]
         : []
+  const visuals: OpeningVisual[] = demo.length
+    ? demoVisuals(base, demo)
+    : (!drill && showVisuals) || (drill && hint >= 3)
+      ? (step.visuals ?? [])
+      : []
   async function answer(san: string) {
     set(san)
     notify('')
     h(0)
+    setActiveVisual(null)
     const r = feedback(step, san)
     if (r.kind === 'good') {
       set('')
@@ -155,6 +180,8 @@ export function Drill({
         lastMove={lastMove}
         move={busy ? undefined : answer}
         marks={mark}
+        visuals={visuals}
+        activeVisual={!drill && !demo.length ? activeVisual : null}
       />
       <div className="panel stack moveGuide">
         <div className="tabs split">
@@ -225,6 +252,13 @@ export function Drill({
           <OpeningLearnView
             step={step}
             busy={busy}
+            showVisuals={showVisuals}
+            toggleVisuals={() => {
+              setShowVisuals((x) => !x)
+              setActiveVisual(null)
+            }}
+            activeVisual={activeVisual}
+            setActiveVisual={setActiveVisual}
             trap={(san, line) => {
               set(san)
               replay(san, line)

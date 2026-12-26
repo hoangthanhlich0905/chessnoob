@@ -26,15 +26,29 @@ const pair = board(
   'Một nước, hai mục tiêu',
   ['d8', 'h8'],
 )
-const italian = board('', 'e4 e5 Nf3 Nc6 Bc4', 'Tượng c4 nhắm vào f7', ['f7'])
 const bothSides: Diagram = {
-  ...board('', 'e4 e5 Nf3 Nc6 Bc4 Bc5', 'Tượng đen nhắm vào f2', ['f2']),
-  changeSide: { after: 5, label: italian.label, targets: ['f7'] },
+  ...board(
+    '',
+    'd4 Nf6 c4 e6 Nc3 Bb4',
+    'Đen ghim Mã c3, phản kích trung tâm',
+    ['c3'],
+  ),
+  changeSide: {
+    after: 5,
+    label: 'Trắng chiếm trung tâm d4–c4',
+    targets: ['d5', 'e4'],
+  },
 }
-const response = board(
-  'e4 e5 Nf3 Nc6 Bc4',
-  'Bc5 c3 Nf6',
-  'Đen gây sức ép lên e4',
+const openingPin = board(
+  'd4 d5 c4 e6 Nc3 Nf6',
+  'Bg5',
+  'Tượng g5 ghim Mã f6, ép trung tâm d5',
+  ['f6', 'd8'],
+)
+const openingCounter = board(
+  'e4 c5 Nf3 d6 d4',
+  'cxd4 Nxd4 Nf6',
+  'Đen phản công trung tâm, ép tốt e4',
   ['e4'],
   'black',
 )
@@ -52,13 +66,18 @@ const defend = board(
   [],
   'black',
 )
-const pressure = board(
-  'e4 e5 Bc4 Nc6 Qh5',
-  'Nf6 Qxf7#',
-  'Hậu và tượng phối hợp',
-  ['e8'],
+const threatCheck = board(
+  'r1bq1rk1/ppp2ppp/2n2n2/3p4/1b1P4/2NB1N2/PPP2PPP/R1BQ1RK1 b - - 0 8',
+  'Bg4',
+  'Đọc ngay đe dọa ghim Mã f3',
+  ['f3', 'd1'],
+  'black',
 )
-const shelter = board('e4 e5 Nf3 Nc6 Bc4 Bc5', 'O-O', 'Vua về g1, xe sang f1')
+const shelter = board(
+  'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6',
+  'O-O',
+  'Vua về g1, Xe sẵn sàng cột e',
+)
 const blockade = board(
   '6k1/pp3ppp/5n2/8/3P4/8/PP3PPP/6K1 b - - 0 1',
   'Nd5',
@@ -67,10 +86,10 @@ const blockade = board(
   'black',
 )
 const duo = board(
-  'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6',
-  'd4 exd4 cxd4',
-  'Hai tốt cùng giữ trung tâm',
-  ['c5', 'e5'],
+  'e4 c6 d4 d5 exd5 cxd5',
+  'c4',
+  'Đòn bẩy c4 đánh vào trung tâm d5',
+  ['d5'],
 )
 const leap = board(
   '7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1',
@@ -90,17 +109,16 @@ const opera = board(
   ['e8'],
 )
 const quiet = board(
-  'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Ba7 Re1 O-O',
+  'd4 d5 c4 e6 Nc3 Nf6 Nf3 Be7',
   'h3',
   'Tốt h3 kiểm soát g4',
   ['g4'],
 )
-const chase = board(
-  'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5',
-  'd5 exd5 Na5',
-  'Mã a5 đuổi tượng',
-  ['c4'],
-  'black',
+const calcLine = board(
+  'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6',
+  'Bg5 e6 f4',
+  'Tính trước chuỗi 3 nước chủ động',
+  ['e5'],
 )
 const twin = board(
   '6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1',
@@ -130,7 +148,7 @@ export const welcomeStory: Frame[] = [
   scene(
     'Kho khai cuộc',
     'Hiểu rõ từng nước cho cả Trắng và Đen',
-    'Không còn học vẹt thuộc lòng: mỗi nước đi đều có giải thích ý đồ và cạm bẫy, sau đó bạn tự đánh lại toàn biến. Tiến độ bên Trắng và bên Đen tách riêng hoàn toàn.',
+    'Không còn học vẹt thuộc lòng: mỗi nước đi đều trực quan hóa các ô ảnh hưởng, mối đe dọa và cạm bẫy kèm lời giải thích, sau đó bạn tự đánh lại toàn biến. Tiến độ bên Trắng và bên Đen tách riêng hoàn toàn.',
     bothSides,
   ),
   scene(
@@ -191,7 +209,7 @@ const courses: Record<string, Intro> = {
     defend,
     'Quét bàn cờ thực chiến từng bước',
     'Bạn sẽ trực tiếp tìm quân bị treo, nước chiếu – ăn – dọa mạnh nhất và chọn cách phòng thủ chuẩn trên bàn cờ. Đi sai sẽ có phân tích cụ thể để sửa ngay thói quen nghĩ.',
-    pressure,
+    threatCheck,
   ],
   'opening-principles': [
     'Khai cuộc chắc mà không cần học vẹt',
@@ -246,7 +264,7 @@ const courses: Record<string, Intro> = {
     fork,
     'Rèn tầm nhìn 60 giây & tính mù theo từng lớp',
     'Bạn sẽ luyện đọc tọa độ siêu tốc trong 60 giây, lọc nước ứng viên, đảo thứ tự nước đi và thử sức với bài tính mù (đọc dãy nước, ẩn biến rồi tự đánh lại từ trí nhớ).',
-    chase,
+    calcLine,
   ],
   endgames: [
     'Chốt hạ ván thắng và cứu hòa lúc nguy khốn',
@@ -270,34 +288,23 @@ const courses: Record<string, Intro> = {
     'Ở từng bước ngoặt quan trọng của ván mẫu, bạn sẽ tự suy nghĩ và đi nước của mình trước, sau đó đối chiếu với nước đi thực tế của Đại kiện tướng cùng lời giải thích cặn kẽ.',
     center,
   ],
-  'italian-white': [
-    'Vũ khí khai cuộc sắc bén cho bên Trắng',
-    'Khai cuộc Ý vừa dễ nắm ý đồ, vừa đủ chiều sâu để bạn đánh tự tin từ mức phong trào cho đến tận 2000+ Elo. Trọn bộ 9 chương gồm cả thế chậm Giuoco Pianissimo, đòn Ng5 và các gambit uy lực.',
-    italian,
-    'Tượng c4 nhắm thẳng điểm yếu tử huyệt f7',
-    'Ngay nước thứ 3, Tượng c4 đã tạo sức ép trực diện lên ô f7 — nơi yếu nhất cạnh Vua Đen. Nếu Đen xử lý hời hợt, Trắng có thể phối hợp Hậu và Tượng dứt điểm ván cờ cực sớm.',
-    pressure,
-    'Hiểu ý đồ từng nước rồi luyện đánh thuộc biến',
-    'Mỗi bài có 2 bước: "Học từng nước" (có mũi tên và giải thích lý do) rồi chuyển sang "Luyện thuộc" (tự đánh từ đầu đến cuối biến; đi nhầm vào bẫy sẽ xem ngay phản đòn để nhớ chắc).',
-    shelter,
-  ],
-  'italian-black': [
-    'Cầm Đen tự tin phản công trước khai cuộc Ý',
-    'Khi cầm Đen, Khai cuộc Ý là thế cờ bạn sẽ đụng độ thường xuyên nhất. Học phần 6 chương này giúp bạn không còn bị ép sân hay dính bẫy Fried Liver, mà biết cách giật lại trung tâm và phản công.',
-    response,
-    'Phản đòn ngay khi Trắng lao Mã lên g5',
-    'Thay vì co cụm đỡ f7 bị động, Đen đẩy d5 cắt đường Tượng rồi nhảy Mã a5 đuổi thẳng Tượng c4 để giành thế chủ động. Biết bài đáp chuẩn giúp bạn biến thế bị công thành cơ hội phản kích.',
-    chase,
-    'Tập phản xạ theo góc nhìn bên Đen',
-    'Bàn cờ xoay về phía quân Đen và lưu tiến độ độc lập. Bạn học rõ lý do từng phương án chống đòn, sau đó sang chế độ Luyện thuộc để tự hóa giải mọi biến chính lẫn gambit của Trắng.',
-    defend,
+  openings: [
+    'Xây dựng hệ thống khai cuộc chủ động cho hai bên',
+    'Thay vì học vẹt từng chuỗi nước rời rạc, Kho khai cuộc giúp bạn nắm trọn ý đồ chiến lược, cấu trúc quân và cạm bẫy cho cả Trắng lẫn Đen — áp dụng thống nhất cho mọi bộ khai cuộc trong kho.',
+    bothSides,
+    'Nhìn rõ ô ảnh hưởng, mối đe dọa và kế hoạch',
+    'Mỗi nước đi đều được trực quan hóa ngay trên bàn cờ: mũi tên xanh lá chỉ nước đi, màu đỏ đánh dấu mục tiêu và đe dọa, xanh dương chỉ ô kiểm soát và màu vàng gợi mở tuyến kế hoạch dài hạn.',
+    openingPin,
+    'Học từng nước rồi luyện thuộc từ điểm rẽ nhánh',
+    'Bắt đầu ở chế độ Học từng nước để hiểu bản chất và mô phỏng bẫy, sau đó sang Luyện thuộc để tự đánh lại từ trí nhớ. Với các nhánh sâu, hệ thống tự nhảy tới điểm rẽ nhánh và tách riêng lịch ôn hai bên.',
+    openingCounter,
   ],
   personal: [
     'Biến biên bản riêng thành kho bài luyện thuộc',
     'Ngoài các khai cuộc có sẵn, bạn có thể nhập bất kỳ biên bản PGN nào mình thích để luyện phản xạ trên ChessNoob — giữ nguyên toàn bộ nhánh biến và ghi chú cá nhân của bạn.',
     'path',
     'Tự động tách nhánh kèm mũi tên & ghi chú',
-    'Hệ thống đọc toàn bộ các nhánh phụ trong tệp PGN bạn đưa vào, hiển thị mũi tên chỉ nước đi cùng phần chú thích của chính bạn ngay cạnh bàn cờ để ôn lại cực nhanh.',
+    'Hệ thống đọc toàn bộ các nhánh phụ trong tệp PGN bạn đưa vào, hiển thị mũi tên, ô ảnh hưởng cùng phần chú thích của chính bạn ngay cạnh bàn cờ để ôn lại cực nhanh.',
     center,
     'Học theo mũi tên rồi luyện thuộc ngắt quãng',
     'Xem qua biến ở chế độ Học từng nước cho quen ý đồ, rồi chuyển sang Luyện thuộc để tự đánh lại không cần gợi ý. Lịch ôn tập tự động nhắc lại đúng các nhánh bạn dễ quên.',
@@ -305,7 +312,9 @@ const courses: Record<string, Intro> = {
   ],
 }
 export function guideKey(t: Track) {
-  return t.group === 'Cá nhân' ? 'personal' : t.id
+  if (t.group === 'Cá nhân') return 'personal'
+  if (t.side) return 'openings'
+  return t.id
 }
 export function guideStory(id: string): Frame[] {
   const x = courses[id]

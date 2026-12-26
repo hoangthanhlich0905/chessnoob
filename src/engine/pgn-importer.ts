@@ -3,6 +3,7 @@ import { Chess } from 'chess.js'
 import type { PersonalPack, OpeningMoveStep } from '@models/opening.types'
 import type { Track } from '@models/track.types'
 import { turn } from './chess-core'
+import { inferOpeningVisuals } from '@content/openings/visuals'
 export function imported(pack: PersonalPack): Track {
   const { id, title, side, pgn } = pack
   if (pgn.length > 500000) throw Error('Hãy chia nhỏ tệp PGN.')
@@ -22,8 +23,10 @@ export function imported(pack: PersonalPack): Track {
         (n) => new Chess(fen).move(n.data.san).san,
       )
       for (const [index, child] of node.children.entries()) {
-        const c = new Chess(fen),
-          san = c.move(child.data.san).san
+        const before = new Chess(fen),
+          c = new Chess(fen),
+          move = c.move(child.data.san),
+          san = move.san
         const goal =
           [
             ...(child.data.startingComments ?? []),
@@ -35,6 +38,7 @@ export function imported(pack: PersonalPack): Track {
             san,
             goal,
             thinking: goal,
+            visuals: inferOpeningVisuals(before, c, move, goal),
             actor: turn(fen) === side ? 'user' : 'opponent',
             acceptableAlternatives: options
               .filter((_, j) => j !== index)

@@ -1,4 +1,5 @@
 import { Chessground } from '@lichess-org/chessground'
+import type { DrawShape } from '@lichess-org/chessground/draw'
 import type { Key } from '@lichess-org/chessground/types'
 import '@lichess-org/chessground/assets/chessground.base.css'
 import '@shared/styles/pieces.css'
@@ -8,7 +9,127 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { PromotionPicker } from './PromotionPicker'
 import { turn } from '@engine/chess-core'
 import type { Side, ArrowShape } from '@models/chess.types'
+import type {
+  OpeningVisual,
+  OpeningVisualBadge,
+  OpeningVisualKind,
+} from '@models/opening.types'
 import { read } from '@engine/storage.db'
+
+const VISUAL_COLORS: Record<OpeningVisualKind, string> = {
+  threat: '#cf3325',
+  control: '#1b5ec2',
+  plan: '#d47f00',
+}
+
+const KIND_PRIORITY: Record<OpeningVisualKind, number> = {
+  threat: 3,
+  control: 2,
+  plan: 1,
+}
+
+function badgeGlyph(badge: OpeningVisualBadge) {
+  switch (badge) {
+    case 'x':
+      return '<circle cx="80" cy="20" r="7.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M80 9v4M80 27v4M69 20h4M87 20h4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+    case '!':
+      return '<path d="M80 11v10.5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="80" cy="27.2" r="2.2" fill="#fff"/>'
+    case 'shield':
+      return '<path d="M80 10.5l7.5 3v5.4c0 4.8-3.1 8.4-7.5 10.3-4.4-1.9-7.5-5.5-7.5-10.3v-5.4z" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"/>'
+    case 'star':
+      return '<path d="M80 10.5l2.7 5.6 6.2.9-4.5 4.3 1.1 6.1L80 24.5l-5.5 2.9 1.1-6.1-4.5-4.3 6.2-.9z" fill="#fff"/>'
+    default:
+      return `<text x="80" y="25.5" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" font-family="Manrope, system-ui, sans-serif">${badge}</text>`
+  }
+}
+
+function buildVisualShapes(
+  visuals: OpeningVisual[],
+  activeVisual?: number | null,
+): DrawShape[] {
+  if (!visuals.length) return []
+  const shapes: DrawShape[] = []
+  const focused =
+    activeVisual !== undefined &&
+    activeVisual !== null &&
+    activeVisual >= 0 &&
+    activeVisual < visuals.length
+
+  // 1. Highlight nền ô nằm DƯỚI quân cờ (mỗi ô chỉ tô 1 lần theo mức ưu tiên).
+  const squareLayer = new Map<
+    string,
+    { kind: OpeningVisualKind; dim: boolean }
+  >()
+  visuals.forEach((v, idx) => {
+    const dim = focused && idx !== activeVisual
+    const prev = squareLayer.get(v.to)
+    if (
+      !prev ||
+      (prev.dim && !dim) ||
+      (prev.dim === dim && KIND_PRIORITY[v.kind] > KIND_PRIORITY[prev.kind])
+    ) {
+      squareLayer.set(v.to, { kind: v.kind, dim })
+    }
+  })
+
+  for (const [sq, info] of squareLayer.entries()) {
+    const color = VISUAL_COLORS[info.kind]
+    const fillOpacity = info.dim ? 0.12 : 0.28
+    const strokeOpacity = info.dim ? 0.25 : 0.72
+    shapes.push({
+      orig: sq as Key,
+      below: true,
+      customSvg: {
+        center: 'orig',
+        html: `<rect x="4" y="4" width="92" height="92" rx="11" fill="${color}" fill-opacity="${fillOpacity}" stroke="${color}" stroke-width="5" stroke-opacity="${strokeOpacity}"/>`,
+      },
+    })
+  }
+
+  // 2. Mũi tên ảnh hưởng (tấn công / kiểm soát / tuyến kế hoạch).
+  visuals.forEach((v, idx) => {
+    if (!v.from || v.from === v.to) return
+    const dim = focused && idx !== activeVisual
+    shapes.push({
+      orig: v.from as Key,
+      dest: v.to as Key,
+      brush: dim ? v.kind + 'Dim' : v.kind,
+    })
+  })
+
+  // 3. Ký hiệu huy hiệu góc trên-phải ô mục tiêu (mỗi ô tối đa 1 huy hiệu).
+  const badgeLayer = new Map<
+    string,
+    { kind: OpeningVisualKind; badge: OpeningVisualBadge; dim: boolean }
+  >()
+  visuals.forEach((v, idx) => {
+    if (!v.badge) return
+    const dim = focused && idx !== activeVisual
+    const prev = badgeLayer.get(v.to)
+    if (
+      !prev ||
+      (prev.dim && !dim) ||
+      (prev.dim === dim && KIND_PRIORITY[v.kind] > KIND_PRIORITY[prev.kind])
+    ) {
+      badgeLayer.set(v.to, { kind: v.kind, badge: v.badge, dim })
+    }
+  })
+
+  for (const [sq, info] of badgeLayer.entries()) {
+    const color = VISUAL_COLORS[info.kind]
+    const opacity = info.dim ? 0.32 : 0.98
+    shapes.push({
+      orig: sq as Key,
+      customSvg: {
+        center: 'orig',
+        html: `<g opacity="${opacity}"><circle cx="80" cy="20" r="16.5" fill="${color}" stroke="#fff" stroke-width="3"/>${badgeGlyph(info.badge)}</g>`,
+      },
+    })
+  }
+
+  return shapes
+}
+
 let ctx: AudioContext | undefined
 export function sound(ok = true) {
   if (!read().settings.sound || !window.AudioContext) return
@@ -34,6 +155,8 @@ export function Board({
   side = turn(fen),
   move,
   marks = [],
+  visuals = [],
+  activeVisual = null,
   lastMove,
   pick,
   skeleton = false,
@@ -43,6 +166,8 @@ export function Board({
   side?: Side
   move?: (san: string) => void
   marks?: ArrowShape[]
+  visuals?: OpeningVisual[]
+  activeVisual?: number | null
   lastMove?: [string, string]
   pick?: (s: string) => void
   skeleton?: boolean
@@ -74,16 +199,42 @@ export function Board({
         enabled: false,
         visible: true,
         brushes: {
-          green: { key: 'g', color: '#087864', opacity: 0.96, lineWidth: 8 },
-          red: { key: 'r', color: '#b33422', opacity: 0.96, lineWidth: 8 },
-          blue: { key: 'b', color: '#144b9a', opacity: 0.96, lineWidth: 8 },
-          yellow: { key: 'y', color: '#e39600', opacity: 0.96, lineWidth: 8 },
+          green: { key: 'g', color: '#087864', opacity: 0.96, lineWidth: 9 },
+          red: { key: 'r', color: '#c43222', opacity: 0.96, lineWidth: 8 },
+          blue: { key: 'b', color: '#1754ad', opacity: 0.96, lineWidth: 8 },
+          yellow: { key: 'y', color: '#d88500', opacity: 0.96, lineWidth: 8 },
+          threat: { key: 't', color: '#cf3325', opacity: 0.88, lineWidth: 5.5 },
+          control: { key: 'c', color: '#1b5ec2', opacity: 0.86, lineWidth: 5.5 },
+          plan: { key: 'p', color: '#d47f00', opacity: 0.88, lineWidth: 5.5 },
+          threatDim: {
+            key: 'td',
+            color: '#cf3325',
+            opacity: 0.25,
+            lineWidth: 4.5,
+          },
+          controlDim: {
+            key: 'cd',
+            color: '#1b5ec2',
+            opacity: 0.25,
+            lineWidth: 4.5,
+          },
+          planDim: {
+            key: 'pd',
+            color: '#d47f00',
+            opacity: 0.25,
+            lineWidth: 4.5,
+          },
         },
       },
       draggable: { showGhost: true, autoDistance: false, distance: 3 },
       selectable: { enabled: true },
     })
+    const ro = new ResizeObserver(() => {
+      api.current?.redrawAll()
+    })
+    ro.observe(ref.current!)
     return () => {
+      ro.disconnect()
       api.current?.destroy()
       api.current = null
     }
@@ -119,13 +270,13 @@ export function Board({
         },
       },
     })
-    api.current?.setAutoShapes(
-      marks.map(([a, b, brush]) => ({
-        orig: a as Key,
-        dest: (b || undefined) as Key,
-        brush: brush || 'green',
-      })),
-    )
+    const primaryShapes: DrawShape[] = marks.map(([a, b, brush]) => ({
+      orig: a as Key,
+      dest: (b || undefined) as Key,
+      brush: brush || 'green',
+    }))
+    const overlayShapes = buildVisualShapes(visuals, activeVisual)
+    api.current?.setAutoShapes([...overlayShapes, ...primaryShapes])
   }, [
     fen,
     side,
@@ -135,7 +286,9 @@ export function Board({
     settings.showMoves,
     lastMove?.[0],
     lastMove?.[1],
+    activeVisual,
     JSON.stringify(marks),
+    JSON.stringify(visuals),
   ])
   return (
     <div

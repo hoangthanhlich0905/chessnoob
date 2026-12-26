@@ -183,7 +183,15 @@ export function App({ tracks }: { tracks: Track[] }) {
     url === '/basics'
       ? { id: 'basics', name: 'Làm quen bàn cờ' }
       : track
-        ? { id: guideKey(track), name: track.name }
+        ? {
+            id: guideKey(track),
+            name:
+              track.group === 'Cá nhân'
+                ? 'Biến cá nhân'
+                : track.side
+                  ? 'Kho khai cuộc'
+                  : track.name,
+          }
         : null
   const params = new URLSearchParams(loc.search)
   const lessonUnit = track?.units.find((u) =>

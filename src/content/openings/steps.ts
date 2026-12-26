@@ -1,7 +1,9 @@
+import { Chess } from 'chess.js'
 import type { OpeningMoveStep, OpeningVariation } from '@models/opening.types'
 import type { Side } from '@models/chess.types'
 import type { UnitDefinition } from '@models/track.types'
 import { words } from '@engine/chess-core'
+import { buildOpeningVisuals } from './visuals'
 
 const notes: Record<string, string> = {
   e4: 'Chiếm trung tâm và mở đường chéo cho Tượng f1 cùng Hậu d1.',
@@ -87,7 +89,7 @@ const sideNotes: Record<string, string> = {
   'white:Nxe5': 'Chớp lấy tốt trung tâm e5 và mở đường tấn công thẳng vào điểm yếu f7 hoặc Hậu Đen.',
   'white:Nxf7': 'Đòn thí Mã Gan Chiên (Fried Liver)! Kéo Vua Đen ra giữa bàn cờ chịu đòn công khốc liệt.',
   'white:O-O': 'Nhập thành đưa Vua vào nơi an toàn và nối Xe f1 sẵn sàng tham chiến cột e.',
-  'white:Qb3': 'Tạo đòn tấn công kép cực khó chịu lên cả b7 lẫn điểm yếu f7/d5.',
+  'white:Qb3': 'Tạo đòn tấn công kép cực khó chịu lên cả điểm yếu b7 lẫn tử huyệt f7.',
   'white:Qf3': 'Đưa Hậu ra f3 gây áp lực dọc cột f và hỗ trợ kiểm soát trung tâm.',
   'white:Qf3+': 'Chiếu Vua Đen đang kẹt ở f7 đồng thời chồng sức ép gấp đôi lên Mã d5 bị ghim!',
   'white:Qf5': 'Đưa Hậu chiếm ô mạnh f5 đề nghị đổi Hậu thuận lợi hoặc ép quân Đen co cụm.',
@@ -119,10 +121,10 @@ const sideNotes: Record<string, string> = {
   'black:Ba5': 'Lùi Tượng về a5 giữ đường chéo tấn công, đồng thời ghim tốt c3 nếu cần.',
   'black:Ba7': 'Rút Tượng về tổ a7 an toàn khỏi các đòn đuổi tốt, vẫn giữ tầm bắn xuyên suốt về f2.',
   'black:Bb4+': 'Chiếu phản kích vào Vua Trắng để giành lại nhịp phát triển khi trung tâm vừa mở.',
-  'black:Bb6': 'Lùi Tượng về b6 an toàn, vừa từ chối Gambit Evans (hoặc giữ chặt đường chéo a7–g1) vừa bảo vệ tốt d4/f2.',
+  'black:Bb6': 'Lùi Tượng về b6 an toàn khỏi đòn tốt, vẫn giữ chặt đường chéo gây áp lực lên d4 và f2.',
   'black:Bc5': 'Phát triển Tượng chủ động kiểm soát ô trung tâm d4 và ngắm vào điểm yếu f2.',
   'black:Bd6': 'Đặt Tượng ở d6 cản đường tốt/Mã Trắng, bảo vệ tốt e5 và chuẩn bị nhập thành chắc chắn.',
-  'black:Be6': 'Phát triển Tượng c8 thách thức thẳng Tượng Trắng trên đường chéo a2–g8 (sẵn sàng đổi mở cột f).',
+  'black:Be6': 'Phát triển Tượng c8 thách thức thẳng Tượng Trắng trên đường chéo lớn (sẵn sàng đổi mở cột f).',
   'black:Bf6': 'Rút Tượng về f6 bảo vệ vững chắc cánh vua và vô hiệu hóa đòn công Möller của Trắng.',
   'black:Bxb4': 'Nhận tốt thí Gambit Evans — chấp nhận thử thách để sau đó trả lại tốt đúng lúc nếu cần.',
   'black:Bxc3': 'Ăn tốt c3 phá vỡ cấu trúc trung tâm của Trắng và loại bỏ quân bảo vệ quan trọng.',
@@ -161,7 +163,7 @@ const sideNotes: Record<string, string> = {
   'black:a6': 'Mở sẵn ô rút lui a7 cho Tượng c5 để không bao giờ bị bẫy bởi tốt cánh hậu Trắng.',
   'black:b5': 'Đòn phản kích táo bạo biến Ulvestad/Fritz: đuổi thẳng Tượng c4 để cướp thế chủ động!',
   'black:bxc6': 'Ăn lại bằng tốt b để mở cột b cho Xe, đuổi Tượng b5 và củng cố tốt trung tâm d5.',
-  'black:c6': 'Đuổi Tượng Trắng khỏi b5 (hoặc chuẩn bị …d5) để giành nhịp phát triển cực mạnh cho Đen.',
+  'black:c6': 'Đuổi Tượng Trắng khỏi b5 để giành nhịp phát triển và chuẩn bị phản kích trung tâm d5.',
   'black:cxd5': 'Ăn lại bằng tốt c giữ cặp tốt trung tâm vững chắc và mở đường cho Mã/Xe cánh hậu.',
   'black:d5': 'Đòn phản công trung tâm cốt lõi của Đen: cắt đường Tượng c4 và mở toang ván cờ.',
   'black:d6': 'Củng cố vững chắc tốt e5 và giải phóng Tượng c8 phát triển tự do.',
@@ -173,7 +175,7 @@ const sideNotes: Record<string, string> = {
   'black:fxe6': 'Ăn lại bằng tốt f để MỞ THÔNG CỘT F cho Xe f8 và tăng lực bảo vệ ô trung tâm d5!',
   'black:h6': 'Ngăn quân Trắng nhảy g5 ghim hoặc công f7, đồng thời tạo ô thoát an toàn cho Vua Đen.',
   'black:Be7': 'Phòng thủ Hungary chắc chắn — Đen giữ Tượng khiêm tốn ở e7 tránh bẫy f7 nhưng nhường không gian trung tâm cho Trắng.',
-  'black:Bg4': 'Đen đưa Tượng lên ghim Mã f3 vào Hậu d1, tìm cách phá vỡ trung tâm e4–d4.',
+  'black:Bg4': 'Đen đưa Tượng lên ghim Mã f3 vào Hậu d1, gây áp lực gián tiếp vào trung tâm.',
   'black:Bh5': 'Đen giữ nguyên thế ghim lên Mã f3 sau khi bị h3 hỏi thăm (cẩn thận bẫy Légal Nxe5!).',
   'black:Bxa1': 'Đen tham ăn Xe góc a1 — mở toang đường cho Trắng tung đòn công Bxf7+ chí mạng!',
   'black:Bxd1': 'Đen mắc bẫy tham ăn Hậu d1 trong đòn Légal — lập tức dính chiếu bí 2 nước Bxf7+ Ke7 Nd5#!',
@@ -197,14 +199,24 @@ const exactNotes: Record<string, string> = {
     'Bỏ mặc Xe a1 làm mồi nhử! Bxf7+ phá tan thành Vua Đen và mở màn cho Bg5 dồn ép chí mạng.',
   'white:Ng5 Bc5:Bxf7+':
     'Tránh bẫy Traxler (Nxf7?? Bxf2+!) — ăn Bxf7+ có chiếu trước để giữ ưu thế an toàn.',
+  'white:Bxf7+ Ke7:Bb3':
+    'Rút Tượng về b3 an toàn khỏi tầm tấn công, giữ vững ưu thế sau khi Vua Đen đã kẹt ở e7.',
   'white:h3 Bh5:Nxe5':
     'Đòn thí Hậu kinh điển Légal! Nếu Đen ham ăn …Bxd1?? sẽ dính ngay Bxf7+ Ke7 Nd5# chiếu bí!',
   'white:exd5 cxd5:Nxe5':
     'Chớp lấy tốt trung tâm e5 sau khi cấu trúc trung tâm mở toang, giữ quân Mã ở vị trí thống trị.',
   'white:dxc6 bxc6:Qf3':
-    'Biến Hậu Qf3 chống Polerio: vừa bảo vệ tốt e4/c6 vừa nhắm thẳng Xe a8 trên đường chéo dài.',
+    'Biến Hậu Qf3 chống Polerio: bảo vệ tốt e4, gây sức ép lên tốt cô lập c6 và nhắm thẳng Xe a8 trên đường chéo dài.',
   'white:Nxc6 Qxc6:Qf3':
     'Đưa Hậu lên f3 kiểm soát cột f và liên kết hai Xe chuẩn bị tranh cột e mở.',
+  'white:O-O Bg4:h3':
+    'Hỏi ý ngay Tượng g4 đang ghim Mã f3 — buộc Tượng phải đổi hoặc lùi về h5.',
+  'white:Nc3 Bg4:h3':
+    'Hỏi ý ngay Tượng g4 đang ghim Mã f3 — buộc Tượng phải đổi hoặc lùi về h5.',
+  'white:Re1+ Be6:Ng5':
+    'Dồn hỏa lực đánh thẳng Tượng e6 đang bị Xe e1 ghim cứng vào Vua Đen trên cột e!',
+  'white:exd5 Nxd5:Qb3':
+    'Tạo sức ép kép lên điểm yếu b7 và trực tiếp đe dọa Mã trung tâm d5 cùng f7!',
   'black:Nxd5 Qb3:Na5':
     'Đánh lạc hướng Hậu b3 khỏi ô f7 và đuổi Tượng c4 — biến giải vây sắc bén của Đen.',
   'black:d5 exd5:Na5':
@@ -213,6 +225,20 @@ const exactNotes: Record<string, string> = {
     'Chuyển Mã sang e7 chuẩn bị nhảy lên g6/f5 hoặc lấy lại tốt d5 một cách thoải mái.',
   'black:a6 Bb3:Ne7':
     'Xoay Mã sang cánh vua (Ne7–Ng6) để chuẩn bị đẩy …f5 hoặc giữ chặt ô f4/e5.',
+  'black:Bxc3 Qb3:d5':
+    'Chặn đứng đường chéo b3–f7 của Hậu và Tượng Trắng, đồng thời phản kích ngược Tượng c4!',
+  'black:Nxe4 Nxe4:d5':
+    'Đòn chĩa đôi trung tâm! Tốt d5 tấn công đồng thời cả Tượng c4 lẫn Mã e4 để đòi lại quân ngay lập tức!',
+  'black:bxc6 Bb3:d5':
+    'Phản công mở trung tâm bằng …d5, thách thức tốt e4 và giải phóng toàn bộ quân Đen!',
+  'black:Nf6 Nc3:Nxe4':
+    'Đòn chĩa trung tâm: đổi Mã ăn tốt e4 để nếu Trắng ăn lại Nxe4 thì tung …d5 chĩa đôi Tượng c4 và Mã e4!',
+  'black:Bb6 a4:a6':
+    'Mở sẵn ô rút lui a7 cho Tượng b6 để không bị tốt Trắng dồn ép ở cánh hậu.',
+  'black:Nc6 Bc4:a6':
+    'Đen chơi …a6 khá chậm — mở cơ hội cho Trắng chiếm ngay trung tâm bằng d4!',
+  'black:Bxd1 Bxf7+:Ke7':
+    'Vua Đen buộc chạy lên e7 tránh chiếu, nhưng ngay lập tức dính Nd5# chiếu bí kiểu Légal!',
 }
 
 const alternatives: Record<string, string[]> = {
@@ -283,6 +309,7 @@ export function steps(
   side: Side,
   goal: string,
 ): OpeningMoveStep[] {
+  const board = new Chess()
   return seq.map((san, i) => {
     const key = seq.slice(0, i).join(' '),
       prev2 = seq.slice(Math.max(0, i - 2), i).join(' '),
@@ -298,6 +325,17 @@ export function steps(
         : san.includes('+')
           ? 'Tung nước chiếu giành nhịp, ép đối thủ lo an toàn Vua trước.'
           : goal)
+    const before = new Chess(board.fen())
+    const move = board.move(san)
+    const after = new Chess(board.fen())
+    const visuals = buildOpeningVisuals({
+      before,
+      after,
+      move,
+      mover,
+      prev2,
+      goal: thinking,
+    })
     return {
       san,
       actor: mover === side ? 'user' : 'opponent',
@@ -306,11 +344,15 @@ export function steps(
       hintText: target
         ? 'Tìm nước hướng đến ' + target + '.'
         : 'Đưa vua về nơi an toàn.',
+      visuals,
       acceptableAlternatives: alternatives[key]
         ?.filter((a) => a !== san)
         .map((a) => ({
           san: a,
-          note: sideNotes[`${mover}:${a}`] ?? notes[a] ?? 'Một hướng triển khai hợp lý khác.',
+          note:
+            sideNotes[`${mover}:${a}`] ??
+            notes[a] ??
+            'Một hướng triển khai hợp lý khác.',
         })),
       commonMistakes:
         trap && trap[0] !== san

@@ -1017,6 +1017,128 @@ footer svg {
 .moveGuide .tabs button {
   padding-inline: 6px;
 }
+.board .cg-shapes {
+  opacity: 0.84;
+}
+.visualLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.visualLegendHead small {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 780;
+  color: var(--secondary);
+}
+.visualToggle {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 12px;
+  gap: 5px;
+  border-radius: 8px;
+}
+.visualToggle[aria-pressed='true'] {
+  color: var(--primary);
+  background: var(--tint);
+}
+.visualChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.visualChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  min-height: 30px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+.visualChip .swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.visualChip .visualSq {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.78;
+  margin-left: 2px;
+  color: inherit;
+}
+.visualChip.kind-move .swatch {
+  background: #087864;
+}
+.visualChip.kind-move {
+  background: #e3f4ee;
+  border-color: #b7dfd1;
+  color: #0b5a4b;
+}
+.visualChip.kind-threat .swatch {
+  background: #cf3325;
+}
+.visualChip.kind-threat {
+  background: #ffefed;
+  border-color: #f3c4be;
+  color: #9e261b;
+}
+.visualChip.kind-control .swatch {
+  background: #1b5ec2;
+}
+.visualChip.kind-control {
+  background: #eaf2ff;
+  border-color: #c2d7fa;
+  color: #154999;
+}
+.visualChip.kind-plan .swatch {
+  background: #d47f00;
+}
+.visualChip.kind-plan {
+  background: #fff5e1;
+  border-color: #f4d89e;
+  color: #8f5600;
+}
+.visualChip.active {
+  box-shadow: 0 0 0 2px currentColor;
+}
+:root[data-theme='dark'] .visualChip.kind-move {
+  background: #12362d;
+  border-color: #256453;
+  color: #9ce6ce;
+}
+:root[data-theme='dark'] .visualChip.kind-threat {
+  background: #3d1d20;
+  border-color: #74343a;
+  color: #ffb8b0;
+}
+:root[data-theme='dark'] .visualChip.kind-control {
+  background: #172b48;
+  border-color: #2c4f82;
+  color: #b2d1ff;
+}
+:root[data-theme='dark'] .visualChip.kind-plan {
+  background: #3a2b14;
+  border-color: #6b4e22;
+  color: #ffd694;
+}
+.openingPlan {
+  font-size: 13.5px;
+  color: var(--secondary);
+}
 @media (max-width: 760px) {
   .board {
     --edge: 12px;
@@ -1038,5 +1160,9 @@ footer svg {
   }
   .arena h2 {
     font-size: 21px;
+  }
+  .visualChip {
+    font-size: 12px;
+    padding: 4px 8px;
   }
 }

@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { Chess, validateFen } from 'chess.js'
 import { defs, load, sources, origin } from '@engine/catalog'
-import { guideStory, welcomeStory } from '@content/guides/stories'
+import { guideKey, guideStory, welcomeStory } from '@content/guides/stories'
 import { turn, words } from '@engine/chess-core'
 import rules from '@content/unlock-rules'
 import { bank } from '@engine/exam.engine'
@@ -41,13 +41,13 @@ for (const b of basics) {
   exercises++
 }
 const ts = await Promise.all(defs.map(load))
-const introductions = [...ts.map((t) => t.id), 'basics', 'personal'].flatMap(
-  (id) => {
-    const frames = guideStory(id)
-    assert.equal(frames.length, 3, 'Thiếu giới thiệu ' + id)
-    return frames
-  },
-)
+const introductions = [
+  ...new Set([...ts.map(guideKey), 'basics', 'personal']),
+].flatMap((id) => {
+  const frames = guideStory(id)
+  assert.equal(frames.length, 3, 'Thiếu giới thiệu ' + id)
+  return frames
+})
 for (const { title, art } of [...welcomeStory, ...introductions]) {
   if (typeof art === 'string') continue
   context = 'Giới thiệu · ' + title
@@ -100,6 +100,23 @@ for (const s of sources(ts)) {
       let fen = new Chess(v.startFen).fen()
       for (const m of v.moves) {
         assert.equal(m.actor, turn(fen) === v.side ? 'user' : 'opponent')
+        assert(
+          m.visuals && m.visuals.length > 0,
+          context + ' thiếu trực quan hóa cho nước ' + m.san,
+        )
+        for (const vis of m.visuals) {
+          assert(
+            ['threat', 'control', 'plan'].includes(vis.kind),
+            context + ' visual kind sai: ' + vis.kind,
+          )
+          assert(/^[a-h][1-8]$/.test(vis.to), context + ' visual.to sai: ' + vis.to)
+          if (vis.from) {
+            assert(
+              /^[a-h][1-8]$/.test(vis.from) && vis.from !== vis.to,
+              context + ' visual.from sai: ' + vis.from,
+            )
+          }
+        }
         for (const a of m.acceptableAlternatives ?? []) {
           check(fen, a.san)
           alternatives++
