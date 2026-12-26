@@ -511,9 +511,39 @@ input[type='checkbox']:checked {
   transform: scale(1);
 }
 :root[data-theme='dark'] .drillBadge {
-  background: #1e4633;
-  color: #a8f0c6;
-  border-color: #2f6b4f;
+  background: #163327;
+  color: #b7f0cf;
+  border-color: #295b45;
+}
+/* Màu thông báo đúng / sai / lưu ý hài hòa ở chế độ tối */
+:root[data-theme='dark'] :is(.notice, .good) {
+  background: #163327;
+  color: #b7f0cf;
+  border-color: #295b45;
+}
+:root[data-theme='dark'] .bad {
+  background: #3a1f24;
+  color: #ffc2ba;
+  border-color: #6b343d;
+}
+:root[data-theme='dark'] .soft {
+  background: #382b18;
+  color: #f9d996;
+  border-color: #634b25;
+}
+:root[data-theme='dark'] :is(.notice, .good, .bad, .soft) a {
+  color: inherit;
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  :root[data-theme='dark'] .line.good:hover {
+    background: #1d4233;
+    border-color: #3a7b5d;
+  }
+  :root[data-theme='dark'] .line.bad:hover {
+    background: #49272d;
+    border-color: #88414c;
+  }
 }
 @keyframes stageReveal {
   from {
