@@ -209,12 +209,21 @@ export function Exam() {
                 (a.answers[preview].ok ? 'good' : 'bad')
               }
             >
-              <div className="row">
+              <div className="row feedbackHead">
                 <h2>{a.answers[preview].ok ? 'Đúng rồi!' : 'Chưa đúng'}</h2>
-                {a.answers[preview].value && (
-                  <span className="answerTag">{a.answers[preview].value}</span>
-                )}
+                {a.answers[preview].value &&
+                  a.answers[preview].value.length <= 18 && (
+                    <span className="answerTag">
+                      {a.answers[preview].value}
+                    </span>
+                  )}
               </div>
+              {a.answers[preview].value &&
+                a.answers[preview].value.length > 18 && (
+                  <p className="answerText">
+                    Bạn chọn · {a.answers[preview].value}
+                  </p>
+                )}
               <p>{q.item.explanation}</p>
             </div>
             <button className="primary" onClick={() => show(undefined)}>

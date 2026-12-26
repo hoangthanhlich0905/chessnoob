@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Chess } from 'chess.js'
 import { Board } from '@shared/components/ChessBoard'
 import { play, turn, arrow } from '@engine/chess-core'
 import type { Answer } from '@models/exam.types'
@@ -18,11 +19,22 @@ export function GuessMoveView({
     base = play(a.line.slice(0, step), a.fen).fen(),
     expected = a.line[step]
   const correct = san === expected
+  const displayFen = san && correct ? play([san], base).fen() : base
+  const lastMove = (() => {
+    if (!san || !correct) return undefined
+    try {
+      const m = new Chess(base).move(san)
+      return [m.from, m.to] as [string, string]
+    } catch {
+      return undefined
+    }
+  })()
   return (
     <div className="arena">
       <Board
-        fen={base}
+        fen={displayFen}
         side={a.side ?? turn(base)}
+        lastMove={lastMove}
         marks={
           san
             ? [

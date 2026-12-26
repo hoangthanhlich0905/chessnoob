@@ -172,6 +172,9 @@ export default function Lesson() {
           <Drill
             key={v.id + chain}
             v={v}
+            peers={u.lessons
+              .slice(0, u.lessons.findIndex((x) => x.id === l.id) + 1)
+              .flatMap((x) => x.lines ?? [])}
             drill={drill}
             setDrill={mode}
             full={!!chain}
@@ -233,12 +236,15 @@ export default function Lesson() {
                     'panel stack feedbackCard ' + (answer.ok ? 'good' : 'bad')
                   }
                 >
-                  <div className="row">
+                  <div className="row feedbackHead">
                     <h2>{answer.ok ? 'Chính xác!' : 'Xem lại một chút'}</h2>
-                    {answer.value && (
+                    {answer.value && answer.value.length <= 18 && (
                       <span className="answerTag">{answer.value}</span>
                     )}
                   </div>
+                  {answer.value && answer.value.length > 18 && (
+                    <p className="answerText">Bạn chọn · {answer.value}</p>
+                  )}
                   {!answer.ok && answer.expected && (
                     <b>Đáp án · {answer.expected}</b>
                   )}

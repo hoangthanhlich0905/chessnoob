@@ -9,7 +9,7 @@ import { fresh, migrate } from '@engine/storage.migrations'
 import { pack, unpack, merge } from '@engine/backup.service'
 import { imported } from '@engine/pgn-importer'
 import { missing, grandReady, percent } from '@engine/unlock.engine'
-import { feedback } from '@engine/opening-drill.engine'
+import { feedback, branchStart, initial } from '@engine/opening-drill.engine'
 import { generate, bank } from '@engine/exam.engine'
 import { Chess } from 'chess.js'
 const ts = await Promise.all(defs.map(load))
@@ -64,11 +64,34 @@ test('Hai cánh độc lập, đúng số chương và nút', () => {
   assert(!missing(p, ts, w, w.units[1]).length)
   assert(missing(p, ts, b, b.units[1]).length)
 })
-test('Nước thay thế và bẫy khai cuộc', () => {
+test('Nước thay thế, bẫy khai cuộc và vào thẳng điểm rẽ nhánh', () => {
   const m = t('italian-white').units[1].lessons[1].lines![0].moves
   assert.equal(feedback(m[12], 'Bb3').kind, 'soft')
   assert.equal(feedback(m[12], 'a4').kind, 'good')
   assert.equal(feedback(m[4], 'Nxe5').line?.[0], 'Nxe5')
+
+  // First intro lesson stays on move 1; deeper branch lessons jump past repeated setup moves
+  const wIntro = t('italian-white').units[0].lessons[0].lines![0]
+  assert.equal(branchStart(wIntro, []), 0)
+  const wPianissimo = t('italian-white').units[1]
+  const wTour = wPianissimo.lessons[2].lines![0]
+  const wTourPeers = wPianissimo.lessons.slice(0, 3).flatMap((l) => l.lines ?? [])
+  assert.equal(branchStart(wTour, wTourPeers), 18) // 10. Nbd2
+  assert.equal(wTour.moves[18].san, 'Nbd2')
+
+  // Every variation across both wings yields a valid in-bounds user move
+  for (const track of [t('italian-white'), t('italian-black')]) {
+    for (const u of track.units) {
+      for (let li = 0; li < u.lessons.length; li++) {
+        const peers = u.lessons.slice(0, li + 1).flatMap((l) => l.lines ?? [])
+        for (const v of u.lessons[li].lines ?? []) {
+          const s = branchStart(v, peers)
+          assert(s >= initial(v) && s < v.moves.length)
+          assert.equal(v.moves[s].actor, 'user')
+        }
+      }
+    }
+  }
 })
 test('Đọc RAV lồng nhau và chú thích', () => {
   const s = imported({

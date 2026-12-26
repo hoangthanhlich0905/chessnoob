@@ -34,6 +34,7 @@ export function Board({
   side = turn(fen),
   move,
   marks = [],
+  lastMove,
   pick,
   skeleton = false,
   coords = true,
@@ -42,6 +43,7 @@ export function Board({
   side?: Side
   move?: (san: string) => void
   marks?: ArrowShape[]
+  lastMove?: [string, string]
   pick?: (s: string) => void
   skeleton?: boolean
   coords?: boolean
@@ -98,7 +100,7 @@ export function Board({
       turnColor: turn(fen),
       coordinates: false,
       check: !pick && c.inCheck(),
-      lastMove: undefined,
+      lastMove: lastMove as Key[] | undefined,
       movable: {
         free: false,
         showDests: settings.showMoves,
@@ -131,6 +133,8 @@ export function Board({
     coords,
     revision,
     settings.showMoves,
+    lastMove?.[0],
+    lastMove?.[1],
     JSON.stringify(marks),
   ])
   return (

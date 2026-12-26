@@ -1,31 +1,55 @@
 import { Help } from '../welcome/Help'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { OpeningLearnView } from './OpeningLearnView'
 import { Board } from '@shared/components/ChessBoard'
 import { useP } from '@shared/ui'
-import { feedback, initial } from '@engine/opening-drill.engine'
+import { feedback, initial, branchStart } from '@engine/opening-drill.engine'
 import { play, arrow, pieceNames } from '@engine/chess-core'
 import { edit } from '@engine/storage.db'
 import { best, stop } from '@engine/stockfish.service'
 import { Chess } from 'chess.js'
 import type { OpeningVariation } from '@models/opening.types'
 import type { ArrowShape } from '@models/chess.types'
-import { Lightbulb, RotateCcw } from 'lucide-react'
+import { Lightbulb, RotateCcw, FastForward } from 'lucide-react'
+
+function lastMoveFrom(
+  startFen: string | undefined,
+  sans: string[],
+): [string, string] | undefined {
+  if (!sans.length) return undefined
+  try {
+    const c = new Chess(startFen)
+    let last: { from: string; to: string } | undefined
+    for (const san of sans) last = c.move(san)
+    return last ? [last.from, last.to] : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function Drill({
   v,
+  peers = [],
   drill,
   setDrill,
   complete,
   full = false,
 }: {
   v: OpeningVariation
+  peers?: OpeningVariation[]
   drill: boolean
   setDrill: (d: boolean) => void
   complete: (clean: boolean) => void
   full?: boolean
 }) {
+  const baseStart = initial(v)
+  const smartStart = useMemo(() => branchStart(v, peers), [v.id, peers.length])
+  const canSkip = smartStart > baseStart
+  const [fromBranch, setFromBranch] = useState(canSkip)
+  const startAt = fromBranch && canSkip ? smartStart : baseStart
+
   const p = useP(),
-    [i, go] = useState(initial(v)),
+    [i, go] = useState(startAt),
     [hint, h] = useState(0),
     [bad, fail] = useState(false),
     [wrong, set] = useState(''),
@@ -35,12 +59,12 @@ export function Drill({
   const moves = v.moves,
     step = moves[i],
     n = p.settings.depth
-  const end = !full && drill && n ? Math.min(n * 2, moves.length) : moves.length
-  const base = play(
-      moves.slice(0, i).map((m) => m.san),
-      v.startFen,
-    ).fen(),
+  const end =
+    !full && drill && n ? Math.min(startAt + n * 2, moves.length) : moves.length
+  const prefixSans = moves.slice(0, i).map((m) => m.san)
+  const base = play(prefixSans, v.startFen).fen(),
     fen = play(demo, base).fen(),
+    lastMove = lastMoveFrom(v.startFen, [...prefixSans, ...demo]),
     reaction = wrong ? feedback(step, wrong) : undefined
   useEffect(() => () => stop(), [])
   const mark: ArrowShape[] = demo.length
@@ -65,28 +89,31 @@ export function Drill({
       set('')
       wait(true)
       run([san])
-      await new Promise((r) => setTimeout(r, 320))
-      run([])
-      wait(false)
+      await new Promise((res) => setTimeout(res, 320))
       if (i + 2 >= end) {
         if (i + 1 < end) {
-          wait(true)
           run([san, moves[i + 1].san])
-          await new Promise((r) => setTimeout(r, 480))
+          await new Promise((res) => setTimeout(res, 480))
+        }
+        if (drill) {
+          wait(false)
+          complete(!bad)
+        } else {
           run([])
           wait(false)
-        }
-        if (drill) complete(!bad)
-        else {
-          go(initial(v))
+          go(startAt)
           setDrill(true)
         }
-      } else go(i + 2)
+      } else {
+        run([])
+        wait(false)
+        go(i + 2)
+      }
     } else if (r.kind === 'bad') {
       fail(true)
       if (drill)
-        edit((p) => {
-          p.combo = 0
+        edit((d) => {
+          d.combo = 0
         })
       run([san])
       wait(true)
@@ -94,7 +121,7 @@ export function Drill({
         await replay(san, r.line)
         return
       }
-      await new Promise((r) => setTimeout(r, 480))
+      await new Promise((res) => setTimeout(res, 480))
       run([])
       wait(false)
     }
@@ -106,11 +133,11 @@ export function Drill({
     try {
       const seq = line ?? [(await best(play([san], base).fen())).san]
       for (let k = 0; k < seq.length; k++) {
-        await new Promise((r) => setTimeout(r, 680))
+        await new Promise((res) => setTimeout(res, 680))
         run([san, ...seq.slice(0, k + 1)])
       }
       notify('Phản đòn: ' + seq.join(' '))
-      await new Promise((r) => setTimeout(r, 920))
+      await new Promise((res) => setTimeout(res, 920))
     } catch {
       notify('Không tìm được phản đòn. Kiểm tra máy cờ trong Cài đặt.')
     } finally {
@@ -119,11 +146,13 @@ export function Drill({
     }
   }
   const expected = new Chess(base).move(step.san)
+  const branchMoveNo = Math.floor(smartStart / 2) + 1
   return (
     <div className="arena">
       <Board
         fen={fen}
         side={v.side}
+        lastMove={lastMove}
         move={busy ? undefined : answer}
         marks={mark}
       />
@@ -136,7 +165,7 @@ export function Drill({
               className={drill === !!j ? 'active' : ''}
               onClick={() => {
                 set('')
-                go(initial(v))
+                go(startAt)
                 setDrill(!!j)
                 fail(false)
                 h(0)
@@ -146,6 +175,31 @@ export function Drill({
             </button>
           ))}
         </div>
+        {canSkip && (
+          <div className="row branchSwitch">
+            <small className="inline">
+              <FastForward size={14} />
+              {fromBranch
+                ? 'Vào thẳng điểm rẽ nhánh (nước ' + branchMoveNo + ')'
+                : 'Đang luyện từ nước 1'}
+            </small>
+            <button
+              type="button"
+              className="bare branchBtn"
+              disabled={busy}
+              onClick={() => {
+                const nextFast = !fromBranch
+                setFromBranch(nextFast)
+                set('')
+                h(0)
+                fail(false)
+                go(nextFast ? smartStart : baseStart)
+              }}
+            >
+              {fromBranch ? 'Đánh từ nước 1' : 'Vào thẳng nhánh'}
+            </button>
+          </div>
+        )}
         <div className="row drillMeta">
           <small className="withHelp">
             {v.side === 'white' ? 'Trắng' : 'Đen'} · Nước{' '}
@@ -224,7 +278,7 @@ export function Drill({
         <button
           disabled={busy}
           onClick={() => {
-            go(initial(v))
+            go(startAt)
             set('')
             h(0)
             fail(false)
@@ -236,3 +290,4 @@ export function Drill({
     </div>
   )
 }
+
