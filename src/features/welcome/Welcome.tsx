@@ -58,7 +58,7 @@ export function DailyChoice({
         {s.target * 5} phút/ngày).
       </small>
       <b className="withHelp">
-        Bạn có thể giải bao nhiêu đề mỗi ngày?
+        Bạn muốn giải tối đa bao nhiêu đề mỗi ngày?
         {inSettings && <Help topic="daily" />}
       </b>
       <div className="aimRow" data-guide="daily">
@@ -73,7 +73,7 @@ export function DailyChoice({
           </button>
         ))}
       </div>
-      <small>Tính cả đề tổng hợp và đề theo từng chủ đề.</small>
+      <small>Áp dụng cho cả đề chuyên đề và Đại đề tổng hợp.</small>
     </div>
   )
 }
@@ -166,7 +166,7 @@ export function Welcome() {
                 step === 1
                   ? 'Bạn tên là gì?'
                   : step === 2
-                    ? 'Bạn muốn tập gì trước?'
+                    ? 'Bạn muốn cải thiện điểm nào trước?'
                     : 'Nhịp học của bạn'
               }
             />
