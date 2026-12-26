@@ -14,7 +14,7 @@ export function ColorMode() {
   return (
     <button
       type="button"
-      className="roundBtn"
+      className="roundBtn modeToggle"
       title={s.dark ? 'Đổi sang chế độ sáng' : 'Đổi sang chế độ tối'}
       aria-label={s.dark ? 'Đổi sang chế độ sáng' : 'Đổi sang chế độ tối'}
       onClick={() =>
@@ -23,7 +23,9 @@ export function ColorMode() {
         })
       }
     >
-      {s.dark ? <Sun /> : <Moon />}
+      <span key={s.dark ? 'sun' : 'moon'} className="modeIcon">
+        {s.dark ? <Sun /> : <Moon />}
+      </span>
     </button>
   )
 }
@@ -74,9 +76,14 @@ export function DailyChoice({
 }
 export function Welcome() {
   const p = useP(),
-    [step, go] = useState(0),
+    [step, setStep] = useState(0),
+    [stepDir, setStepDir] = useState<1 | -1>(1),
     [draft, update] = useState(p.settings),
     nav = useNavigate()
+  function go(next: number) {
+    setStepDir(next >= step ? 1 : -1)
+    setStep(next)
+  }
   const patch = (fields: Partial<UserSettings>) =>
     update({ ...draft, ...fields })
   function enter(tour: boolean, restore = false) {
@@ -134,7 +141,7 @@ export function Welcome() {
         </div>
         <form
           key={step}
-          className="setupBody popIn"
+          className={'setupBody popIn ' + (stepDir > 0 ? 'fromNext' : 'fromPrev')}
           onSubmit={(e) => {
             e.preventDefault()
             if (step === 3) enter(true)
@@ -150,6 +157,8 @@ export function Welcome() {
           <h1>
             <FlowText
               heading
+              pace="setup"
+              delay={60}
               text={
                 step === 1
                   ? 'Bạn tên là gì?'
@@ -194,7 +203,11 @@ export function Welcome() {
                     <b>{v.title}</b>
                     <small>{v.detail}</small>
                   </div>
-                  {draft.goal === v.key && <Check size={17} />}
+                  {draft.goal === v.key && (
+                    <span className="choiceCheck">
+                      <Check size={17} />
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

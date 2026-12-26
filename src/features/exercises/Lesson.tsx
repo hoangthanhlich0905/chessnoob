@@ -219,7 +219,7 @@ export default function Lesson() {
           </div>
           <Bar value={((index + 1) / l.activities.length) * 100} />
           {answer ? (
-            <div className="narrow stack">
+            <div className="narrow stack feedbackStage">
               <div className={'panel stack ' + (answer.ok ? 'good' : 'bad')}>
                 <h2>{answer.ok ? 'Chính xác!' : 'Xem lại một chút'}</h2>
                 <p>{answer.value}</p>

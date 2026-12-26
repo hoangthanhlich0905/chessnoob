@@ -21,17 +21,7 @@ import { FlowText } from './FlowText'
 import { Artwork, Landscape } from './Artwork'
 import { guideStory, welcomeStory, type Frame } from '@content/guides/stories'
 export function useReduced() {
-  const p = useP()
-  const [system, toggle] = useState(
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = () => toggle(media.matches)
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
-  return p.settings.lowMotion || (system && p.settings.allowMotion !== true)
+  return useP().settings.lowMotion
 }
 type StoryProps = {
   slides: Frame[]
@@ -53,25 +43,36 @@ export function StoryPlayer({
 }: StoryProps) {
   const [exit, depart] = useState<number>(),
     [i, select] = useState(0),
+    [dir, setDir] = useState<1 | -1>(1),
+    [switched, markSwitched] = useState(false),
     [paused, pause] = useState(false),
     [hidden, hide] = useState(document.hidden)
   const start = useRef<[number, number] | undefined>(undefined),
-    stage = useRef<HTMLElement>(null)
+    stage = useRef<HTMLElement>(null),
+    exitTimer = useRef<number>(0)
   const reduced = useReduced(),
     run = !paused && !hidden && !reduced
   const frame = slides[i],
+    prevFrame = exit !== undefined ? slides[exit] : undefined,
     last = i === slides.length - 1
   function change(n: number) {
     if (n >= 0 && n < slides.length && n !== i) {
+      window.clearTimeout(exitTimer.current)
+      setDir(n > i ? 1 : -1)
+      markSwitched(true)
       depart(reduced ? undefined : i)
       select(n)
+      if (!reduced) {
+        exitTimer.current = window.setTimeout(() => depart(undefined), 620)
+      }
       stage.current
         ?.closest('dialog')
-        ?.scrollTo({ top: 0, behavior: 'instant' })
+        ?.scrollTo({ top: 0, behavior: 'smooth' })
       if (!stage.current?.closest('dialog'))
-        window.scrollTo({ top: 0, behavior: 'instant' })
+        window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
+  useEffect(() => () => window.clearTimeout(exitTimer.current), [])
   useLayoutEffect(() => {
     stage.current?.focus({ preventScroll: true })
   }, [])
@@ -97,12 +98,19 @@ export function StoryPlayer({
       document.removeEventListener('keydown', key)
     }
   }, [i, onSkip, reduced])
+  const titleWords = frame.title.split(' ').length
+  const titleInterval = Math.min(108, 680 / Math.max(1, titleWords))
+  const titleLastStart = 170 + (titleWords - 1) * titleInterval
+  const titleWordDur = i === 0 && !course ? 680 : 460
+  const dotDelay = Math.round(titleLastStart + titleWordDur)
+  const bodyDelay = Math.min(920, Math.round(titleLastStart + 260))
   return (
     <section
       className={
         'cinema ' +
         (course ? 'courseReel' : 'welcomeReel') +
-        (i === 0 && !course ? ' titleFrame' : '')
+        (i === 0 && !course ? ' titleFrame' : '') +
+        (switched ? ' cinemaSwitched' : ' cinemaOpening')
       }
       aria-label={course ? 'Giới thiệu ' + course : 'Giới thiệu ChessNoob'}
       aria-roledescription="Trình chiếu"
@@ -110,6 +118,7 @@ export function StoryPlayer({
       ref={stage}
       data-moving={run}
       data-reduced={reduced}
+      data-dir={dir > 0 ? 'next' : 'prev'}
       onTouchStart={(e) => {
         const t = e.touches[0]
         start.current =
@@ -148,9 +157,11 @@ export function StoryPlayer({
                 onAnimationEnd={(e) => {
                   if (
                     e.target === e.currentTarget &&
-                    e.animationName === 'irisOut'
-                  )
+                    e.animationName.startsWith('irisOut')
+                  ) {
+                    window.clearTimeout(exitTimer.current)
                     depart(undefined)
+                  }
                 }}
               >
                 <Artwork
@@ -163,37 +174,56 @@ export function StoryPlayer({
           )}
         </div>
         <div className="narration">
-          <div
-            key={'copy' + i}
-            className="caption"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <div className="rubric">
-              <i />
-              {course || frame.kicker}
+          <div className="captionDeck">
+            {prevFrame && !reduced && (
+              <div
+                key={'ghost' + exit + '-' + i}
+                className="caption captionGhost"
+                aria-hidden="true"
+              >
+                <div className="rubric">
+                  <i />
+                  {course || prevFrame.kicker}
+                </div>
+                {course && (
+                  <div className="chapterKicker">{prevFrame.kicker}</div>
+                )}
+                <h1>
+                  {prevFrame.title}
+                  {!/[?!.]$/.test(prevFrame.title) && <em>.</em>}
+                </h1>
+                <p>{prevFrame.body}</p>
+              </div>
+            )}
+            <div
+              key={'copy' + i}
+              className="caption captionLive"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <div className="rubric">
+                <i />
+                <span>{course || frame.kicker}</span>
+              </div>
+              {course && <div className="chapterKicker">{frame.kicker}</div>}
+              <h1>
+                <FlowText text={frame.title} delay={170} heading />
+                {!/[?!.]$/.test(frame.title) && (
+                  <em
+                    key="dot"
+                    className="titleDot"
+                    style={{ animationDelay: dotDelay + 'ms' }}
+                  >
+                    .
+                  </em>
+                )}
+              </h1>
+              <p>
+                <FlowText text={frame.body} delay={bodyDelay} />
+              </p>
             </div>
-            {course && <div className="chapterKicker">{frame.kicker}</div>}
-            <h1>
-              <FlowText text={frame.title} delay={160} heading />
-              {!/[?!.]$/.test(frame.title) && (
-                <em
-                  key="dot"
-                  style={{
-                    animationDelay:
-                      Math.min(660, 160 + frame.title.split(' ').length * 92) +
-                      'ms',
-                  }}
-                >
-                  .
-                </em>
-              )}
-            </h1>
-            <p>
-              <FlowText text={frame.body} delay={540} />
-            </p>
           </div>
-          <div className="filmActions">
+          <div key={'act' + i} className="filmActions">
             <button
               className="cinemaNext"
               onClick={() => (last ? onDone() : change(i + 1))}
@@ -288,6 +318,9 @@ export function StoryPlayer({
                         if (!paused) change(i + 1)
                       }}
                     />
+                  )}
+                  {i === j && (course || last) && !reduced && (
+                    <b key={'c' + i} className="courseTime" />
                   )}
                 </span>
               </button>

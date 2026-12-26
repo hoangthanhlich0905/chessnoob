@@ -1,0 +1,561 @@
+/* Hệ thống chuyển động, phản hồi chạm và chuyển trang toàn ứng dụng */
+:root,
+body,
+aside,
+.panel,
+.line,
+.tabs.split {
+  transition:
+    background-color 0.28s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* Phản hồi chạm & nổi khối đồng nhất trên toàn giao diện */
+button:not(:disabled),
+.btn,
+.line,
+.stageRow,
+nav a,
+footer a,
+.tabs a,
+.tabs button,
+.option,
+.goals button,
+.aimRow button,
+.swatches button,
+summary.line,
+.weeklyTopic,
+.stats a {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.22s ease,
+    transform 0.24s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+.phases button,
+.cinema .filmBars button {
+  overflow: visible;
+}
+.phases button[aria-pressed='true']:after {
+  transform-origin: center bottom;
+  animation: phaseLineIn 0.3s cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+@keyframes phaseLineIn {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+button:not(:disabled):active,
+.btn:active,
+.line:active,
+.stageRow:active,
+nav a:active,
+footer a:active,
+.tabs a:active,
+.tabs button:active,
+.phases button:active,
+.option:active,
+.goals button:active,
+.aimRow button:active,
+.swatches button:active,
+summary.line:active,
+.weeklyTopic:active,
+.stats a:active {
+  transform: translateY(1px) scale(0.972);
+  transition-duration: 75ms;
+}
+
+/* Sóng chạm lan tỏa từ đúng điểm nhấp / chạm */
+.tapWave {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.18;
+  pointer-events: none;
+  transform: scale(0);
+  animation: tapRipple 0.48s cubic-bezier(0.18, 0.78, 0.24, 1) forwards;
+  z-index: 2;
+}
+button.primary .tapWave,
+.btn.primary .tapWave,
+.cinema .cinemaNext .tapWave {
+  background: #ffffff;
+  opacity: 0.3;
+}
+@keyframes tapRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.26;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  button.primary:not(:disabled):hover,
+  .btn.primary:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+  .line:hover,
+  .stageRow:hover,
+  .openingShelf:hover {
+    border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+    box-shadow: 0 8px 22px #14253612;
+  }
+  .stageRow:hover,
+  .line:not(.sub):hover {
+    transform: translateY(-1.5px);
+  }
+  .line:hover > svg:last-child,
+  .stageRow:hover > svg:last-child,
+  .btn:hover > svg:last-child,
+  button.primary:hover > svg:last-child {
+    transform: translateX(3px);
+  }
+  .back:hover > svg:first-child {
+    transform: translateX(-3px);
+  }
+  .roundBtn:hover,
+  .helpBtn:hover {
+    transform: scale(1.07);
+  }
+  .stats a.avatar:hover {
+    transform: scale(1.07);
+    border-color: var(--primary);
+  }
+}
+
+.line > svg:last-child,
+.stageRow > svg:last-child,
+.btn > svg:last-child,
+button.primary > svg:last-child,
+.back > svg:first-child {
+  transition: transform 0.24s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+/* Chuyển động icon điều hướng & nút đổi sáng/tối */
+nav a.active svg {
+  animation: navIconPop 0.38s cubic-bezier(0.2, 1.45, 0.36, 1) both;
+}
+@keyframes navIconPop {
+  0% {
+    transform: scale(0.76) translateY(2px);
+  }
+  60% {
+    transform: scale(1.16) translateY(-2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.modeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: modeIconIn 0.42s cubic-bezier(0.2, 1.35, 0.36, 1) both;
+}
+@keyframes modeIconIn {
+  from {
+    opacity: 0;
+    transform: rotate(-72deg) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tiêu đề & chuyển trang theo hướng điều hướng */
+.pageTitle {
+  animation: headerTitleIn 0.34s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+@keyframes headerTitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.routeStage {
+  animation: routeDrillIn 0.36s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+  will-change: transform, opacity;
+}
+.routeStage[data-nav-dir='forward'] {
+  animation-name: routeSlideForward;
+}
+.routeStage[data-nav-dir='back'] {
+  animation-name: routeSlideBack;
+}
+.guiding .routeStage {
+  animation: tourRouteSwipe 0.44s cubic-bezier(0.16, 0.9, 0.24, 1) both;
+}
+.guiding .routeStage[data-nav-dir='back'] {
+  animation-name: tourRouteSwipeBack;
+}
+
+@keyframes routeDrillIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes routeSlideForward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes routeSlideBack {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tourRouteSwipe {
+  from {
+    opacity: 0;
+    transform: translateX(52px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tourRouteSwipeBack {
+  from {
+    opacity: 0;
+    transform: translateX(-52px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Chuyển động mượt cho thanh tiến độ & danh sách thẻ */
+.meter > div {
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.todayLesson {
+  animation: heroReveal 0.48s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pathList > .stageRow,
+.route > *,
+.narrow > .openingShelf,
+.exercise .option {
+  animation: itemStaggerIn 0.38s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.pathList > .stageRow:nth-child(1),
+.route > *:nth-child(1),
+.narrow > .openingShelf:nth-child(1),
+.exercise .option:nth-child(1) {
+  animation-delay: 25ms;
+}
+.pathList > .stageRow:nth-child(2),
+.route > *:nth-child(2),
+.narrow > .openingShelf:nth-child(2),
+.exercise .option:nth-child(2) {
+  animation-delay: 65ms;
+}
+.pathList > .stageRow:nth-child(3),
+.route > *:nth-child(3),
+.narrow > .openingShelf:nth-child(3),
+.exercise .option:nth-child(3) {
+  animation-delay: 105ms;
+}
+.pathList > .stageRow:nth-child(4),
+.route > *:nth-child(4),
+.narrow > .openingShelf:nth-child(4),
+.exercise .option:nth-child(4) {
+  animation-delay: 145ms;
+}
+.pathList > .stageRow:nth-child(5),
+.route > *:nth-child(5),
+.narrow > .openingShelf:nth-child(5),
+.exercise .option:nth-child(5) {
+  animation-delay: 185ms;
+}
+.pathList > .stageRow:nth-child(n + 6),
+.route > *:nth-child(n + 6),
+.narrow > .openingShelf:nth-child(n + 6),
+.exercise .option:nth-child(n + 6) {
+  animation-delay: 220ms;
+}
+
+@keyframes itemStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Accordion chương học mượt mà */
+details.panel > summary > svg:last-child {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+details.panel[open] > summary > svg:last-child {
+  transform: rotate(90deg);
+}
+details.panel[open] > :not(summary) {
+  animation: accordionReveal 0.28s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+@keyframes accordionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Chuyển đổi tab, chip chọn & checkbox */
+.phases button[aria-pressed='true'],
+.tabs .active,
+.logCard .inline.wrap button.active {
+  animation: chipPop 0.26s cubic-bezier(0.2, 1.35, 0.36, 1);
+}
+@keyframes chipPop {
+  0% {
+    transform: scale(0.95);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+input[type='checkbox'] {
+  transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+input[type='checkbox']:active {
+  transform: scale(0.84);
+}
+input[type='checkbox']:checked {
+  animation: checkboxPop 0.26s cubic-bezier(0.2, 1.45, 0.36, 1);
+}
+@keyframes checkboxPop {
+  0% {
+    transform: scale(0.86);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Bài học: đọc -> thực hành -> đúng/sai -> lật thẻ 3D -> huy chương hoàn thành */
+.reading,
+.arena,
+.feedbackStage {
+  animation: stageReveal 0.36s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+@keyframes stageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel.good {
+  animation: goodCelebrate 0.42s cubic-bezier(0.18, 1.28, 0.32, 1) both;
+}
+@keyframes goodCelebrate {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel.bad {
+  animation: badNudge 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes badNudge {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-7px);
+  }
+  42% {
+    transform: translateX(6px);
+  }
+  64% {
+    transform: translateX(-4px);
+  }
+  82% {
+    transform: translateX(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.flashcard.isBack {
+  animation: cardFlipReveal 0.48s cubic-bezier(0.18, 0.88, 0.28, 1) both;
+  transform-origin: center center;
+}
+@keyframes cardFlipReveal {
+  0% {
+    opacity: 0.45;
+    transform: perspective(900px) rotateY(-82deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
+}
+
+.result {
+  animation: stageReveal 0.42s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.result .medal {
+  position: relative;
+  animation: medalPop 0.56s 0.08s cubic-bezier(0.18, 1.45, 0.32, 1) both;
+}
+.result .medal:after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  opacity: 0;
+  animation: medalRing 0.9s 0.18s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+  pointer-events: none;
+}
+@keyframes medalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes medalRing {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+/* Hộp thoại Pop & thông báo Toast */
+.overlay,
+.promotion {
+  backdrop-filter: blur(4px);
+  animation: overlayFade 0.22s ease-out both;
+}
+.dialog {
+  animation: dialogSpring 0.34s cubic-bezier(0.18, 1.18, 0.32, 1) both;
+}
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialogSpring {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast {
+  animation: toastDrop 0.34s cubic-bezier(0.18, 1.25, 0.32, 1) both;
+}
+@keyframes toastDrop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+:root[data-reduced='true'] .tapWave {
+  display: none !important;
+}

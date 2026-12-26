@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, useMemo } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense, useMemo } from 'react'
 import { guideKey, guideStory } from '@content/guides/stories'
 import {
   CourseIntro,
@@ -61,6 +61,14 @@ const links = [
   ['/review', 'Ôn tập', Layers],
   ['/profile', 'Hồ sơ', UserRound],
 ] as const
+function tabIndex(pathname: string) {
+  if (pathname === '/') return 0
+  if (pathname.startsWith('/openings')) return 1
+  if (pathname.startsWith('/exam')) return 2
+  if (pathname.startsWith('/review')) return 3
+  if (pathname.startsWith('/profile')) return 4
+  return -1
+}
 export function App({ tracks }: { tracks: Track[] }) {
   const nav = useNavigate(),
     reduced = useReduced()
@@ -72,6 +80,27 @@ export function App({ tracks }: { tracks: Track[] }) {
       url.startsWith('/lesson/') ||
       url.startsWith('/exam/run/'),
     [online, set] = useState(navigator.onLine)
+  const navTrack = useRef({
+    path: url,
+    tab: tabIndex(url),
+    dir: 'drill' as 'forward' | 'back' | 'drill',
+  })
+  if (navTrack.current.path !== url) {
+    const prevTab = navTrack.current.tab
+    const nextTab = tabIndex(url)
+    const dir =
+      prevTab >= 0 && nextTab >= 0 && prevTab !== nextTab
+        ? nextTab > prevTab
+          ? 'forward'
+          : 'back'
+        : url === '/openings/black' && navTrack.current.path.startsWith('/openings')
+          ? 'forward'
+          : url === '/openings/white' && navTrack.current.path === '/openings/black'
+            ? 'back'
+            : 'drill'
+    navTrack.current = { path: url, tab: nextTab, dir }
+  }
+  const navDir = navTrack.current.dir
   const {
     needRefresh: [refresh],
     offlineReady: [ready],
@@ -247,7 +276,9 @@ export function App({ tracks }: { tracks: Track[] }) {
         <div className="container">
           <header>
             <div className="headerTitle">
-              <h1>{title}</h1>
+              <h1 key={title} className="pageTitle">
+                {title}
+              </h1>
               {course && <CourseHelp id={course.id} name={course.name} />}
             </div>
             <div className="stats">
@@ -287,21 +318,27 @@ export function App({ tracks }: { tracks: Track[] }) {
             )
           ) : (
             <Suspense fallback={<p>Đang mở…</p>}>
-              <Routes location={loc} key={loc.pathname + loc.search}>
-                <Route path="/" element={<Home />} />
-                <Route path="/track/:id" element={<Path />} />
-                <Route path="/basics" element={<Basics />} />
-                <Route path="/lesson/:id" element={<Lesson />} />
-                <Route path="/openings/:side?" element={<Lobby />} />
-                <Route path="/review/:side?" element={<Review />} />
-                <Route path="/exam" element={<Exam />} />
-                <Route path="/exam/bypass/:bypass" element={<Exam />} />
-                <Route path="/exam/run/:id/:question?" element={<Exam />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/profile/settings" element={<SettingsPage />} />
-                <Route path="/profile/backup" element={<Backup />} />
-                <Route path="*" element={<Home />} />
-              </Routes>
+              <div
+                className="routeStage"
+                key={loc.pathname}
+                data-nav-dir={navDir}
+              >
+                <Routes location={loc} key={loc.pathname + loc.search}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/track/:id" element={<Path />} />
+                  <Route path="/basics" element={<Basics />} />
+                  <Route path="/lesson/:id" element={<Lesson />} />
+                  <Route path="/openings/:side?" element={<Lobby />} />
+                  <Route path="/review/:side?" element={<Review />} />
+                  <Route path="/exam" element={<Exam />} />
+                  <Route path="/exam/bypass/:bypass" element={<Exam />} />
+                  <Route path="/exam/run/:id/:question?" element={<Exam />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/profile/settings" element={<SettingsPage />} />
+                  <Route path="/profile/backup" element={<Backup />} />
+                  <Route path="*" element={<Home />} />
+                </Routes>
+              </div>
             </Suspense>
           )}
         </div>

@@ -48,13 +48,20 @@ button.helpBtn:hover {
   overflow: auto;
 }
 .helpModal::backdrop {
-  background: #05172db0;
+  background: #05172db8;
+  backdrop-filter: blur(5px);
+  animation: backdropIn 0.28s ease-out both;
+}
+.helpModal.fullModal {
+  animation: fullModalIn 0.36s cubic-bezier(0.16, 0.88, 0.24, 1) both;
 }
 .tipSheet,
 .tourCard {
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 14px 50px #07172838;
+  box-shadow:
+    0 18px 54px #07172848,
+    0 0 0 1px color-mix(in srgb, var(--border) 72%, transparent);
   border-radius: 21px;
   width: min(390px, calc(100vw - 28px));
   display: flex;
@@ -64,7 +71,7 @@ button.helpBtn:hover {
 .tipSheet {
   margin: auto;
   gap: 13px;
-  animation: tipIn 0.29s ease-out;
+  animation: tipSpringIn 0.38s cubic-bezier(0.18, 1.18, 0.32, 1) both;
 }
 .tipSheet .bare,
 .tourCard .bare {
@@ -84,10 +91,14 @@ button.helpBtn:hover {
 }
 p.tryIt {
   color: var(--ink);
-  padding: 10px 12px;
+  padding: 10px 13px;
   border-radius: 10px;
   background: var(--tint);
+  border-left: 3px solid var(--signal);
   font-weight: 640;
+}
+.tourCard.cardShown p.tryIt {
+  animation: tryItSlide 0.42s cubic-bezier(0.16, 0.88, 0.24, 1) backwards;
 }
 .helpModal:not(.fullModal) {
   border-radius: 21px;
@@ -116,16 +127,25 @@ p.tryIt {
   isolation: isolate;
   overflow: hidden;
 }
+/* Keep viewport bright and unobstructed during smooth scroll/pan between tour stops */
 .waiting {
-  background: #071931b8;
+  background: transparent;
+  pointer-events: none;
 }
 .halo {
   position: absolute;
-  border-radius: 13px;
+  border-radius: 14px;
   box-shadow:
-    0 0 0 2px #ffdc94,
-    0 0 0 200vmax #07172db8;
+    0 0 0 2px #ffdf9a66,
+    0 0 26px 2px #ffbe6455,
+    0 0 0 200vmax #07172dc2;
   pointer-events: none;
+  transform-origin: center center;
+  animation: haloLockIn 0.42s cubic-bezier(0.18, 1.18, 0.32, 1) both;
+  will-change: transform, opacity;
+}
+.tour.phase-leaving .halo {
+  animation: haloDissolve 0.23s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 .halo:after {
   content: '';
@@ -133,15 +153,100 @@ p.tryIt {
   inset: -2px;
   border-radius: inherit;
   border: 2px solid #ffd993;
-  animation: coachPulse 2s ease-out infinite;
+  animation: coachPulse 2.1s 0.35s ease-out infinite;
+}
+.tour.phase-leaving .halo:after {
+  animation: none;
+  opacity: 0;
+}
+.haloSvg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+}
+.haloTrace {
+  fill: none;
+  stroke: #ffe29e;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: var(--perim, 600);
+  stroke-dashoffset: var(--perim, 600);
+  filter: drop-shadow(0 0 6px #ffae52cc);
+  animation: haloPerimeterDraw 0.56s 0.04s cubic-bezier(0.22, 0.85, 0.28, 1)
+    forwards;
+}
+.halo .corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-color: #fff2cc;
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px #ff9f58cc);
+}
+.halo .corner.tl {
+  top: -4px;
+  left: -4px;
+  border-top-width: 3px;
+  border-left-width: 3px;
+  border-top-left-radius: 8px;
+  animation: cornerTL 0.42s 0.06s cubic-bezier(0.2, 1.32, 0.36, 1) both;
+}
+.halo .corner.tr {
+  top: -4px;
+  right: -4px;
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-top-right-radius: 8px;
+  animation: cornerTR 0.42s 0.1s cubic-bezier(0.2, 1.32, 0.36, 1) both;
+}
+.halo .corner.bl {
+  bottom: -4px;
+  left: -4px;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+  border-bottom-left-radius: 8px;
+  animation: cornerBL 0.42s 0.14s cubic-bezier(0.2, 1.32, 0.36, 1) both;
+}
+.halo .corner.br {
+  bottom: -4px;
+  right: -4px;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+  border-bottom-right-radius: 8px;
+  animation: cornerBR 0.42s 0.18s cubic-bezier(0.2, 1.32, 0.36, 1) both;
 }
 .tourCard {
   position: absolute;
   isolation: isolate;
   outline: none;
-  animation: tipIn 0.3s ease-out;
   gap: 10px;
   max-height: calc(100dvh - 32px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.tourCard.cardShown {
+  opacity: 1;
+  pointer-events: auto;
+  animation: cardInBelow 0.42s cubic-bezier(0.18, 1.15, 0.32, 1) both;
+}
+.tourCard.cardShown.above {
+  animation-name: cardInAbove;
+}
+.tourCard.cardShown.right {
+  animation-name: cardInRight;
+}
+.tourCard.cardShown.left {
+  animation-name: cardInLeft;
+}
+.tourCard.cardLeaving {
+  pointer-events: none;
+  animation: cardOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 .tourCard.loading {
   inset: 0;
@@ -200,25 +305,177 @@ p.tryIt {
   font-size: 14px;
   min-height: 41px;
 }
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fullModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tipSpringIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes haloLockIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.13);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes haloDissolve {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+}
+@keyframes haloPerimeterDraw {
+  from {
+    stroke-dashoffset: var(--perim, 600);
+    opacity: 0.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes cornerTL {
+  from {
+    opacity: 0;
+    transform: translate(-11px, -11px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cornerTR {
+  from {
+    opacity: 0;
+    transform: translate(11px, -11px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cornerBL {
+  from {
+    opacity: 0;
+    transform: translate(-11px, 11px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cornerBR {
+  from {
+    opacity: 0;
+    transform: translate(11px, 11px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cardInBelow {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cardInAbove {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cardInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cardInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cardOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+@keyframes tryItSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes coachPulse {
   0% {
-    opacity: 0.9;
+    opacity: 0.92;
     inset: -2px;
   }
   85%,
   100% {
     opacity: 0;
-    inset: -12px;
-  }
-}
-@keyframes tipIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.976);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    inset: -14px;
   }
 }
 @media (max-width: 600px) {
@@ -358,30 +615,23 @@ p.tryIt {
     font-size: 17px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tourCard,
-  .halo:after,
-  .tipSheet {
-    animation: none;
-  }
+:root[data-reduced='true'] :is(.tourCard, .tipSheet, .halo, .halo:after, .haloTrace, .halo .corner) {
+  animation: none !important;
 }
-:root[data-reduced='true'] :is(.tourCard, .tipSheet) {
-  animation: none;
+:root[data-reduced='true'] .haloTrace {
+  stroke-dashoffset: 0;
 }
-:root[data-reduced='true'] .halo:after {
-  animation: none;
+:root[data-reduced='true'] .tourCard.cardShown {
+  opacity: 1;
 }
 
-.tour {
-  --travel: 0.54s cubic-bezier(0.22, 0.75, 0.22, 1);
-}
-.halo,
-.tourCard {
+.tour.phase-shown .halo,
+.tour.phase-shown .tourCard {
   transition:
-    top var(--travel),
-    left var(--travel),
-    width var(--travel),
-    height var(--travel);
+    top 0.22s ease-out,
+    left 0.22s ease-out,
+    width 0.22s ease-out,
+    height 0.22s ease-out;
 }
 .tourCard.above:before {
   bottom: -7px;

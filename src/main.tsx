@@ -5,6 +5,8 @@ import './shared/styles/atelier.css'
 import './shared/styles/welcome.css'
 import './shared/styles/film.css'
 import './shared/styles/guidance.css'
+import './shared/styles/motion.css'
+import { installTapFeedback } from '@shared/motion'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { init } from '@engine/storage.db'
@@ -12,6 +14,7 @@ import { defs } from '@engine/catalog'
 import summary from './content/catalog.generated.json'
 import type { UnitDefinition } from '@models/track.types'
 import { App } from './App'
+installTapFeedback()
 const root = createRoot(document.getElementById('root')!)
 const tracks = defs.map((d) => ({
   ...d,

@@ -86,6 +86,15 @@
   background: #142c43;
   box-shadow: 0 0 0 1px #ffdb992a;
 }
+.filmTop {
+  animation: filmTopIn 0.72s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.filmBottom {
+  animation: filmBottomIn 0.78s 0.14s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.cinemaOpening .nightSky {
+  animation: skyBloom 1.15s cubic-bezier(0.22, 0.74, 0.21, 1) both;
+}
 .cinema button {
   color: inherit;
   background: none;
@@ -95,9 +104,20 @@
   font-weight: 650;
   min-height: 44px;
   font-size: 14px;
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.24s cubic-bezier(0.22, 1.2, 0.36, 1),
+    box-shadow 0.24s ease;
 }
 .cinema button:not(:disabled):hover {
-  background: #f8e6bf15;
+  background: #f8e6bf1a;
+}
+.cinema button:not(:disabled):active {
+  transform: scale(0.955);
 }
 .cinema button:focus-visible {
   outline: 2px solid var(--orange);
@@ -109,6 +129,10 @@
   gap: 9px;
   color: #f8efd9;
   min-height: 40px;
+}
+.cinema .filmSkip:hover {
+  border-color: #ffebc480;
+  transform: translateY(-1px);
 }
 .filmStage {
   position: relative;
@@ -153,11 +177,32 @@
 .floorTiles {
   mask-image: linear-gradient(#000 73%, transparent 99%);
 }
+.captionDeck {
+  position: relative;
+}
 .caption {
   position: relative;
 }
-.caption > :is(.rubric, .chapterKicker) {
-  animation: wordsIn 0.75s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+.captionGhost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: captionOutNext 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+}
+.cinema[data-dir='prev'] .captionGhost {
+  animation-name: captionOutPrev;
+}
+.cinemaSwitched .captionLive {
+  animation: captionInNext 0.48s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.cinemaSwitched[data-dir='prev'] .captionLive {
+  animation-name: captionInPrev;
+}
+.cinemaOpening .captionLive {
+  animation: captionOpen 0.72s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.captionLive > :is(.rubric, .chapterKicker) {
+  animation: wordsIn 0.65s cubic-bezier(0.16, 0.88, 0.24, 1) both;
 }
 .caption .rubric {
   display: flex;
@@ -174,6 +219,10 @@
   height: 1px;
   background: currentColor;
   position: relative;
+  transform-origin: left center;
+}
+.captionLive .rubric i {
+  animation: rubricDraw 0.64s 0.06s cubic-bezier(0.18, 0.88, 0.24, 1) both;
 }
 .rubric i:before {
   content: '';
@@ -190,7 +239,7 @@
   font-weight: 650;
   color: var(--mist);
   margin: 16px 0 -6px;
-  animation-delay: 0.07s;
+  animation-delay: 0.1s;
 }
 .cinema .caption h1 {
   font-family: var(--title);
@@ -199,7 +248,6 @@
   line-height: 1.11;
   letter-spacing: -0.052em;
   text-wrap: balance;
-  animation-delay: 0.12s;
   margin: clamp(15px, 2.2vh, 26px) 0;
   color: var(--ivory);
 }
@@ -222,7 +270,6 @@
   font-size: clamp(16px, 1.36vw, 21px);
   line-height: 1.7;
   color: #d5e0eb;
-  animation-delay: 0.23s;
 }
 .titleFrame .caption p {
   max-width: 35ch;
@@ -232,6 +279,7 @@
   align-items: center;
   gap: clamp(14px, 2vw, 38px);
   margin-top: clamp(24px, 4.8vh, 52px);
+  animation: actionsRise 0.56s 0.26s cubic-bezier(0.16, 0.88, 0.24, 1) both;
 }
 .cinema .cinemaNext {
   background: var(--ivory);
@@ -242,20 +290,45 @@
   font-weight: 800;
   gap: 27px;
   padding: 13px 25px;
-  box-shadow: 0 8px 26px #0615282b;
+  box-shadow:
+    0 10px 28px #06152845,
+    0 0 0 1px #fff4df38;
+}
+.cinema .cinemaNext:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 24%,
+    #ffffff88 49%,
+    transparent 74%
+  );
+  transform: translateX(-130%);
+  animation: buttonSheen 4.4s 1.2s ease-in-out infinite;
+  pointer-events: none;
 }
 .cinema .cinemaNext:hover:not(:disabled) {
-  background: #fff4df;
-  transform: translateY(-2px);
+  background: #fff6e4;
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    0 14px 34px #06152866,
+    0 0 24px #ffbe7e40;
+}
+.cinema .cinemaNext:active:not(:disabled) {
+  transform: translateY(1px) scale(0.965);
 }
 .cinemaNext svg {
-  transition: transform 0.25s;
+  transition: transform 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);
 }
 .cinemaNext:hover svg {
-  transform: translateX(4px);
+  transform: translateX(5px);
 }
 .cinema .filmBack {
   color: #eccfa5;
+}
+.cinema .filmBack:hover {
+  transform: translateX(-2px);
 }
 .filmBottom {
   border-top: 1px solid #dae2ef26;
@@ -301,6 +374,10 @@
   border-radius: 5px;
   overflow: hidden;
   position: relative;
+  transition:
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s ease,
+    box-shadow 0.28s ease;
 }
 .filmBars .lit span,
 .filmBars button:hover span {
@@ -309,6 +386,7 @@
 .filmBars button[aria-current] span {
   height: 5px;
   background: #ff8a5a;
+  box-shadow: 0 0 12px #ff936580;
 }
 .filmBars .lit span:has(b) {
   background: #ebf3fa57;
@@ -317,9 +395,17 @@
   display: block;
   position: absolute;
   inset: 0;
-  background: var(--orange);
+  background: linear-gradient(90deg, #ff9f6d, #ff7d4d, #ffdcb0);
   transform-origin: left center;
   animation: advanceTime 8.8s linear both;
+}
+.courseTime {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ff8b5a, #ffd69c);
+  transform-origin: left center;
+  animation: courseBarSweep 0.72s cubic-bezier(0.16, 0.88, 0.24, 1) both;
 }
 .frameNumber {
   font-size: 12px;
@@ -348,16 +434,25 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .departing {
-  animation: irisOut 0.48s ease-in both;
+  animation: irisOutNext 0.46s cubic-bezier(0.4, 0, 0.75, 1) both;
+}
+.cinema[data-dir='prev'] .departing {
+  animation-name: irisOutPrev;
 }
 .arriving {
-  animation: irisIn 0.86s cubic-bezier(0.19, 0.87, 0.28, 1) both;
+  animation: irisInNext 0.82s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.cinema[data-dir='prev'] .arriving {
+  animation-name: irisInPrev;
+}
+.cinemaOpening .arriving {
+  animation: irisOpen 1.04s cubic-bezier(0.16, 0.88, 0.24, 1) both;
 }
 .arriving:after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, #ffe0a535, transparent);
+  background: linear-gradient(90deg, transparent, #ffe0a548, transparent);
   animation: daybreak 0.92s ease-out both;
   pointer-events: none;
   mix-blend-mode: screen;
@@ -419,7 +514,7 @@
   transition: none;
 }
 .motionLabel {
-  animation: wordsIn 0.4s both;
+  animation: wordsIn 0.44s cubic-bezier(0.16, 0.88, 0.24, 1) both;
 }
 .targetLines {
   animation: lightTarget 0.36s ease-out 0.45s both;
@@ -477,10 +572,127 @@
 .cinema[data-reduced='true'] .arriving:after {
   display: none;
 }
+@keyframes skyBloom {
+  from {
+    opacity: 0.45;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes filmTopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes filmBottomIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes actionsRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rubricDraw {
+  from {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes buttonSheen {
+  0%,
+  72% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(150%);
+  }
+}
+@keyframes courseBarSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes captionOpen {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes captionOutNext {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-34px) scale(0.98);
+  }
+}
+@keyframes captionOutPrev {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(34px) scale(0.98);
+  }
+}
+@keyframes captionInNext {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes captionInPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes wordsIn {
   from {
     opacity: 0;
-    transform: translateY(19px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -497,24 +709,60 @@
     transform: none;
   }
 }
-@keyframes irisOut {
+@keyframes irisOutNext {
   from {
     opacity: 1;
     transform: none;
   }
   to {
     opacity: 0;
-    transform: translateX(-7%) rotate(-8deg) scale(0.82);
+    transform: translateX(-12%) rotate(-6deg) scale(0.84);
   }
 }
-@keyframes irisIn {
+@keyframes irisOutPrev {
   from {
-    opacity: 0.2;
-    clip-path: circle(9% at 52% 53%);
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12%) rotate(6deg) scale(0.84);
+  }
+}
+@keyframes irisOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.86) translateY(24px);
+    clip-path: circle(14% at 50% 54%);
   }
   to {
     opacity: 1;
-    clip-path: circle(85% at 50% 50%);
+    transform: none;
+    clip-path: circle(130% at 50% 50%);
+  }
+}
+@keyframes irisInNext {
+  from {
+    opacity: 0.12;
+    transform: translateX(10%) scale(0.92);
+    clip-path: circle(10% at 56% 52%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: circle(130% at 50% 50%);
+  }
+}
+@keyframes irisInPrev {
+  from {
+    opacity: 0.12;
+    transform: translateX(-10%) scale(0.92);
+    clip-path: circle(10% at 44% 52%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: circle(130% at 50% 50%);
   }
 }
 @keyframes daybreak {
@@ -951,36 +1199,92 @@
 .flowTitle,
 .caption h1 em {
   display: inline-block;
-  animation: wordReveal 0.37s cubic-bezier(0.2, 0.75, 0.26, 1) backwards;
+  animation: wordReveal 0.44s cubic-bezier(0.16, 0.88, 0.24, 1) backwards;
+  will-change: transform, opacity;
 }
-.flowTitle,
-.caption h1 em {
+.flowTitle {
   animation-name: titleReveal;
-  animation-duration: 0.6s;
+  animation-duration: 0.62s;
 }
 .titleFrame .flowTitle {
-  animation-duration: 0.95s;
+  animation-duration: 0.84s;
+}
+.caption h1 em.titleDot {
+  animation-name: dotPop;
+  animation-duration: 0.48s;
+  animation-timing-function: cubic-bezier(0.22, 1.45, 0.36, 1);
+  transform-origin: center bottom;
+}
+.tourFlow.flowTitle {
+  animation-name: tourTitleReveal;
+  animation-duration: 0.46s;
+}
+.tourFlow.flowWord {
+  animation-name: tourWordReveal;
+  animation-duration: 0.36s;
 }
 @keyframes wordReveal {
   from {
     opacity: 0;
-    transform: translateY(0.4em);
+    filter: blur(4px);
+    transform: translate(-0.14em, 0.48em) scale(0.96);
   }
   to {
     opacity: 1;
+    filter: none;
     transform: none;
   }
 }
 @keyframes titleReveal {
   from {
     opacity: 0;
-    transform: translate(-0.15em, 0.35em);
-    clip-path: inset(-20% 102% -20% -15%);
+    filter: blur(5px);
+    transform: translate(-0.22em, 0.46em) scale(0.95);
+    clip-path: inset(-24% 104% -24% -16%);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    clip-path: inset(-24% -16%);
+  }
+}
+@keyframes dotPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.35em) scale(0.25);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0.04em) scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tourTitleReveal {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate(-0.14em, 0.34em);
+    clip-path: inset(-20% 100% -20% -10%);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    clip-path: inset(-20% -10%);
+  }
+}
+@keyframes tourWordReveal {
+  from {
+    opacity: 0;
+    transform: translate(-0.1em, 0.32em);
   }
   to {
     opacity: 1;
     transform: none;
-    clip-path: inset(-20% -15%);
   }
 }
 .arriving .storyArt {
@@ -988,15 +1292,19 @@
 }
 @keyframes artDrift {
   from {
-    transform: translateY(0.6%) scale(0.99);
+    transform: translateY(0.75%) scale(0.99);
   }
   to {
-    transform: translateY(-0.85%) scale(1.016);
+    transform: translateY(-1%) scale(1.018);
   }
 }
-[data-moving='false'] .storyArt {
+[data-moving='false'] .storyArt,
+[data-moving='false'] .cinemaNext:before {
   animation-play-state: paused;
 }
-[data-moving='false'] :is(.flowTitle, .flowWord, .caption h1 em) {
-  animation: none;
+[data-reduced='true'] :is(.flowTitle, .flowWord, .caption h1 em) {
+  animation: none !important;
+  filter: none !important;
+  clip-path: none !important;
 }
+

@@ -17,7 +17,12 @@ export function FlashcardView({
   children?: ReactNode
 }) {
   return (
-    <div className="panel stack narrow result">
+    <div
+      key={closed ? 'front' : 'back'}
+      className={
+        'panel stack narrow result flashcard ' + (closed ? 'isFront' : 'isBack')
+      }
+    >
       <BookOpen size={36} />
       <h2>{front}</h2>
       {closed ? (
