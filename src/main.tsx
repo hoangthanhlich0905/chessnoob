@@ -1,28 +1,33 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-
-// Offline-bundled Vietnamese & Monospace typography
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource/be-vietnam-pro/700.css';
-import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/600.css';
-import '@fontsource/jetbrains-mono/700.css';
-
-// Official Lichess Chessground core + crisp inline SVG cburnett pieces
-import '@lichess-org/chessground/assets/chessground.base.css';
-import '@lichess-org/chessground/assets/chessground.cburnett.css';
-
-// ChessNoob Calm Craftsmanship 90-8-2 Design System
-import '@shared/styles/tokens.css';
-import '@shared/styles/reset.css';
-import '@shared/styles/board-themes.css';
-
-import App from './App';
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+import './pwa'
+import '@shared/styles/fonts.css'
+import './shared/styles/tokens.css'
+import './shared/styles/atelier.css'
+import './shared/styles/welcome.css'
+import './shared/styles/film.css'
+import './shared/styles/guidance.css'
+import { createRoot } from 'react-dom/client'
+import { HashRouter } from 'react-router-dom'
+import { init } from '@engine/storage.db'
+import { defs } from '@engine/catalog'
+import summary from './content/catalog.generated.json'
+import type { UnitDefinition } from '@models/track.types'
+import { App } from './App'
+const root = createRoot(document.getElementById('root')!)
+const tracks = defs.map((d) => ({
+  ...d,
+  units: (summary as Record<string, UnitDefinition[]>)[d.id],
+}))
+init()
+  .then(() =>
+    root.render(
+      <HashRouter>
+        <App tracks={tracks} />
+      </HashRouter>,
+    ),
+  )
+  .catch((error) => {
+    console.error(error)
+    root.render(
+      <p>Không thể mở dữ liệu. Hãy kiểm tra dung lượng và tải lại trang.</p>,
+    )
+  })

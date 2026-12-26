@@ -1,191 +1,72 @@
-import { createEmptyCard, fsrs, Rating, type Card } from 'ts-fsrs';
-import type { FsrsRecord } from '@models/progress.types';
-import { db } from './storage.db';
-
-export type FsrsGrade = 'again' | 'hard' | 'good' | 'easy';
-export type FsrsFilter = 'all' | 'opening-white' | 'opening-black' | 'theory' | 'leech';
-
-const scheduler = fsrs({
-  enable_fuzz: true,
-  maximum_interval: 365,
-});
-
-function recordToCard(rec: FsrsRecord): Card {
-  return {
-    due: new Date(rec.due),
-    stability: rec.stability,
-    difficulty: rec.difficulty,
-    elapsed_days: rec.elapsedDays,
-    scheduled_days: rec.scheduledDays,
-    learning_steps: 0,
-    reps: rec.reps,
-    lapses: rec.lapses,
-    state: rec.state,
-    last_review: rec.lastReviewAt ? new Date(rec.lastReviewAt) : undefined,
-  };
+import { fsrs, createEmptyCard, type Grade } from 'ts-fsrs'
+import type { Progress } from '@models/progress.types'
+const scheduler = fsrs({ enable_fuzz: false })
+const pad = (n: number) => ('0' + n).slice(-2)
+export function day(date = new Date(), shift = 0) {
+  const d = new Date(date)
+  d.setDate(d.getDate() + shift)
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
 }
-
-function gradeToRating(grade: FsrsGrade): Rating.Again | Rating.Hard | Rating.Good | Rating.Easy {
-  switch (grade) {
-    case 'again':
-      return Rating.Again;
-    case 'hard':
-      return Rating.Hard;
-    case 'good':
-      return Rating.Good;
-    case 'easy':
-      return Rating.Easy;
+export function streak(p: Progress) {
+  let i = p.days[day()] ? 0 : 1,
+    n = 0
+  while (p.days[day(new Date(), -i)]) {
+    i++
+    n++
   }
+  return n
 }
-
-export function formatIntervalVi(dueDate: Date, now: Date = new Date()): string {
-  const diffMs = Math.max(60_000, dueDate.getTime() - now.getTime());
-  const diffMin = Math.round(diffMs / 60_000);
-  if (diffMin < 60) return `${diffMin} phút`;
-  const diffHours = Math.round(diffMin / 60);
-  if (diffHours < 24) return `${diffHours} giờ`;
-  const diffDays = Math.round(diffMs / 86_400_000);
-  if (diffDays < 30) return `${diffDays} ngày`;
-  const diffMonths = Math.round(diffDays / 30);
-  return `${diffMonths} tháng`;
+export function daily(p: Progress) {
+  return p.days[day()] ?? { xp: 0, lessons: 0, reviews: 0 }
 }
-
-export function previewFsrsGrades(
-  rec: FsrsRecord,
-  now: Date = new Date(),
-): Record<FsrsGrade, string> {
-  const card = recordToCard(rec);
-  const outcomes = scheduler.repeat(card, now);
-  return {
-    again: formatIntervalVi(outcomes[Rating.Again].card.due, now),
-    hard: formatIntervalVi(outcomes[Rating.Hard].card.due, now),
-    good: formatIntervalVi(outcomes[Rating.Good].card.due, now),
-    easy: formatIntervalVi(outcomes[Rating.Easy].card.due, now),
-  };
+export function award(p: Progress, good = true, review = false) {
+  const d = daily(p)
+  p.combo = good ? p.combo + 1 : 0
+  d.xp += good ? 10 * (p.combo >= 6 ? 3 : p.combo >= 3 ? 2 : 1) : 0
+  if (review) d.reviews++
+  else if (good) d.lessons++
+  p.days[day()] = d
 }
-
-export async function reviewFsrsCard(
-  rec: FsrsRecord,
-  grade: FsrsGrade,
-  now: Date = new Date(),
-): Promise<FsrsRecord> {
-  const card = recordToCard(rec);
-  const outcomes = scheduler.repeat(card, now);
-  const nextCard = outcomes[gradeToRating(grade)].card;
-  const updated: FsrsRecord = {
-    ...rec,
-    due: nextCard.due.toISOString(),
-    stability: nextCard.stability,
-    difficulty: nextCard.difficulty,
-    elapsedDays: nextCard.elapsed_days,
-    scheduledDays: nextCard.scheduled_days,
-    reps: nextCard.reps,
-    lapses: nextCard.lapses,
-    state: nextCard.state,
-    lastReviewAt: now.toISOString(),
-    updatedAt: now.toISOString(),
-  };
-  await db.fsrs.put(updated);
-  return updated;
+export function enqueue(p: Progress, id: string) {
+  const c = p.cards[id] ?? {
+    card: createEmptyCard(),
+    lastReviewAt: 0,
+    misses: 0,
+  }
+  c.card.due = new Date()
+  p.cards[id] = c
 }
-
-export async function upsertFsrsCardFromFlashcard(input: {
-  cardId: string;
-  nodeId: string;
-  trackId: string;
-  category: 'theory' | 'opening-white' | 'opening-black';
-  title: string;
-  frontHeading: string;
-  frontBody: string;
-  frontFen?: string;
-  frontOrientation?: 'white' | 'black';
-  backHeading: string;
-  backBody: string;
-  backBullets?: string[];
-  backFen?: string;
-  initialGrade?: FsrsGrade;
-}): Promise<FsrsRecord> {
-  const now = new Date();
-  const existing = await db.fsrs.get(input.cardId);
-
-  if (existing) {
-    if (input.initialGrade) {
-      return reviewFsrsCard(
-        {
-          ...existing,
-          title: input.title,
-          frontHeading: input.frontHeading,
-          frontBody: input.frontBody,
-          backHeading: input.backHeading,
-          backBody: input.backBody,
-          backBullets: input.backBullets,
-        },
-        input.initialGrade,
-        now,
-      );
+export function study(p: Progress, id: string, grade: Grade, review = false) {
+  const now = new Date(),
+    old = p.cards[id]
+  const card = scheduler.next(
+    old?.card ?? createEmptyCard(now),
+    now,
+    grade,
+  ).card
+  p.cards[id] = {
+    card,
+    lastReviewAt: +now,
+    misses: (old?.misses ?? 0) + (grade === 1 ? 1 : 0),
+  }
+  if (grade > 1) p.mastery[id] = Math.min(3, (p.mastery[id] || 0) + 1)
+  p.last = id
+  award(p, grade > 1, review)
+}
+export function freeze(p: Progress) {
+  const then = p.settings.freeze
+  if (then)
+    for (const x of Object.values(p.cards)) {
+      const diff = Date.now() - Math.max(then, x.lastReviewAt)
+      x.card.due = new Date(+x.card.due + diff)
+      if (x.card.last_review)
+        x.card.last_review = new Date(+x.card.last_review + diff)
     }
-    return existing;
-  }
-
-  const empty = createEmptyCard(now);
-  const baseRecord: FsrsRecord = {
-    cardId: input.cardId,
-    nodeId: input.nodeId,
-    trackId: input.trackId,
-    category: input.category,
-    title: input.title,
-    frontHeading: input.frontHeading,
-    frontBody: input.frontBody,
-    frontFen: input.frontFen,
-    frontOrientation: input.frontOrientation,
-    backHeading: input.backHeading,
-    backBody: input.backBody,
-    backBullets: input.backBullets,
-    backFen: input.backFen,
-    due: empty.due.toISOString(),
-    stability: empty.stability,
-    difficulty: empty.difficulty,
-    elapsedDays: empty.elapsed_days,
-    scheduledDays: empty.scheduled_days,
-    reps: empty.reps,
-    lapses: empty.lapses,
-    state: empty.state,
-    updatedAt: now.toISOString(),
-  };
-
-  if (input.initialGrade) {
-    return reviewFsrsCard(baseRecord, input.initialGrade, now);
-  }
-  await db.fsrs.put(baseRecord);
-  return baseRecord;
+  p.settings.freeze = then ? 0 : Date.now()
 }
-
-export function filterDueCards(
-  cards: FsrsRecord[],
-  filter: FsrsFilter,
-  dailyCap: number,
-  vacationMode: boolean,
-  now: Date = new Date(),
-): { dueCards: FsrsRecord[]; totalDueBeforeCap: number; leechCount: number } {
-  const leechCount = cards.filter((c) => c.lapses >= 3).length;
-  if (vacationMode) {
-    return { dueCards: [], totalDueBeforeCap: 0, leechCount };
-  }
-
-  const nowMs = now.getTime();
-  const matching = cards.filter((card) => {
-    const isDue = new Date(card.due).getTime() <= nowMs;
-    if (!isDue) return false;
-    if (filter === 'all') return true;
-    if (filter === 'leech') return card.lapses >= 3;
-    return card.category === filter;
-  });
-
-  matching.sort((a, b) => new Date(a.due).getTime() - new Date(b.due).getTime());
-
-  return {
-    dueCards: matching.slice(0, dailyCap),
-    totalDueBeforeCap: matching.length,
-    leechCount,
-  };
-}
+export const due = (p: Progress) =>
+  p.settings.freeze
+    ? []
+    : Object.keys(p.cards)
+        .filter((k) => +p.cards[k].card.due <= Date.now())
+        .sort((a, b) => +p.cards[a].card.due - +p.cards[b].card.due)

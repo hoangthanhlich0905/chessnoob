@@ -1,65 +1,29 @@
-import type { ArrowShape, Side, SquareMark } from './chess.types';
-
-export interface OpeningAlternativeMove {
-  san: string;
-  note: string;
-}
-
-export interface OpeningCommonMistake {
-  wrongSan: string;
-  whyWrong: string;
-  refutationLine: string[];
-}
-
+import type { Side } from './chess.types'
 export interface OpeningMoveStep {
-  san: string;
-  actor: 'user' | 'opponent';
-  goal: string;
-  thinking: string;
-  arrows?: ArrowShape[];
-  highlights?: SquareMark[];
-  hintText?: string;
-  acceptableAlternatives?: OpeningAlternativeMove[];
-  commonMistakes?: OpeningCommonMistake[];
+  san: string
+  actor: 'user' | 'opponent'
+  goal: string
+  thinking: string
+  hintText?: string
+  acceptableAlternatives?: { san: string; note: string }[]
+  commonMistakes?: {
+    wrongSan: string
+    whyWrong: string
+    refutationLine: string[]
+  }[]
 }
-
-export type VariationFrequency = 'core' | 'standard' | 'deep';
-
 export interface OpeningVariation {
-  id: string;
-  title: string;
-  frequency: VariationFrequency;
-  side: Side;
-  startFen?: string;
-  moves: OpeningMoveStep[];
-  summaryPlan: string;
+  id: string
+  title: string
+  frequency: 'core' | 'standard' | 'deep'
+  side: Side
+  startFen?: string
+  moves: OpeningMoveStep[]
+  summaryPlan: string
 }
-
-export interface OpeningUnit {
-  id: string;
-  title: string;
-  subtitle: string;
-  unlockKey?: string;
-  variations: OpeningVariation[];
-}
-
-export interface OpeningPack {
-  id: string;
-  side: Side;
-  name: string;
-  eco: string;
-  tagline: string;
-  units: OpeningUnit[];
-}
-
-export interface OpeningRegistryEntry {
-  id: string;
-  side: Side;
-  name: string;
-  eco: string;
-  tagline: string;
-  unitCount: number;
-  nodeCount: number;
-  status: 'ready' | 'upcoming';
-  load?: () => Promise<{ default: OpeningPack }>;
+export interface PersonalPack {
+  id: string
+  title: string
+  side: Side
+  pgn: string
 }

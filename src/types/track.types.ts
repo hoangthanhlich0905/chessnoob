@@ -1,62 +1,29 @@
-import type { ExerciseItem } from './exercise.types';
-
-export type TrackStage = 'start-now' | 'intermediate' | 'advanced';
-
-export type RadarAxis =
-  | 'opening-white'
-  | 'opening-black'
-  | 'safety'
-  | 'tactics'
-  | 'pawns'
-  | 'strategy'
-  | 'calculation'
-  | 'endgames';
-
+import type { Side } from './chess.types'
+import type { OpeningVariation } from './opening.types'
+import type { ExerciseItem } from './exercise.types'
 export interface LessonNode {
-  id: string;
-  title: string;
-  subtitle: string;
-  estimatedMin: number;
-  kind: 'lesson' | 'drill' | 'checkpoint' | 'boss';
-  summaryTakeaway: string;
-  exercises: ExerciseItem[];
+  id: string
+  title: string
+  body: string
+  activities: ExerciseItem[]
+  lines?: OpeningVariation[]
+  challenge?: number
 }
-
 export interface UnitDefinition {
-  id: string;
-  title: string;
-  subtitle: string;
-  unlockKey?: string;
-  lessons: LessonNode[];
+  id: string
+  title: string
+  lessons: LessonNode[]
 }
-
 export interface TrackDefinition {
-  id: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  units: UnitDefinition[];
+  id: string
+  name: string
+  icon: string
+  group: string
+  axis: number
+  side?: Side
+  eco?: string
+  preview?: string
+  load: () => Promise<{ default: UnitDefinition[] }>
 }
-
-export interface TrackRegistryEntry {
-  id: string;
-  title: string;
-  shortTitle: string;
-  subtitle: string;
-  stage: TrackStage;
-  iconName:
-    | 'Compass'
-    | 'ShieldCheck'
-    | 'BookOpen'
-    | 'Zap'
-    | 'Layers'
-    | 'Target'
-    | 'Eye'
-    | 'Crown'
-    | 'Award';
-  radarAxis: RadarAxis;
-  unitCount: number;
-  isMiniTrack?: boolean;
-  status: 'ready' | 'upcoming';
-  load?: () => Promise<{ default: TrackDefinition }>;
-}
+export type Track = TrackDefinition & { units: UnitDefinition[] }
+export type Source = { track: Track; unit: UnitDefinition; lesson: LessonNode }

@@ -1,217 +1,175 @@
-import { useEffect, useRef, useState } from 'react';
-import { Chessground } from '@lichess-org/chessground';
-import type { Api } from '@lichess-org/chessground/api';
-import type { Config } from '@lichess-org/chessground/config';
-import type { DrawShape } from '@lichess-org/chessground/draw';
-import type { Key } from '@lichess-org/chessground/types';
-import { Lock } from 'lucide-react';
-import type { ArrowShape, PromotionPiece, Side, Square, SquareMark } from '@models/chess.types';
-import { createChess, getLegalDests, getTurnSide, isPromotionMove, STARTING_FEN } from '@engine/chess-core';
-import { PromotionPicker } from './PromotionPicker';
-import styles from './ChessBoard.module.css';
-
-export interface ChessBoardProps {
-  fen?: string;
-  orientation?: Side;
-  interactive?: boolean;
-  lockedLabel?: string;
-  skeletonMode?: boolean;
-  coordinates?: boolean;
-  lastMove?: [Square, Square];
-  arrows?: ArrowShape[];
-  highlights?: SquareMark[];
-  shakeSignal?: number;
-  onMove?: (from: Square, to: Square, promotion?: PromotionPiece) => void;
-  onSelectSquare?: (square: Square) => void;
+import { Chessground } from '@lichess-org/chessground'
+import type { Key } from '@lichess-org/chessground/types'
+import '@lichess-org/chessground/assets/chessground.base.css'
+import '@shared/styles/pieces.css'
+import { useP } from '@shared/ui'
+import { Chess } from 'chess.js'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { PromotionPicker } from './PromotionPicker'
+import { turn } from '@engine/chess-core'
+import type { Side, ArrowShape } from '@models/chess.types'
+import { read } from '@engine/storage.db'
+let ctx: AudioContext | undefined
+export function sound(ok = true) {
+  if (!read().settings.sound || !window.AudioContext) return
+  try {
+    ctx ??= new AudioContext()
+    const o = ctx.createOscillator(),
+      g = ctx.createGain()
+    o.connect(g).connect(ctx.destination)
+    o.type = 'sine'
+    o.frequency.value = ok ? 620 : 195
+    o.frequency.exponentialRampToValueAtTime(
+      ok ? 300 : 90,
+      ctx.currentTime + 0.06,
+    )
+    g.gain.value = 0.09
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1)
+    o.start()
+    o.stop(ctx.currentTime + 0.11)
+  } catch {}
 }
-
-const BRUSH_MAP = {
-  green: 'green',
-  red: 'red',
-  gold: 'yellow',
-  blue: 'blue',
-} as const;
-
-function buildAutoShapes(arrows?: ArrowShape[], highlights?: SquareMark[]): DrawShape[] {
-  const shapes: DrawShape[] = [];
-  if (arrows) {
-    for (const a of arrows) {
-      shapes.push({
-        orig: a.from as Key,
-        dest: a.to as Key,
-        brush: BRUSH_MAP[a.brush ?? 'green'],
-      });
-    }
+export function Board({
+  fen,
+  side = turn(fen),
+  move,
+  marks = [],
+  pick,
+  skeleton = false,
+  coords = true,
+}: {
+  fen: string
+  side?: Side
+  move?: (san: string) => void
+  marks?: ArrowShape[]
+  pick?: (s: string) => void
+  skeleton?: boolean
+  coords?: boolean
+}) {
+  const { settings } = useP()
+  const ref = useRef<HTMLDivElement>(null),
+    api = useRef<ReturnType<typeof Chessground> | null>(null)
+  const [promotion, set] = useState<[string, string]>()
+  const [revision, refresh] = useState(0)
+  const latest = useRef(move)
+  latest.current = move
+  function apply(from: string, to: string, promotion?: string) {
+    const c = new Chess(fen)
+    const m = c.move({ from, to, promotion })
+    sound()
+    latest.current?.(m.san)
+    // Chessground clears destinations and flips the turn after every drop.
+    // Restore both even when a retry or alternative leaves the FEN unchanged.
+    refresh((n) => n + 1)
   }
-  if (highlights) {
-    for (const h of highlights) {
-      shapes.push({
-        orig: h.square as Key,
-        brush: BRUSH_MAP[h.brush ?? 'gold'],
-      });
-    }
-  }
-  return shapes;
-}
-
-export function ChessBoard({
-  fen = STARTING_FEN,
-  orientation = 'white',
-  interactive = false,
-  lockedLabel,
-  skeletonMode = false,
-  coordinates = true,
-  lastMove,
-  arrows,
-  highlights,
-  shakeSignal = 0,
-  onMove,
-  onSelectSquare,
-}: ChessBoardProps) {
-  const shellRef = useRef<HTMLDivElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const apiRef = useRef<Api | null>(null);
-  const onMoveRef = useRef(onMove);
-  const onSelectRef = useRef(onSelectSquare);
-  const fenRef = useRef(fen);
-
-  const [pendingPromo, setPendingPromo] = useState<{
-    from: Square;
-    to: Square;
-    side: Side;
-  } | null>(null);
-
-  useEffect(() => {
-    onMoveRef.current = onMove;
-    onSelectRef.current = onSelectSquare;
-    fenRef.current = fen;
-  }, [onMove, onSelectSquare, fen]);
-
-  useEffect(() => {
-    const el = shellRef.current;
-    if (!shakeSignal || !el) return;
-    el.classList.remove(styles.shake);
-    void el.offsetWidth;
-    el.classList.add(styles.shake);
-    const t = window.setTimeout(() => el.classList.remove(styles.shake), 220);
-    return () => window.clearTimeout(t);
-  }, [shakeSignal]);
-
-  // Mount chessground once with static brushes/animations
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const api = Chessground(el, {
-      animation: { enabled: true, duration: 180 },
+  useLayoutEffect(() => {
+    api.current = Chessground(ref.current!, {
+      coordinates: false,
+      viewOnly: !!pick,
+      animation: { enabled: true, duration: 210 },
+      premovable: { enabled: false },
       drawable: {
-        enabled: true,
+        enabled: false,
         visible: true,
         brushes: {
-          green: { key: 'green', color: '#2C7A57', opacity: 0.78, lineWidth: 9 },
-          red: { key: 'red', color: '#C94444', opacity: 0.8, lineWidth: 9 },
-          yellow: { key: 'yellow', color: '#C6841D', opacity: 0.82, lineWidth: 9 },
-          blue: { key: 'blue', color: '#3B72B2', opacity: 0.72, lineWidth: 9 },
+          green: { key: 'g', color: '#087864', opacity: 0.96, lineWidth: 8 },
+          red: { key: 'r', color: '#b33422', opacity: 0.96, lineWidth: 8 },
+          blue: { key: 'b', color: '#144b9a', opacity: 0.96, lineWidth: 8 },
+          yellow: { key: 'y', color: '#e39600', opacity: 0.96, lineWidth: 8 },
         },
       },
-      events: {
-        select: (key) => {
-          onSelectRef.current?.(key as Square);
-        },
-      },
-    });
-    apiRef.current = api;
-
+      draggable: { showGhost: true, autoDistance: false, distance: 3 },
+      selectable: { enabled: true },
+    })
     return () => {
-      api.destroy();
-      apiRef.current = null;
-    };
-  }, []);
-
-  // Sync dynamic board props into chessground
-  useEffect(() => {
-    const api = apiRef.current;
-    if (!api) return;
-
-    const chess = createChess(fen);
-    const turnSide = getTurnSide(chess);
-    const dests = interactive ? getLegalDests(chess) : new Map<Key, Key[]>();
-
-    const config: Config = {
+      api.current?.destroy()
+      api.current = null
+    }
+  }, [])
+  useLayoutEffect(() => {
+    const c = new Chess(fen, { skipValidation: !!pick }),
+      dests = new Map<Key, Key[]>()
+    if (move)
+      for (const m of c.moves({ verbose: true }))
+        dests.set(m.from, [...(dests.get(m.from) ?? []), m.to])
+    api.current?.set({
       fen,
-      orientation,
-      coordinates,
-      turnColor: turnSide,
-      check: chess.isCheck(),
-      lastMove: lastMove ? [lastMove[0] as Key, lastMove[1] as Key] : undefined,
-      viewOnly: !interactive && !onSelectSquare,
-      draggable: { enabled: interactive, showGhost: true },
-      selectable: { enabled: interactive || Boolean(onSelectSquare) },
+      orientation: side,
+      turnColor: turn(fen),
+      coordinates: false,
+      check: !pick && c.inCheck(),
+      lastMove: undefined,
       movable: {
         free: false,
-        color: interactive ? turnSide : undefined,
+        showDests: settings.showMoves,
+        color: move ? turn(fen) : undefined,
         dests,
-        showDests: interactive,
         events: {
-          after: (orig, dest) => {
-            const fromSq = orig as Square;
-            const toSq = dest as Square;
-            const liveChess = createChess(fenRef.current);
-            if (isPromotionMove(liveChess, fromSq, toSq)) {
-              setPendingPromo({
-                from: fromSq,
-                to: toSq,
-                side: getTurnSide(liveChess),
-              });
-              return;
-            }
-            onMoveRef.current?.(fromSq, toSq);
+          after: (a, b) => {
+            if (
+              c.get(a as import('chess.js').Square)?.type === 'p' &&
+              /[18]/.test(b)
+            ) {
+              set([a, b])
+              api.current?.set({ fen })
+            } else apply(a, b)
           },
         },
       },
-      drawable: {
-        autoShapes: buildAutoShapes(arrows, highlights),
-      },
-    };
-
-    api.set(config);
-  }, [fen, orientation, interactive, coordinates, lastMove, arrows, highlights, onSelectSquare]);
-
-  const handlePromotionSelect = (piece: PromotionPiece) => {
-    if (!pendingPromo) return;
-    const { from, to } = pendingPromo;
-    setPendingPromo(null);
-    onMoveRef.current?.(from, to, piece);
-  };
-
-  const handlePromotionCancel = () => {
-    setPendingPromo(null);
-    apiRef.current?.set({ fen });
-  };
-
+    })
+    api.current?.setAutoShapes(
+      marks.map(([a, b, brush]) => ({
+        orig: a as Key,
+        dest: (b || undefined) as Key,
+        brush: brush || 'green',
+      })),
+    )
+  }, [
+    fen,
+    side,
+    !!move,
+    coords,
+    revision,
+    settings.showMoves,
+    JSON.stringify(marks),
+  ])
   return (
     <div
-      ref={shellRef}
-      className={`${styles.boardShell} ${skeletonMode ? 'cn-skeleton-mode' : ''}`}
+      data-set={settings.set}
+      data-shadow={String(settings.shadows)}
+      data-coords={coords ? settings.coordinates : 'off'}
+      className={'board ' + (skeleton ? 'bones' : '')}
+      onClick={(e) => {
+        if (pick) {
+          const key = api.current?.getKeyAtDomPos([e.clientX, e.clientY])
+          if (key) pick(key)
+        }
+      }}
     >
-      {lockedLabel && (
-        <div className={styles.lockedBadge}>
-          <Lock size={13} strokeWidth={2} />
-          <span>{lockedLabel}</span>
+      {coords && settings.coordinates !== 'off' && (
+        <div aria-hidden="true" className="boardLabels">
+          <div>
+            {(side === 'white' ? '87654321' : '12345678').split('').map((x) => (
+              <span key={x}>{x}</span>
+            ))}
+          </div>
+          <div>
+            {(side === 'white' ? 'abcdefgh' : 'hgfedcba').split('').map((x) => (
+              <span key={x}>{x}</span>
+            ))}
+          </div>
         </div>
       )}
-
-      <div ref={containerRef} className={styles.boardStage} />
-
-      {pendingPromo && (
+      <div ref={ref} data-fen={fen} className="surface" />
+      {promotion && (
         <PromotionPicker
-          side={pendingPromo.side}
-          orientation={orientation}
-          targetSquare={pendingPromo.to}
-          onSelect={handlePromotionSelect}
-          onCancel={handlePromotionCancel}
+          side={turn(fen)}
+          choose={(v) => {
+            set(undefined)
+            apply(...promotion, v)
+          }}
         />
       )}
     </div>
-  );
+  )
 }

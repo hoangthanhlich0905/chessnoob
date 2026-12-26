@@ -1,0 +1,1002 @@
+/* Sân khấu cho lời chào và các bài dẫn nhập */
+.cinema {
+  --ivory: #ffedcb;
+  --orange: #ff9365;
+  --mist: #c8d5df;
+  position: relative;
+  isolation: isolate;
+  color: #fff2d6;
+  background: #0c1c30;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  outline: 0;
+  touch-action: pan-y pinch-zoom;
+  --margin: clamp(22px, 5vw, 92px);
+  padding: clamp(20px, 4.5vh, 55px) var(--margin) clamp(20px, 4.5vh, 52px);
+  gap: 14px;
+}
+.nightSky,
+.skyStars,
+.grain,
+.nightSky:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.nightSky {
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 75% 44%, #274966 0, transparent 56%),
+    linear-gradient(#091729, #112c48 56%, #244663 80%, #102139);
+}
+.nightSky:after {
+  content: '';
+  background:
+    linear-gradient(90deg, #07172dc4, transparent 77%),
+    linear-gradient(0deg, #07172be6, transparent 33%);
+}
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 168 168' width='168' height='168' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23t)' opacity='.18' d='M0 0H168V168H0z'/%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+.ranges {
+  position: absolute;
+  bottom: 0;
+  left: -4%;
+  width: 108%;
+  height: 59%;
+  opacity: 0.83;
+}
+.ridge {
+  animation: hillUp 1.35s cubic-bezier(0.22, 0.74, 0.21, 1) both;
+  animation-delay: calc(0.14s * var(--i));
+}
+.filmTop,
+.filmBottom,
+.filmStage {
+  width: 100%;
+  max-width: 1510px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.filmTop,
+.filmBottom {
+  z-index: 1;
+}
+.filmLogo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 650 23px var(--title);
+  letter-spacing: -0.04em;
+}
+.filmLogo img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #142c43;
+  box-shadow: 0 0 0 1px #ffdb992a;
+}
+.cinema button {
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-weight: 650;
+  min-height: 44px;
+  font-size: 14px;
+}
+.cinema button:not(:disabled):hover {
+  background: #f8e6bf15;
+}
+.cinema button:focus-visible {
+  outline: 2px solid var(--orange);
+}
+.cinema .filmSkip {
+  border: 1px solid #ffebc439;
+  border-radius: 40px;
+  padding: 9px 17px;
+  gap: 9px;
+  color: #f8efd9;
+  min-height: 40px;
+}
+.filmStage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  gap: 0;
+  isolation: isolate;
+}
+.narration {
+  position: relative;
+  width: 46%;
+  min-width: 0;
+  padding: 20px 0 20px 3%;
+  z-index: 1;
+  order: -1;
+}
+.setArt {
+  width: 52%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+.storyArt {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  overflow: visible;
+  display: block;
+}
+.storyArt.knight {
+  overflow: hidden;
+  mask-image: radial-gradient(
+    ellipse 54% 59% at center,
+    #000 78%,
+    transparent 99%
+  );
+}
+.floorTiles {
+  mask-image: linear-gradient(#000 73%, transparent 99%);
+}
+.caption {
+  position: relative;
+}
+.caption > :is(.rubric, .chapterKicker) {
+  animation: wordsIn 0.75s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+}
+.caption .rubric {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #ffbd8e;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: clamp(11px, 0.94vw, 14px);
+}
+.rubric i {
+  width: 39px;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+}
+.rubric i:before {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  right: 0;
+  top: -3px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+.caption .chapterKicker {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--mist);
+  margin: 16px 0 -6px;
+  animation-delay: 0.07s;
+}
+.cinema .caption h1 {
+  font-family: var(--title);
+  font-size: clamp(46px, 5.05vw, 80px);
+  font-weight: 580;
+  line-height: 1.11;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+  animation-delay: 0.12s;
+  margin: clamp(15px, 2.2vh, 26px) 0;
+  color: var(--ivory);
+}
+.titleFrame .caption h1 {
+  font-size: clamp(54px, 7.6vw, 123px);
+  letter-spacing: -0.062em;
+}
+.courseReel .caption h1 {
+  font-size: clamp(39px, 4.25vw, 71px);
+  line-height: 1.16;
+}
+.caption h1 em {
+  font-style: normal;
+  color: var(--orange);
+}
+.caption p {
+  max-width: 38ch;
+  text-wrap: pretty;
+  font-weight: 500;
+  font-size: clamp(16px, 1.36vw, 21px);
+  line-height: 1.7;
+  color: #d5e0eb;
+  animation-delay: 0.23s;
+}
+.titleFrame .caption p {
+  max-width: 35ch;
+}
+.filmActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 38px);
+  margin-top: clamp(24px, 4.8vh, 52px);
+}
+.cinema .cinemaNext {
+  background: var(--ivory);
+  color: #13243a;
+  border-radius: 11px;
+  min-height: 54px;
+  font-size: 16px;
+  font-weight: 800;
+  gap: 27px;
+  padding: 13px 25px;
+  box-shadow: 0 8px 26px #0615282b;
+}
+.cinema .cinemaNext:hover:not(:disabled) {
+  background: #fff4df;
+  transform: translateY(-2px);
+}
+.cinemaNext svg {
+  transition: transform 0.25s;
+}
+.cinemaNext:hover svg {
+  transform: translateX(4px);
+}
+.cinema .filmBack {
+  color: #eccfa5;
+}
+.filmBottom {
+  border-top: 1px solid #dae2ef26;
+  padding-top: clamp(12px, 2vh, 22px);
+  color: #b9c8d6;
+  font-size: 13px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.timeline,
+.filmBars {
+  display: flex;
+  align-items: center;
+}
+.timeline {
+  gap: 14px;
+}
+.cinema .playFilm {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff3d34a;
+  color: var(--ivory);
+}
+.filmBars {
+  width: clamp(156px, 17vw, 245px);
+  gap: 5px;
+}
+.cinema .filmBars button {
+  padding: 0;
+  flex: 1;
+  border-radius: 0;
+}
+.cinema .filmBars button:not(:disabled):hover {
+  background: transparent;
+}
+.filmBars span {
+  width: 100%;
+  height: 3px;
+  background: #d7e3f343;
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+.filmBars .lit span,
+.filmBars button:hover span {
+  background: #ffbf8c;
+}
+.filmBars button[aria-current] span {
+  height: 5px;
+  background: #ff8a5a;
+}
+.filmBars .lit span:has(b) {
+  background: #ebf3fa57;
+}
+.filmTime {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform-origin: left center;
+  animation: advanceTime 8.8s linear both;
+}
+.frameNumber {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.byline strong {
+  color: #fff1d5;
+  font-weight: 700;
+}
+.cinema .filmRestore {
+  font-size: 13px;
+}
+.storyArt .starPulse,
+.starPulse {
+  animation: starBlink 3.3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.43s);
+}
+.reelLayer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.departing {
+  animation: irisOut 0.48s ease-in both;
+}
+.arriving {
+  animation: irisIn 0.86s cubic-bezier(0.19, 0.87, 0.28, 1) both;
+}
+.arriving:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #ffe0a535, transparent);
+  animation: daybreak 0.92s ease-out both;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.sunRise {
+  transform-origin: 320px 265px;
+  animation: solar 1.2s cubic-bezier(0.22, 0.71, 0.2, 1) both;
+}
+.orbitDraw {
+  stroke-dasharray: 1370;
+  animation: orbitTrace 2s ease-out both;
+}
+.revolve {
+  transform-origin: 320px 265px;
+  animation: orbitTurn 40s linear infinite;
+}
+.flock {
+  animation: flyby 15s ease-in-out infinite alternate;
+}
+.bird {
+  animation: wingBeat 1.58s ease-in-out infinite alternate;
+  animation-delay: calc(-0.65s * var(--i));
+}
+.skyStreaks {
+  animation: highClouds 12s ease-in-out infinite alternate;
+}
+.statue {
+  animation: liftKnight 1.24s 0.05s cubic-bezier(0.16, 0.85, 0.2, 1) both;
+}
+.tileRow {
+  animation: hillUp 0.8s both;
+  animation-delay: calc(0.055s * var(--i));
+}
+.boardArt,
+.pathScene,
+.dial,
+.compass {
+  transform-origin: 320px 300px;
+  animation: liftDiagram 0.86s cubic-bezier(0.13, 0.81, 0.2, 1) both;
+}
+.viewSwitch {
+  transform-origin: 216px 216px;
+  animation: rotateView 0.78s ease both;
+}
+@keyframes rotateView {
+  from {
+    transform: rotate(-180deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotate(0);
+    opacity: 1;
+  }
+}
+.motionMan {
+  transition: transform 0.52s cubic-bezier(0.2, 0.79, 0.27, 1);
+}
+.noSlide .motionMan {
+  transition: none;
+}
+.motionLabel {
+  animation: wordsIn 0.4s both;
+}
+.targetLines {
+  animation: lightTarget 0.36s ease-out 0.45s both;
+}
+.dialHand {
+  transform-origin: 320px 293px;
+  animation: orbitTurn 12s linear infinite;
+}
+.growGraph {
+  transform-origin: 320px 302px;
+  animation: radarBuild 4.8s 0.3s ease-in-out infinite both;
+}
+.paperFly {
+  animation: paperDeck 1s cubic-bezier(0.14, 0.85, 0.26, 1) both;
+  animation-delay: calc(var(--i) * 0.19s);
+}
+.badgeTick {
+  animation: tickAppear 0.6s 1s both;
+  transform-origin: 111px 138px;
+}
+.checkStroke {
+  stroke-dasharray: 80;
+  animation: inkPath 0.8s 1.26s ease both;
+}
+.routeStroke {
+  stroke-dasharray: 600;
+  animation: linkPoints 2.2s 0.3s ease-out both;
+}
+.milestone {
+  animation: liftDiagram 0.66s ease-out both;
+  animation-delay: calc(0.74s * var(--i));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-moving='false']
+  :is(
+    .filmTime,
+    .skyStreaks,
+    .bird,
+    .flock,
+    .revolve,
+    .starPulse,
+    .dialHand,
+    .growGraph
+  ) {
+  animation-play-state: paused;
+}
+[data-reduced='true'] *:not(cg-board),
+[data-reduced='true'] *:after,
+[data-reduced='true'] *:before {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.cinema[data-reduced='true'] .arriving:after {
+  display: none;
+}
+@keyframes wordsIn {
+  from {
+    opacity: 0;
+    transform: translateY(19px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hillUp {
+  from {
+    opacity: 0.1;
+    transform: translateY(70px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes irisOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-7%) rotate(-8deg) scale(0.82);
+  }
+}
+@keyframes irisIn {
+  from {
+    opacity: 0.2;
+    clip-path: circle(9% at 52% 53%);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(85% at 50% 50%);
+  }
+}
+@keyframes daybreak {
+  0% {
+    transform: translateX(-50%) skew(-17deg);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(70%) skew(-17deg);
+    opacity: 0;
+  }
+}
+@keyframes liftKnight {
+  from {
+    transform: translateY(90px);
+    opacity: 0.15;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes liftDiagram {
+  from {
+    transform: translateY(36px) rotate(-5deg) scale(0.81);
+    opacity: 0.1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes advanceTime {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes starBlink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.98;
+  }
+}
+@keyframes solar {
+  from {
+    transform: translateY(78px) scale(0.4);
+    opacity: 0.1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes orbitTrace {
+  from {
+    stroke-dashoffset: 1370;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes orbitTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flyby {
+  from {
+    transform: translate(-17px, 16px);
+  }
+  to {
+    transform: translate(32px, -12px);
+  }
+}
+@keyframes wingBeat {
+  to {
+    transform: scaleY(-0.5);
+  }
+}
+@keyframes highClouds {
+  from {
+    transform: translateX(-38px);
+  }
+  to {
+    transform: translateX(29px);
+  }
+}
+@keyframes lightTarget {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes radarBuild {
+  0% {
+    transform: scale(0.13);
+  }
+  20% {
+    transform: scale(0.65);
+  }
+  45% {
+    transform: scale(1);
+  }
+  80% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.13);
+  }
+}
+@keyframes paperDeck {
+  from {
+    transform: translate(-90px, 160px) rotate(-23deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes tickAppear {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes inkPath {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes linkPoints {
+  from {
+    stroke-dashoffset: 600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (min-width: 761px) and (max-width: 990px) {
+  .narration {
+    padding-left: 0;
+    width: 49%;
+  }
+  .cinema .filmBack {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  .cinema .cinemaNext {
+    padding-inline: 15px;
+    gap: 10px;
+  }
+  .filmBottom {
+    gap: 10px;
+  }
+  .timeline {
+    gap: 10px;
+  }
+  .cinema .filmRestore {
+    font-size: 12px;
+  }
+  .byline {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 580px) {
+  .cinema {
+    padding: 14px 21px max(16px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .filmLogo {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .filmLogo img {
+    width: 32px;
+    height: 32px;
+  }
+  .cinema .filmSkip {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 7px 13px;
+  }
+  .filmStage {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .setArt {
+    position: relative;
+    order: -2;
+    height: clamp(190px, 39svh, 450px);
+    width: 100%;
+    max-height: 100vw;
+  }
+  .narration {
+    width: 100%;
+    padding: 5px 0 0;
+    text-align: center;
+    max-width: 505px;
+  }
+  .caption .rubric {
+    justify-content: center;
+    font-size: 10px;
+    gap: 10px;
+    letter-spacing: 0.14em;
+  }
+  .rubric i {
+    width: 23px;
+  }
+  .rubric i:before {
+    height: 5px;
+    width: 5px;
+    top: -2px;
+  }
+  .rubric:after {
+    content: '';
+    width: 23px;
+    background: currentColor;
+    height: 1px;
+  }
+  .cinema .caption h1 {
+    font-size: clamp(35px, 9.8vw, 54px);
+    margin: 12px 0;
+    line-height: 1.14;
+  }
+  .titleFrame .caption h1 {
+    font-size: clamp(46px, 13vw, 70px);
+  }
+  .courseReel .caption h1 {
+    font-size: clamp(29px, 8.2vw, 43px);
+  }
+  .caption .chapterKicker {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .caption p,
+  .titleFrame .caption p {
+    font-size: clamp(14px, 3.75vw, 17px);
+    line-height: 1.6;
+    margin-inline: auto;
+    max-width: 39ch;
+    text-wrap: pretty;
+  }
+  .filmActions {
+    justify-content: center;
+    margin: clamp(14px, 2.7vh, 27px) auto 0;
+    gap: 14px;
+  }
+  .cinema .filmBack {
+    font-size: 13px;
+    padding-inline: 6px;
+    min-width: 87px;
+  }
+  .cinema .cinemaNext {
+    padding: 11px 21px;
+    min-height: 48px;
+    gap: 15px;
+    font-size: 15px;
+    min-width: 146px;
+  }
+  .filmBottom {
+    flex-direction: column;
+    border: none;
+    gap: 3px;
+    padding-top: 4px;
+  }
+  .timeline {
+    width: 100%;
+    max-width: 355px;
+    justify-content: center;
+    gap: 12px;
+  }
+  .filmBars {
+    flex: 1;
+    max-width: 70vw;
+  }
+  .cinema .playFilm {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .cinema .filmRestore {
+    min-height: 36px;
+    font-size: 12px;
+    order: 1;
+  }
+  .byline {
+    order: 2;
+    font-size: 11px;
+  }
+  .courseHint {
+    display: none;
+  }
+  .nightSky:after {
+    background: linear-gradient(
+      0deg,
+      #06172bf5 3%,
+      #07192eba 35%,
+      transparent 70%
+    );
+  }
+  .ranges {
+    height: 56%;
+    bottom: 24%;
+  }
+}
+@media (max-height: 740px) and (max-width: 580px) {
+  .cinema {
+    padding: 10px 16px 12px;
+    gap: 3px;
+  }
+  .setArt {
+    height: 32.5svh;
+    min-height: 176px;
+  }
+  .caption p,
+  .titleFrame .caption p {
+    font-size: 13.5px;
+    line-height: 1.48;
+  }
+  .cinema .caption h1 {
+    font-size: 31px;
+    margin-block: 9px;
+  }
+  .titleFrame .caption h1 {
+    font-size: 42px;
+  }
+  .courseReel .caption h1 {
+    font-size: 28px;
+  }
+  .filmActions {
+    margin-top: 13px;
+  }
+  .cinema .cinemaNext {
+    min-height: 43px;
+    padding: 10px 15px;
+    font-size: 14px;
+    gap: 12px;
+  }
+}
+@media (min-width: 581px) and (max-height: 580px) {
+  .cinema {
+    padding: 10px 22px;
+    gap: 4px;
+  }
+  .filmTop,
+  .filmBottom {
+    gap: 6px;
+  }
+  .filmStage {
+    min-height: 218px;
+  }
+  .narration {
+    padding-block: 6px;
+    width: 52%;
+    padding-left: 0;
+  }
+  .setArt {
+    width: 47%;
+  }
+  .cinema .caption h1,
+  .courseReel .caption h1 {
+    font-size: 29px;
+    margin: 7px 0;
+  }
+  .titleFrame .caption h1 {
+    font-size: 43px;
+  }
+  .caption p,
+  .titleFrame .caption p {
+    font-size: 13px;
+    line-height: 1.47;
+  }
+  .caption .rubric {
+    font-size: 10px;
+  }
+  .caption .chapterKicker {
+    display: none;
+  }
+  .filmActions {
+    margin-top: 10px;
+  }
+  .cinema .cinemaNext,
+  .cinema .filmBack {
+    font-size: 13px;
+    min-height: 39px;
+    padding: 7px 12px;
+    gap: 7px;
+  }
+  .filmBottom {
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+  }
+  .cinema .filmRestore {
+    font-size: 11px;
+    padding: 0;
+  }
+  .filmLogo {
+    font-size: 17px;
+  }
+  .filmLogo img {
+    width: 29px;
+    height: 29px;
+  }
+  .timeline {
+    gap: 9px;
+  }
+  .filmBars {
+    width: 135px;
+  }
+}
+
+.flowWord,
+.flowTitle,
+.caption h1 em {
+  display: inline-block;
+  animation: wordReveal 0.37s cubic-bezier(0.2, 0.75, 0.26, 1) backwards;
+}
+.flowTitle,
+.caption h1 em {
+  animation-name: titleReveal;
+  animation-duration: 0.6s;
+}
+.titleFrame .flowTitle {
+  animation-duration: 0.95s;
+}
+@keyframes wordReveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes titleReveal {
+  from {
+    opacity: 0;
+    transform: translate(-0.15em, 0.35em);
+    clip-path: inset(-20% 102% -20% -15%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-20% -15%);
+  }
+}
+.arriving .storyArt {
+  animation: artDrift 5s ease-in-out infinite alternate;
+}
+@keyframes artDrift {
+  from {
+    transform: translateY(0.6%) scale(0.99);
+  }
+  to {
+    transform: translateY(-0.85%) scale(1.016);
+  }
+}
+[data-moving='false'] .storyArt {
+  animation-play-state: paused;
+}
+[data-moving='false'] :is(.flowTitle, .flowWord, .caption h1 em) {
+  animation: none;
+}

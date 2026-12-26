@@ -1,113 +1,69 @@
-import type { RadarPoint } from '@models/progress.types';
-
-interface RadarChartProps {
-  points: RadarPoint[];
-  size?: number;
-}
-
-export function RadarChart({ points, size = 276 }: RadarChartProps) {
-  const cx = size / 2;
-  const cy = size / 2;
-  const radius = size * 0.31;
-  const levels = [25, 50, 75, 100];
-  const count = points.length;
-
-  const angleFor = (index: number) => (Math.PI * 2 * index) / count - Math.PI / 2;
-
-  const coordsFor = (index: number, pct: number) => {
-    const a = angleFor(index);
-    const r = (pct / 100) * radius;
-    return {
-      x: cx + Math.cos(a) * r,
-      y: cy + Math.sin(a) * r,
-    };
-  };
-
-  const polygonPoints = points
-    .map((p, i) => {
-      const displayScore = Math.max(8, p.score);
-      const { x, y } = coordsFor(i, displayScore);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-
+import { axes, mistakes } from '@content/exams/exam-blueprints'
+import { useP, useTs } from '@shared/ui'
+import type { ExamAttempt } from '@models/exam.types'
+import { sources } from '@engine/catalog'
+import { week } from '@engine/exam.engine'
+export function Radar({ exam }: { exam?: ExamAttempt }) {
+  const ts = useTs(),
+    p = useP()
+  const point = (i: number, r: number) => [
+    180 + Math.sin((i * Math.PI) / 4) * r,
+    137 - Math.cos((i * Math.PI) / 4) * r,
+  ]
+  const rings = (r: number) =>
+    axes.map((_, i) => point(i, r).join(',')).join(' ')
+  const values = axes.map((_, i) => {
+    const tt = ts.filter((t) => t.axis === i),
+      ss = sources(tt)
+    const tests = (exam ? [exam] : p.attempts).flatMap((a) =>
+      a.answers.filter((_, j) =>
+        tt.some((t) => t.id === a.questions[j].origin.trackId),
+      ),
+    )
+    const hits = tests.filter((a) => a.ok).length
+    if (exam) return tests.length ? hits / tests.length : 0
+    const learn = ss.reduce((v, s) => v + (p.mastery[s.lesson.id] || 0) / 3, 0)
+    const losses = week(p)
+      .filter(([k]) => tt.some((t) => t.id === mistakes[k]?.[0]))
+      .reduce((v, x) => v + x[1], 0)
+    return (learn + hits) / (ss.length + tests.length + losses || 1)
+  })
   return (
     <svg
-      width="100%"
-      viewBox={`0 0 ${size} ${size}`}
-      style={{ maxWidth: `${size}px`, display: 'block', margin: '0 auto', overflow: 'visible' }}
-      role="img"
-      aria-label="Biểu đồ Radar 8 kỹ năng cờ vua"
+      viewBox="0 0 360 275"
+      className="radar"
+      data-guide={exam ? undefined : 'radar'}
+      aria-label="Tám kỹ năng"
     >
-      {/* Concentric rings */}
-      {levels.map((lvl) => {
-        const ring = points
-          .map((_, i) => {
-            const { x, y } = coordsFor(i, lvl);
-            return `${x.toFixed(1)},${y.toFixed(1)}`;
-          })
-          .join(' ');
-        return (
-          <polygon
-            key={lvl}
-            points={ring}
-            fill="none"
-            stroke="var(--border-hairline)"
-            strokeWidth="1"
-          />
-        );
-      })}
-
-      {/* Radial axes */}
-      {points.map((p, i) => {
-        const end = coordsFor(i, 100);
-        return (
+      {[24, 48, 72, 96].map((r) => (
+        <polygon key={r} points={rings(r)} fill="none" stroke="var(--border)" />
+      ))}
+      {axes.map((v, i) => (
+        <g key={v}>
           <line
-            key={p.axis}
-            x1={cx}
-            y1={cy}
-            x2={end.x}
-            y2={end.y}
-            stroke="var(--border-hairline)"
-            strokeWidth="1"
+            x1="180"
+            y1="137"
+            x2={point(i, 96)[0]}
+            y2={point(i, 96)[1]}
+            stroke="var(--border)"
           />
-        );
-      })}
-
-      {/* Data polygon */}
+          <text
+            x={point(i, 127)[0]}
+            y={point(i, 119)[1]}
+            fontSize="13"
+            textAnchor="middle"
+            fill="currentColor"
+          >
+            {v}
+          </text>
+        </g>
+      ))}
       <polygon
-        points={polygonPoints}
-        fill="var(--accent-primary)"
-        fillOpacity="0.18"
-        stroke="var(--accent-primary)"
-        strokeWidth="2"
-        strokeLinejoin="round"
+        points={values.map((v, i) => point(i, v * 96).join(',')).join(' ')}
+        fill="#39986255"
+        stroke="var(--primary)"
+        strokeWidth="3"
       />
-
-      {/* Vertex dots & labels */}
-      {points.map((p, i) => {
-        const dot = coordsFor(i, Math.max(8, p.score));
-        const lbl = coordsFor(i, 128);
-        const textAnchor =
-          Math.abs(lbl.x - cx) < 10 ? 'middle' : lbl.x > cx ? 'start' : 'end';
-        return (
-          <g key={p.axis}>
-            <circle cx={dot.x} cy={dot.y} r="3.5" fill="var(--accent-primary)" />
-            <text
-              x={lbl.x}
-              y={lbl.y}
-              textAnchor={textAnchor}
-              dominantBaseline="middle"
-              fill="var(--text-secondary)"
-              fontSize="10.5"
-              fontWeight="600"
-              fontFamily="var(--font-sans)"
-            >
-              {p.label}
-            </text>
-          </g>
-        );
-      })}
     </svg>
-  );
+  )
 }

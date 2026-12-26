@@ -1,78 +1,91 @@
-import { ID_REDIRECT_MAP, resolveCurrentNodeId } from '@content/id-migrations';
-import { CURRENT_SCHEMA_VERSION, db, ensureSettings } from './storage.db';
-
-const SCHEMA_MARKER_KEY = 'chessnoob_last_schema_version';
-const PRE_MIGRATION_SNAPSHOT_KEY = 'chessnoob_pre_migration_snapshot';
-
-async function capturePreMigrationSnapshot(fromVersion: number): Promise<void> {
-  try {
-    const [settings, mastery, fsrs, mistakes, bypasses, exams] = await Promise.all([
-      db.settings.get('singleton'),
-      db.mastery.toArray(),
-      db.fsrs.toArray(),
-      db.mistakes.toArray(),
-      db.bypasses.toArray(),
-      db.exams.toArray(),
-    ]);
-    const snapshot = {
-      capturedAt: new Date().toISOString(),
-      fromVersion,
-      toVersion: CURRENT_SCHEMA_VERSION,
-      settings,
-      mastery,
-      fsrs,
-      mistakes,
-      bypasses,
-      exams,
-    };
-    localStorage.setItem(PRE_MIGRATION_SNAPSHOT_KEY, JSON.stringify(snapshot));
-  } catch {
-    // Non-fatal if localStorage quota is tight
+import { boards, sets, aims, goals, accents } from '@content/preferences'
+import type { Progress, FS } from '@models/progress.types'
+import { ID_REDIRECT_MAP as redirects } from '@content/id-migrations'
+export function fresh(): Progress {
+  return {
+    schemaVersion: 3,
+    mastery: {},
+    seenGuides: [],
+    basics: [],
+    cards: {},
+    settings: {
+      limit: 25,
+      exams: 1,
+      length: 15,
+      free: false,
+      early: false,
+      sound: true,
+      casual: false,
+      depth: 0,
+      freeze: 0,
+      dark: false,
+      board: 'slate',
+      set: 'porcelain',
+      accent: 'indigo',
+      coordinates: 'small',
+      lowMotion: false,
+      skipBasics: false,
+      displayName: '',
+      goal: 'begin',
+      target: 3,
+      introduced: false,
+      tour: -1,
+      shadows: true,
+      showMoves: true,
+    },
+    attempts: [],
+    packs: [],
+    mistakes: [],
+    days: {},
+    passes: [],
+    combo: 0,
+    backup: 0,
+    created: Date.now(),
   }
 }
-
-/**
- * Runs on app boot:
- * 1. Captures a pre-migration "black box" snapshot whenever schemaVersion increments.
- * 2. Remaps any renamed/split node IDs via ID_REDIRECT_MAP without losing Mastery or FSRS cards.
- * 3. Cleans retired orphan FSRS cards safely.
- */
-export async function runStartupMigrations(): Promise<void> {
-  await ensureSettings();
-
-  const recordedVersion = Number(localStorage.getItem(SCHEMA_MARKER_KEY) || '0');
-  if (recordedVersion > 0 && recordedVersion < CURRENT_SCHEMA_VERSION) {
-    await capturePreMigrationSnapshot(recordedVersion);
+export function migrate(data: Progress) {
+  if (![1, 2, 3].includes(data.schemaVersion))
+    throw Error('Phiên bản sao lưu không tương thích.')
+  const p = {
+    ...fresh(),
+    ...structuredClone(data),
+    settings: { ...fresh().settings, ...data.settings },
+    schemaVersion: 3,
   }
-
-  // Apply content ID redirects if any exist
-  if (Object.keys(ID_REDIRECT_MAP).length > 0) {
-    const allMastery = await db.mastery.toArray();
-    for (const item of allMastery) {
-      const targetId = resolveCurrentNodeId(item.nodeId);
-      if (targetId && targetId !== item.nodeId) {
-        const existingTarget = await db.mastery.get(targetId);
-        if (!existingTarget || item.tier > existingTarget.tier) {
-          await db.mastery.put({ ...item, nodeId: targetId });
-        }
-        await db.mastery.delete(item.nodeId);
-      }
+  p.seenGuides = Array.isArray(p.seenGuides)
+    ? [...new Set(p.seenGuides.filter((id) => typeof id === 'string'))]
+    : []
+  const s = p.settings,
+    defaults = fresh().settings
+  if (typeof s.lowMotion !== 'boolean') s.lowMotion = false
+  if (!boards.some((b) => b[0] === s.board)) s.board = defaults.board
+  if (!sets.some((x) => x[0] === s.set)) s.set = defaults.set
+  if (!accents.some((x) => x[0] === s.accent)) s.accent = defaults.accent
+  if (!aims.some((x) => x.key === s.goal)) s.goal = defaults.goal
+  if (!goals.includes(s.target)) s.target = defaults.target
+  if (!['small', 'regular', 'off'].includes(s.coordinates))
+    s.coordinates = defaults.coordinates
+  if (!Number.isInteger(s.tour) || s.tour < -1) s.tour = -1
+  s.displayName =
+    typeof s.displayName === 'string' ? s.displayName.slice(0, 28) : ''
+  const mastery: Record<string, number> = {},
+    cards: Record<string, FS> = {}
+  for (const [k, v] of Object.entries(p.mastery))
+    for (const id of redirects[k] ?? [k])
+      mastery[id] = Math.max(mastery[id] || 0, v)
+  for (const [k, v] of Object.entries(p.cards))
+    for (const id of redirects[k] ?? [k]) {
+      const c = structuredClone(v)
+      c.card.due = new Date(c.card.due)
+      if (c.card.last_review) c.card.last_review = new Date(c.card.last_review)
+      if (!Number.isFinite(+c.card.due)) throw Error('Lịch ôn bị lỗi.')
+      if (!cards[id] || cards[id].lastReviewAt < c.lastReviewAt) cards[id] = c
     }
-
-    const allFsrs = await db.fsrs.toArray();
-    for (const card of allFsrs) {
-      const targetNodeId = resolveCurrentNodeId(card.nodeId);
-      if (targetNodeId === null) {
-        await db.fsrs.delete(card.cardId);
-      } else if (targetNodeId !== card.nodeId) {
-        await db.fsrs.put({ ...card, nodeId: targetNodeId });
-      }
+  for (const a of p.attempts)
+    for (const q of a.questions) {
+      const o = q.origin
+      o.lessonId = redirects[o.lessonId]?.[0] ?? o.lessonId
     }
-  }
-
-  try {
-    localStorage.setItem(SCHEMA_MARKER_KEY, String(CURRENT_SCHEMA_VERSION));
-  } catch {
-    // Ignore storage quota errors
-  }
+  if (p.last) p.last = redirects[p.last]?.[0] ?? p.last
+  return { ...p, mastery, cards }
 }

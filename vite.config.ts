@@ -1,89 +1,74 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { VitePWA } from 'vite-plugin-pwa';
-import path from 'node:path';
-
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+import { resolve } from 'node:path'
+const base = '/chessnoob/'
 export default defineConfig({
-  base: '/chessnoob/',
-  resolve: {
-    alias: {
-      '@content': path.resolve(import.meta.dirname, 'src/content'),
-      '@engine': path.resolve(import.meta.dirname, 'src/engine'),
-      '@features': path.resolve(import.meta.dirname, 'src/features'),
-      '@shared': path.resolve(import.meta.dirname, 'src/shared'),
-      '@models': path.resolve(import.meta.dirname, 'src/types'),
+  base,
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/dexie/')) return 'storage'
+          if (id.includes('/node_modules/chessops/')) return 'pgn'
+        },
+      },
     },
   },
-  preview: {
-    host: 'localhost',
-    allowedHosts: true,
+  resolve: {
+    alias: Object.fromEntries(
+      ['models', 'content', 'engine', 'shared'].map((n) => [
+        '@' + n,
+        resolve('src', n === 'models' ? 'types' : n),
+      ]),
+    ),
   },
   plugins: [
     react(),
     VitePWA({
       registerType: 'prompt',
       manifest: {
-        id: '/chessnoob/',
-        name: 'ChessNoob — Học Cờ Vua Thực Chiến',
+        name: 'ChessNoob · Học cờ vua',
         short_name: 'ChessNoob',
-        description:
-          'Lộ trình tự học cờ vua khoa học, miễn phí, hoạt động 100% ngoại tuyến với Khai cuộc Trắng/Đen, FSRS và Đấu Trường Giải Đề.',
+        description: 'Học và luyện cờ vua bằng tiếng Việt',
         lang: 'vi',
-        start_url: '/chessnoob/',
-        scope: '/chessnoob/',
+        id: base,
+        scope: base,
+        start_url: base,
         display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#F7F5F0',
-        theme_color: '#2C7A57',
-        categories: ['education', 'games'],
-        icons: [
-          {
-            src: 'icons/icon-192.png',
-            sizes: '192x192',
+        theme_color: '#faf9f6',
+        background_color: '#faf9f6',
+        icons: [192, 512].flatMap((n) =>
+          ['any', 'maskable'].map((purpose) => ({
+            src:
+              base +
+              'icons/' +
+              (purpose === 'any' ? 'icon' : purpose) +
+              '-' +
+              n +
+              '.png',
             type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: 'icons/icon-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: 'icons/maskable-192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-          {
-            src: 'icons/maskable-512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
+            sizes: n + 'x' + n,
+            purpose,
+          })),
+        ),
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wav}'],
+        clientsClaim: true,
+        globPatterns: ['**/*.{html,js,css,png,svg,woff2,webp,txt}'],
         globIgnores: ['**/stockfish/**'],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: base + 'index.html',
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.includes('/stockfish/'),
+            urlPattern: /\/chessnoob\/stockfish\/.*\.(js|wasm)$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'chessnoob-stockfish-cache',
-              expiration: {
-                maxEntries: 6,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
+              cacheName: 'chessnoob-stockfish',
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],
       },
     }),
   ],
-});
+})

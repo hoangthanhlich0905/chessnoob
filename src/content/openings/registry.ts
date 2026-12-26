@@ -1,33 +1,28 @@
-import type { OpeningRegistryEntry } from '@models/opening.types';
-
-/**
- * Opening Library Registry — strictly split into 2 independent wings:
- * ♔ WHITE_OPENINGS and ♚ BLACK_OPENINGS, each with separate progress & FSRS queues.
- */
-export const WHITE_OPENINGS: OpeningRegistryEntry[] = [
+import type { TrackDefinition } from '@models/track.types'
+export const WHITE_OPENINGS: TrackDefinition[] = [
   {
     id: 'italian-white',
+    name: 'Khai cuộc Ý',
     side: 'white',
-    name: 'Khai Cuộc Ý (Italian Game)',
     eco: 'C50–C59',
-    tagline:
-      'Giuoco Pianissimo, Cổ điển d4, Greco, Möller, Fried Liver, Polerio, Traxler, Evans & 10 biến dị',
-    unitCount: 9,
-    nodeCount: 44,
-    status: 'upcoming',
+    preview: 'e4 e5 Nf3 Nc6 Bc4',
+    icon: 'king',
+    axis: 1,
+    group: 'Khai cuộc',
+    load: () => import('./white/italian'),
   },
-];
-
-export const BLACK_OPENINGS: OpeningRegistryEntry[] = [
+]
+export const BLACK_OPENINGS: TrackDefinition[] = [
   {
-    id: 'anti-italian-black',
+    id: 'italian-black',
+    name: 'Chống khai cuộc Ý',
     side: 'black',
-    name: 'Chống Khai Cuộc Ý (Anti-Italian)',
     eco: 'C50–C59',
-    tagline:
-      'Phòng thủ chuẩn chống Pianissimo, phá bão d4/Greco/Möller, Polerio xóa Fried Liver & trị Evans Gambit',
-    unitCount: 6,
-    nodeCount: 24,
-    status: 'upcoming',
+    preview: 'e4 e5 Nf3 Nc6 Bc4',
+    icon: 'king',
+    axis: 1,
+    group: 'Khai cuộc',
+    load: () => import('./black/anti-italian'),
   },
-];
+]
+export const openings = [...WHITE_OPENINGS, ...BLACK_OPENINGS]

@@ -1,139 +1,77 @@
-import Dexie, { type EntityTable } from 'dexie';
-import type {
-  BypassRecord,
-  ExamAttempt,
-  FsrsRecord,
-  MistakeLog,
-  NodeMastery,
-  UserSettings,
-} from '@models/progress.types';
-
-export const CURRENT_SCHEMA_VERSION = 1;
-const SETTINGS_MIRROR_KEY = 'chessnoob_settings_mirror_v1';
-
-export function createDefaultSettings(): UserSettings {
-  const now = new Date().toISOString();
-  return {
-    id: 'singleton',
-    theme: 'light',
-    boardTheme: 'sage',
-    soundEnabled: true,
-    freeRoam: false,
-    fsrsDailyCap: 25,
-    vacationMode: false,
-    openingDepth: 10,
-    streakCount: 0,
-    bestStreak: 0,
-    lastStudyDateLocal: null,
-    totalXp: 0,
-    lastBackupAt: null,
-    stockfishCached: false,
-    examConfig: {
-      dailyLimit: 1,
-      length: 15,
-      gradingMode: 'exam',
-      filter: 'adaptive',
-      earlyUnlock: false,
-    },
-    updatedAt: now,
-  };
-}
-
-class ChessNoobDB extends Dexie {
-  settings!: EntityTable<UserSettings, 'id'>;
-  mastery!: EntityTable<NodeMastery, 'nodeId'>;
-  fsrs!: EntityTable<FsrsRecord, 'cardId'>;
-  mistakes!: EntityTable<MistakeLog, 'id'>;
-  bypasses!: EntityTable<BypassRecord, 'targetId'>;
-  exams!: EntityTable<ExamAttempt, 'id'>;
-
-  constructor() {
-    super('chessnoob_db');
-
-    this.version(1).stores({
-      settings: 'id',
-      mastery: 'nodeId, trackId, unitId, side, tier',
-      fsrs: 'cardId, nodeId, trackId, category, due, lapses',
-      mistakes: 'id, dateLocal, cause, createdAt',
-      bypasses: 'targetId',
-      exams: 'id, dateLocal, scope, completedAt',
-    });
-  }
-}
-
-export const db = new ChessNoobDB();
-
-export async function requestPersistentStorage(): Promise<boolean> {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
-      return await navigator.storage.persist();
+import Dexie from 'dexie'
+import { fresh, migrate } from './storage.migrations'
+import type { Progress } from '@models/progress.types'
+import { streak } from './fsrs.engine'
+const db = new Dexie('chessnoob')
+db.version(1).stores({ profiles: '', snapshots: '' })
+db.version(2)
+  .stores({ profiles: '', snapshots: '' })
+  .upgrade(async (tx) => {
+    const old = await tx.table('profiles').get('active')
+    if (old) {
+      await tx.table('snapshots').put(old, 'preMigrationBackup')
+      await tx.table('profiles').put(migrate(old), 'active')
     }
-  } catch {
-    // Ignore unsupported environments
+  })
+db.version(3)
+  .stores({ profiles: '', snapshots: '' })
+  .upgrade(async (tx) => {
+    const profiles = tx.table('profiles')
+    const old = await profiles.get('active')
+    if (old) {
+      await tx.table('snapshots').put(old, 'preMigrationBackupV3')
+      await profiles.put(migrate(old), 'active')
+    }
+  })
+const profiles = db.table<Progress, string>('profiles'),
+  snaps = db.table<Progress, string>('snapshots')
+let current = fresh()
+const handlers = new Set<() => void>()
+export const read = () => current
+export function subscribe(fn: () => void) {
+  handlers.add(fn)
+  return () => {
+    handlers.delete(fn)
   }
-  return false;
 }
-
-export function mirrorSettingsToLocalStorage(settings: UserSettings): void {
+function publish(p: Progress) {
+  current = p
+  handlers.forEach((f) => f())
   try {
-    localStorage.setItem(SETTINGS_MIRROR_KEY, JSON.stringify(settings));
-  } catch {
-    // Ignore private browsing quota errors
-  }
+    localStorage.setItem(
+      'chessnoob-mirror',
+      JSON.stringify({ settings: p.settings, streak: streak(p) }),
+    )
+  } catch {}
 }
-
-export function readMirroredSettings(): Partial<UserSettings> | null {
-  try {
-    const raw = localStorage.getItem(SETTINGS_MIRROR_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as Partial<UserSettings>;
-  } catch {
-    return null;
-  }
+export async function init() {
+  await db.open()
+  const p = await profiles.get('active')
+  publish(p ? migrate(p) : fresh())
+  navigator.storage?.persist?.().catch(() => false)
 }
-
-export async function ensureSettings(): Promise<UserSettings> {
-  const existing = await db.settings.get('singleton');
-  if (existing) {
-    const merged: UserSettings = {
-      ...createDefaultSettings(),
-      ...existing,
-      examConfig: {
-        ...createDefaultSettings().examConfig,
-        ...(existing.examConfig ?? {}),
-      },
-    };
-    mirrorSettingsToLocalStorage(merged);
-    return merged;
-  }
-
-  const mirror = readMirroredSettings();
-  const initial: UserSettings = {
-    ...createDefaultSettings(),
-    ...(mirror ?? {}),
-    id: 'singleton',
-    examConfig: {
-      ...createDefaultSettings().examConfig,
-      ...(mirror?.examConfig ?? {}),
-    },
-  };
-  await db.settings.put(initial);
-  mirrorSettingsToLocalStorage(initial);
-  return initial;
+export function edit(fn: (draft: Progress) => void) {
+  const next = structuredClone(current)
+  fn(next)
+  publish(next)
+  return profiles.put(next, 'active').catch(() => {
+    alert('Không ghi được tiến độ. Hãy xuất bản sao ngay.')
+    return ''
+  })
 }
-
-export async function updateSettings(patch: Partial<UserSettings>): Promise<UserSettings> {
-  const current = await ensureSettings();
-  const next: UserSettings = {
-    ...current,
-    ...patch,
-    id: 'singleton',
-    examConfig: patch.examConfig
-      ? { ...current.examConfig, ...patch.examConfig }
-      : current.examConfig,
-    updatedAt: new Date().toISOString(),
-  };
-  await db.settings.put(next);
-  mirrorSettingsToLocalStorage(next);
-  return next;
+export async function restore(p?: Progress) {
+  await db.transaction('rw', profiles, snaps, async () => {
+    if (p) await snaps.put(current, 'undo')
+    else {
+      p = await snaps.get('undo')
+      if (!p) throw Error('Chưa có bản hoàn tác.')
+      p = migrate(p)
+      p.settings.introduced = true
+      p.settings.tour = -1
+      await snaps.delete('undo')
+    }
+    await profiles.put(p, 'active')
+  })
+  publish(p!)
 }
+export const hasUndo = () => snaps.get('undo').then(Boolean)

@@ -1,95 +1,49 @@
-import type { BypassRecord, NodeMastery } from '@models/progress.types';
-import type { ClauseEvaluation, UnlockRule, UnlockStatus } from '@models/unlock.types';
-
-export interface TrackTotalCounts {
-  [trackId: string]: number;
+import rules from '@content/unlock-rules'
+import type { Progress } from '@models/progress.types'
+import type { Track, UnitDefinition } from '@models/track.types'
+export function percent(p: Progress, x: Track | UnitDefinition) {
+  const ls = 'units' in x ? x.units.flatMap((u) => u.lessons) : x.lessons
+  return Math.floor(
+    (100 * ls.filter((l) => p.mastery[l.id] > 0).length) / (ls.length || 1),
+  )
 }
-
-export function computeTrackCompletionPercent(
-  trackId: string,
-  mastery: NodeMastery[],
-  totals: TrackTotalCounts,
-): number {
-  const total = totals[trackId] ?? 0;
-  if (total <= 0) return 0;
-  const completedCount = mastery.filter((m) => m.trackId === trackId && m.tier >= 1).length;
-  return Math.min(100, Math.round((completedCount / total) * 100));
+export function missing(
+  p: Progress,
+  ts: Track[],
+  t: Track,
+  u?: UnitDefinition,
+) {
+  if (p.settings.free || p.passes.includes(u?.id ?? t.id)) return []
+  return [t.id, ...(u ? [u.id] : [])].flatMap((id) => {
+    const rule = rules[id]
+    if (!rule || p.passes.includes(id)) return []
+    const needs = (rule.all ?? rule.any ?? []).map((c) => {
+      const x = ts.find((x) =>
+        'track' in c ? x.id === c.track : x.units.some((y) => y.id === c.unit),
+      )!
+      const obj = 'unit' in c ? x.units.find((y) => y.id === c.unit)! : x
+      return {
+        track: x,
+        name: 'title' in obj ? obj.title : x.name,
+        have: percent(p, obj),
+        need: 'percent' in c ? c.percent : 100,
+        or: !!rule.any,
+        id: obj.id,
+      }
+    })
+    return rule.any && needs.some((n) => n.have >= n.need)
+      ? []
+      : needs.filter((n) => n.have < n.need)
+  })
 }
-
-export function evaluateUnlockStatus(
-  targetId: string,
-  rules: Record<string, UnlockRule>,
-  mastery: NodeMastery[],
-  bypasses: BypassRecord[],
-  totals: TrackTotalCounts,
-  freeRoam: boolean,
-): UnlockStatus {
-  const rule = rules[targetId];
-  if (!rule || rule.allOf.length === 0) {
-    return {
-      unlocked: true,
-      via: 'open',
-      missingClauses: [],
-      allClauses: [],
-    };
-  }
-
-  const allClauses: ClauseEvaluation[] = rule.allOf.map((clause) => {
-    const currentPercent = computeTrackCompletionPercent(clause.trackId, mastery, totals);
-    const percentOk = clause.minPercent !== undefined ? currentPercent >= clause.minPercent : true;
-    const unitsOk = clause.requiredUnitIds
-      ? clause.requiredUnitIds.every((uid) =>
-          mastery.some((m) => m.unitId === uid && m.tier >= 1),
-        )
-      : true;
-    return {
-      clause,
-      currentPercent,
-      satisfied: percentOk && unitsOk,
-    };
-  });
-
-  const missingClauses = allClauses.filter((c) => !c.satisfied);
-
-  if (freeRoam) {
-    return {
-      unlocked: true,
-      via: 'free-roam',
-      missingClauses,
-      allClauses,
-      bypassExamId: rule.bypassExamId,
-      reason: rule.reason,
-    };
-  }
-
-  if (bypasses.some((b) => b.targetId === targetId)) {
-    return {
-      unlocked: true,
-      via: 'bypass',
-      missingClauses: [],
-      allClauses,
-      bypassExamId: rule.bypassExamId,
-      reason: rule.reason,
-    };
-  }
-
-  if (missingClauses.length === 0) {
-    return {
-      unlocked: true,
-      via: 'prerequisites',
-      missingClauses: [],
-      allClauses,
-      bypassExamId: rule.bypassExamId,
-      reason: rule.reason,
-    };
-  }
-
-  return {
-    unlocked: false,
-    via: 'locked',
-    missingClauses,
-    allClauses,
-    bypassExamId: rule.bypassExamId,
-    reason: rule.reason,
-  };
+export function grandReady(p: Progress, ts: Track[]) {
+  const done = (t: Track) => percent(p, t) === 100
+  return (
+    p.settings.free ||
+    p.settings.early ||
+    (ts.filter((t) => !t.side && t.id !== 'mindset').every(done) &&
+      ['white', 'black'].every((s) =>
+        ts.some((t) => t.side === s && t.group !== 'Cá nhân' && done(t)),
+      ))
+  )
 }

@@ -1,220 +1,209 @@
-import { Chess } from 'chess.js';
-import { TRACK_REGISTRY, TRACK_TOTAL_NODE_COUNTS } from '../src/content/tracks/registry.ts';
-import { BLACK_OPENINGS, WHITE_OPENINGS } from '../src/content/openings/registry.ts';
-import { BYPASS_EXAMS, UNLOCK_RULES } from '../src/content/unlock-rules.ts';
-import type { ExerciseItem } from '../src/types/exercise.types.ts';
-import type { OpeningPack } from '../src/types/opening.types.ts';
-
-const errors: string[] = [];
-const seenIds = new Set<string>();
-
-function checkUniqueId(id: string, context: string) {
-  if (!id || id.trim().length === 0) {
-    errors.push(`[ID TRỐNG] ${context}`);
-    return;
+import { basics } from '@content/basics'
+import { boardPractice } from '@engine/board-practice'
+import { writeFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { Chess, validateFen } from 'chess.js'
+import { defs, load, sources, origin } from '@engine/catalog'
+import { guideStory, welcomeStory } from '@content/guides/stories'
+import { turn, words } from '@engine/chess-core'
+import rules from '@content/unlock-rules'
+import { bank } from '@engine/exam.engine'
+import { examples } from '@content/openings/examples'
+import { ID_REDIRECT_MAP } from '@content/id-migrations'
+const ids = new Set<string>(),
+  units = new Set<string>(),
+  tracks = new Set<string>()
+let moves = 0,
+  variants = 0,
+  alternatives = 0,
+  traps = 0,
+  exercises = 0,
+  errors = 0,
+  context = ''
+function unique(id: string) {
+  assert(
+    /^[a-z][\w-]+$/i.test(id) && !ids.has(id),
+    'ID không hợp lệ hoặc trùng ' + id,
+  )
+  ids.add(id)
+}
+function check(fen: string, san: string) {
+  const c = new Chess(fen)
+  assert.equal(c.move(san, { strict: true }).san, san, context)
+  moves++
+  return c.fen()
+}
+for (const b of basics) {
+  context = b.id
+  unique(b.id)
+  assert(validateFen(b.fen).ok)
+  check(b.fen, b.san)
+  exercises++
+}
+const ts = await Promise.all(defs.map(load))
+const introductions = [...ts.map((t) => t.id), 'basics', 'personal'].flatMap(
+  (id) => {
+    const frames = guideStory(id)
+    assert.equal(frames.length, 3, 'Thiếu giới thiệu ' + id)
+    return frames
+  },
+)
+for (const { title, art } of [...welcomeStory, ...introductions]) {
+  if (typeof art === 'string') continue
+  context = 'Giới thiệu · ' + title
+  let fen = new Chess(
+    art.position.includes('/') ? art.position : undefined,
+  ).fen()
+  if (!art.position.includes('/'))
+    for (const san of words(art.position)) fen = check(fen, san)
+  for (const san of art.moves) fen = check(fen, san)
+  if (art.changeSide)
+    assert(
+      art.changeSide.after > 0 && art.changeSide.after < art.moves.length,
+      context,
+    )
+  for (const target of [
+    ...(art.targets ?? []),
+    ...(art.changeSide?.targets ?? []),
+  ])
+    assert(/^[a-h][1-8]$/.test(target), context)
+}
+for (const t of ts) {
+  assert(t.load.toString().includes('import('), t.id)
+  unique(t.id)
+  if (t.preview) {
+    let f = new Chess().fen()
+    for (const san of t.preview.split(' ')) f = check(f, san)
   }
-  if (seenIds.has(id)) {
-    errors.push(`[TRÙNG ID] "${id}" tại ${context}`);
-  } else {
-    seenIds.add(id);
+  tracks.add(t.id)
+  for (const u of t.units) {
+    unique(u.id)
+    units.add(u.id)
+    assert(u.lessons.length)
   }
 }
-
-function assertValidFen(fen: string, context: string): Chess | null {
+for (const s of sources(ts)) {
+  const { lesson: l, unit: u, track: t } = s
+  context = t.id + '/' + u.id + '/' + l.id
   try {
-    return new Chess(fen);
-  } catch (err) {
-    errors.push(
-      `[FEN LỖI] ${context}: "${fen}" — ${err instanceof Error ? err.message : String(err)}`,
-    );
-    return null;
+    unique(l.id)
+    const o = origin(s)
+    assert(
+      ts
+        .find((t) => t.id === o.trackId)
+        ?.units.find((x) => x.id === o.unitId)
+        ?.lessons.some((v) => v.id === o.lessonId),
+    )
+    for (const v of l.lines ?? []) {
+      unique(v.id)
+      variants++
+      let fen = new Chess(v.startFen).fen()
+      for (const m of v.moves) {
+        assert.equal(m.actor, turn(fen) === v.side ? 'user' : 'opponent')
+        for (const a of m.acceptableAlternatives ?? []) {
+          check(fen, a.san)
+          alternatives++
+        }
+        for (const b of m.commonMistakes ?? []) {
+          let f = check(fen, b.wrongSan)
+          for (const san of b.refutationLine) f = check(f, san)
+          traps++
+        }
+        fen = check(fen, m.san)
+      }
+    }
+    const practice = boardPractice(l)
+    if (!l.lines) assert(practice.length, context + ' thiếu bài thực hành')
+    if (t.id !== 'mindset')
+      for (const a of practice) {
+        assert(
+          !('options' in a && a.options),
+          context + ' còn câu chọn đáp án ' + a.type,
+        )
+        if (a.type === 'tactical-puzzle') {
+          let f = a.fen!
+          for (const m of a.line) f = check(f, m)
+        }
+      }
+    for (const a of [...l.activities, ...(examples[l.id] ?? [])]) {
+      exercises++
+      const fen = a.fen ?? new Chess().fen()
+      assert(validateFen(fen).ok)
+      const board = new Chess(fen),
+        king = board
+          .board()
+          .flat()
+          .find((x) => x?.type === 'k' && x.color !== board.turn())!
+      assert(
+        !board.isAttacked(king.square, board.turn()),
+        'Vua bên vừa đi còn bị chiếu ' + fen,
+      )
+      if ('targets' in a)
+        for (const sq of a.targets) assert(/^[a-h][1-8]$/.test(sq))
+      if ('options' in a && a.options) assert(a.options[a.correct!])
+      if ('arrows' in a) for (const m of a.arrows ?? []) check(fen, m)
+      let f =
+        'candidateSan' in a && a.candidateSan ? check(fen, a.candidateSan) : fen
+      if ('line' in a) for (const m of a.line ?? []) f = check(f, m)
+      if ('decisions' in a) for (const n of a.decisions ?? []) assert(a.line[n])
+    }
+  } catch (e) {
+    console.error(context, String(e))
+    errors++
   }
 }
-
-function verifyExercise(ex: ExerciseItem, context: string) {
-  checkUniqueId(ex.id, context);
-
-  if (ex.type === 'board-quiz') {
-    if (ex.fen) assertValidFen(ex.fen, `${context} (${ex.id})`);
-    if (!ex.options.some((o) => o.isCorrect)) {
-      errors.push(`[QUIZ THIẾU ĐÁP ÁN ĐÚNG] ${context} (${ex.id})`);
-    }
-  } else if (ex.type === 'flashcard') {
-    if (ex.front.fen) assertValidFen(ex.front.fen, `${context} (${ex.id} front)`);
-    if (ex.back.fen) assertValidFen(ex.back.fen, `${context} (${ex.id} back)`);
-  } else if (ex.type === 'board-spotter') {
-    assertValidFen(ex.fen, `${context} (${ex.id})`);
-  } else if (ex.type === 'blunder-timer') {
-    const c = assertValidFen(ex.fen, `${context} (${ex.id})`);
-    if (c) {
-      try {
-        c.move(ex.candidateSan);
-        if (ex.refutationSan) c.move(ex.refutationSan);
-      } catch {
-        errors.push(`[BLUNDER SAN LỖI] ${context} (${ex.id}): ${ex.candidateSan}`);
-      }
-    }
-  } else if (ex.type === 'capture-math' || ex.type === 'live-stockfish') {
-    assertValidFen(ex.fen, `${context} (${ex.id})`);
-  } else if (ex.type === 'tactical-puzzle') {
-    const c = assertValidFen(ex.fen, `${context} (${ex.id})`);
-    if (c) {
-      for (const san of ex.solutionLine) {
-        try {
-          c.move(san);
-        } catch {
-          errors.push(`[PUZZLE SAN LỖI] ${context} (${ex.id}): "${san}"`);
-          break;
-        }
-      }
-    }
-  } else if (ex.type === 'blind-calc') {
-    const c = assertValidFen(ex.fen, `${context} (${ex.id})`);
-    if (c) {
-      for (const san of ex.replayLine) {
-        try {
-          c.move(san);
-        } catch {
-          errors.push(`[BLIND-CALC SAN LỖI] ${context} (${ex.id}): "${san}"`);
-          break;
-        }
-      }
-    }
-  } else if (ex.type === 'guess-move') {
-    const c = new Chess();
-    try {
-      c.loadPgn(ex.pgn);
-    } catch {
-      errors.push(`[GUESS-MOVE PGN LỖI] ${context} (${ex.id})`);
-    }
+for (const q of bank(sources(ts))) {
+  const o = q.origin
+  assert(
+    ts
+      .find((x) => x.id === o.trackId)
+      ?.units.find((x) => x.id === o.unitId)
+      ?.lessons.some((x) => x.id === o.lessonId),
+  )
+  if (q.item.type === 'tactical-puzzle') {
+    let fen = q.item.fen!
+    for (const m of q.item.line) fen = check(fen, m)
   }
 }
-
-function verifyOpeningPack(pack: OpeningPack) {
-  checkUniqueId(`opening-pack:${pack.id}`, `OpeningPack ${pack.id}`);
-  for (const unit of pack.units) {
-    checkUniqueId(unit.id, `OpeningUnit ${pack.id}`);
-    for (const v of unit.variations) {
-      checkUniqueId(v.id, `OpeningVariation ${pack.id}/${unit.id}`);
-      const c = v.startFen ? assertValidFen(v.startFen, v.id) : new Chess();
-      if (!c) continue;
-
-      for (let i = 0; i < v.moves.length; i++) {
-        const step = v.moves[i];
-        const fenBefore = c.fen();
-
-        // Check acceptableAlternatives at this exact position
-        for (const alt of step.acceptableAlternatives ?? []) {
-          const altChess = new Chess(fenBefore);
-          try {
-            altChess.move(alt.san);
-          } catch {
-            errors.push(`[ALT SAN LỖI] ${v.id} bước ${i + 1}: "${alt.san}"`);
-          }
-        }
-
-        // Check commonMistakes & refutationLine at this exact position
-        for (const m of step.commonMistakes ?? []) {
-          const mChess = new Chess(fenBefore);
-          try {
-            mChess.move(m.wrongSan);
-            for (const refSan of m.refutationLine) {
-              mChess.move(refSan);
-            }
-          } catch {
-            errors.push(
-              `[MISTAKE/REFUTATION LỖI] ${v.id} bước ${i + 1}: wrongSan="${m.wrongSan}", refutation=${JSON.stringify(m.refutationLine)}`,
-            );
-          }
-        }
-
-        // Advance main line
-        try {
-          c.move(step.san);
-        } catch {
-          errors.push(`[MAIN LINE SAN LỖI] ${v.id} bước ${i + 1}: "${step.san}"`);
-          break;
-        }
-      }
+for (const id of Object.keys(examples)) assert(ids.has(id))
+for (const replacements of Object.values(ID_REDIRECT_MAP))
+  for (const id of replacements) assert(ids.has(id), id)
+function visit(id: string, path: string[] = []) {
+  assert(!path.includes(id), 'Chu trình ' + id)
+  assert(units.has(id) || tracks.has(id), id)
+  for (const c of rules[id]?.all ?? rules[id]?.any ?? []) {
+    if ('unit' in c) {
+      assert(units.has(c.unit), c.unit)
+      visit(c.unit, [...path, id])
+    } else {
+      assert(tracks.has(c.track) && c.percent > 0 && c.percent <= 100, c.track)
+      visit(c.track, [...path, id])
     }
   }
 }
-
-async function main() {
-  const knownTrackIds = new Set(TRACK_REGISTRY.map((t) => t.id));
-  let verifiedExercises = 0;
-  let verifiedTracks = 0;
-  let verifiedOpenings = 0;
-
-  // 1. Verify all ready Tracks
-  for (const entry of TRACK_REGISTRY) {
-    checkUniqueId(`track:${entry.id}`, 'TRACK_REGISTRY');
-    if (entry.status === 'ready' && entry.load) {
-      const mod = await entry.load();
-      const track = mod.default;
-      verifiedTracks++;
-      let lessonCount = 0;
-      for (const unit of track.units) {
-        checkUniqueId(unit.id, `Track ${track.id}`);
-        for (const lesson of unit.lessons) {
-          lessonCount++;
-          checkUniqueId(lesson.id, `Track ${track.id}/${unit.id}`);
-          for (const ex of lesson.exercises) {
-            verifiedExercises++;
-            verifyExercise(ex, `${track.id}/${unit.id}/${lesson.id}`);
-          }
-        }
-      }
-      if (TRACK_TOTAL_NODE_COUNTS[entry.id] !== lessonCount) {
-        errors.push(
-          `[LỆCH SỐ BÀI] TRACK_TOTAL_NODE_COUNTS["${entry.id}"]=${TRACK_TOTAL_NODE_COUNTS[entry.id]} nhưng thực tế có ${lessonCount} bài.`,
-        );
-      }
-    }
-  }
-
-  // 2. Verify all ready Opening Packs (White & Black)
-  for (const op of [...WHITE_OPENINGS, ...BLACK_OPENINGS]) {
-    checkUniqueId(`opening-entry:${op.id}`, 'OPENING_REGISTRY');
-    if (op.status === 'ready' && op.load) {
-      const mod = await op.load();
-      verifiedOpenings++;
-      verifyOpeningPack(mod.default);
-    }
-  }
-
-  // 3. Verify Unlock Rules integrity
-  for (const [targetId, rule] of Object.entries(UNLOCK_RULES)) {
-    if (!knownTrackIds.has(targetId)) {
-      errors.push(`[UNLOCK RULE LỖI] targetId "${targetId}" không tồn tại trong TRACK_REGISTRY`);
-    }
-    for (const clause of rule.allOf) {
-      if (!knownTrackIds.has(clause.trackId)) {
-        errors.push(
-          `[UNLOCK CLAUSE LỖI] "${targetId}" trỏ tới trackId không tồn tại: "${clause.trackId}"`,
-        );
-      }
-    }
-  }
-
-  // 4. Verify Bypass Exams
-  for (const exam of Object.values(BYPASS_EXAMS)) {
-    checkUniqueId(`bypass:${exam.id}`, 'BYPASS_EXAMS');
-    for (const q of exam.questions) {
-      verifiedExercises++;
-      verifyExercise(q, `BypassExam ${exam.id}`);
-    }
-  }
-
-  if (errors.length > 0) {
-    console.error(`\n❌ VERIFY THẤT BẠI (${errors.length} lỗi):\n`);
-    for (const e of errors) console.error('  -', e);
-    process.exit(1);
-  }
-
-  console.log(
-    `✅ ChessNoob Verify XANH 100% — Đã kiểm định ${verifiedTracks} học phần, ${verifiedOpenings} gói khai cuộc, ${verifiedExercises} bài tập/thế cờ & toàn bộ cây mở khóa (0 lỗi).`,
-  );
-}
-
-void main();
+Object.keys(rules).forEach((k) => visit(k))
+for (const t of ts)
+  console.log(t.name, t.units.length, 'chương', sources([t]).length, 'bài')
+console.log({ variants, moves, alternatives, traps, exercises, errors })
+if (errors) process.exitCode = 1
+else
+  writeFileSync(
+    'src/content/catalog.generated.json',
+    JSON.stringify(
+      Object.fromEntries(
+        ts.map((t) => [
+          t.id,
+          t.units.map(({ id, title, lessons }) => ({
+            id,
+            title,
+            lessons: lessons.map((l) => ({
+              id: l.id,
+              title: l.title,
+              body: '',
+              activities: [],
+            })),
+          })),
+        ]),
+      ),
+    ),
+  )

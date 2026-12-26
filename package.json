@@ -1,22 +1,26 @@
 {
   "name": "chessnoob",
-  "private": true,
   "version": "1.0.0",
-  "type": "module",
+  "description": "Học và luyện cờ vua bằng tiếng Việt, dùng được ngoại tuyến.",
   "scripts": {
-    "dev": "vite",
+    "build": "npm run verify && tsc --noEmit && node scripts/stockfish.mjs && vite build",
     "verify": "tsx scripts/verify-chess-data.ts",
-    "build": "npm run verify && tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview",
+    "dev": "npm run verify && node scripts/stockfish.mjs && vite",
+    "new:track": "node scripts/new-track.mjs",
     "new:opening": "node scripts/new-opening.mjs",
-    "new:track": "node scripts/new-track.mjs"
+    "test": "tsx --test scripts/core.test.ts",
+    "preview": "vite preview"
   },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "module",
   "dependencies": {
-    "@fontsource/be-vietnam-pro": "^6.0.0",
-    "@fontsource/jetbrains-mono": "^6.0.0",
-    "@lichess-org/chessground": "^10.1.1",
+    "@fontsource-variable/lora": "^6.0.0",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@lichess-org/chessground": "^10.5.0",
     "chess.js": "^1.4.0",
+    "chessops": "^0.15.2",
     "dexie": "^4.4.7",
     "fflate": "^0.8.4",
     "lucide-react": "^1.96.0",
@@ -29,11 +33,12 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "oxlint": "^1.98.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "prettier": "^3.10.3",
+    "stockfish": "^17.1.0",
     "tsx": "^4.23.16",
-    "typescript": "~7.1.2",
-    "vite": "^8.4.5",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
     "vite-plugin-pwa": "^2.0.0"
   }
 }
