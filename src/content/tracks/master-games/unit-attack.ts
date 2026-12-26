@@ -6,16 +6,21 @@ export default {
     {
       id: 'master-games-attack-lesson',
       title: 'Morphy ở nhà hát Opera',
-      body: 'Quan sát cách Morphy đưa từng quân vào cuộc với nhịp tấn công. Khi cột d mở, xe thứ hai thay xe thứ nhất rồi hậu kéo mã khỏi d8.',
+      body: [
+        'Nguyên tắc: Ván cờ Nhà hát Opera (Paul Morphy – Công tước Brunswick & Bá tước Isouard, Paris 1858) là bài học kinh điển nhất mọi thời đại về 3 quy luật tấn công: Phát triển toàn bộ quân cực nhanh có nhịp, Mở trung tâm khi Vua địch còn kẹt ở e8, và Đưa quân dự bị cuối cùng vào cuộc trước khi tung đòn kết liễu.',
+        'Cách thực hiện: Chú ý cách Morphy liên tục tạo đe dọa trực tiếp trên f7 và b7 để trói chân quân Đen, sẵn sàng thí Mã ở b5 lấy hai tốt và quyền nhập thành xa O-O-O có nhịp, rồi thí chất Rxd7 và thí Hậu Qb8+ để chiếu bí Rd8#.',
+        'Sai lầm hay gặp: Ham ăn một tốt lẻ như Qxb7 thay vì tiếp tục phát triển quân (như Morphy chọn Nc3! thay vì tham ăn b7 để Đen kịp đổi Hậu và giải vây).',
+        'Mẹo nhớ: "Khi Vua địch chưa nhập thành, ĐỪNG tham ăn tốt — hãy phát triển hết quân lên đánh thẳng trục giữa!"',
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',
           prompt:
-            'Trong đòn kết thúc, quân nào mở đường cho xe bằng cách hy sinh ở b8?',
+            'Trong đòn kết thúc kinh điển của Morphy, quân nào hy sinh tại b8 để kéo Mã d7 rời khỏi ô bảo vệ d8?',
           options: ['Mã', 'Vua', 'Hậu'],
           correct: 2,
           explanation:
-            'Quan sát cách Morphy đưa từng quân vào cuộc với nhịp tấn công. Khi cột d mở, xe thứ hai thay xe thứ nhất rồi hậu kéo mã khỏi d8.',
+            'Qb8+! là đòn dẫn dụ thí Hậu bất tử, buộc Nxb8 và mở toang cột d cho nước Rd8# chiếu bí.',
         },
         {
           type: 'guess-move',
@@ -59,6 +64,17 @@ export default {
             'Rd8#',
           ],
           decisions: [8, 10, 14, 16, 18, 22, 24, 26, 30],
+          notes: [
+            'Qxf3 ăn lại Tượng có nhịp phát triển Hậu, mở sẵn đường tấn công f7 và giữ cấu trúc tốt cánh Vua nguyên vẹn.',
+            'Bc4 phát triển Tượng nhắm thẳng điểm yếu tử huyệt f7 — ngay lúc này Trắng đã dọa Qxf7#.',
+            'Nc3! Bài học lớn: Morphy KHÔNG tham ăn Qxb7?? (sẽ bị ...Qb4+ ép đổi Hậu giải vây) mà ưu tiên phát triển quân cực nhanh.',
+            'Bg5 ghim chặt Mã f6 vào Hậu e7, trói cứng cả cánh Vua Đen không thể tháo gỡ.',
+            'Nxb5!! Thí Mã phá toang cánh hậu và mở đường chiếu Bxb5+, giữ chặt Vua Đen mắc kẹt mãi ở giữa bàn cờ.',
+            'O-O-O! Một nước đạt hai mục đích: giấu Vua an toàn đồng thời đưa Xe a1 lên ngay cột d mở chồng sức ép lên Mã d7 bị ghim.',
+            'Rxd7! Thí chất để giật sập quân phòng thủ duy nhất đang giữ cột d và mở đường cho quân dự bị cuối cùng.',
+            'Rd1! Đưa quân cuối cùng (Xe h1) vào trận — toàn bộ quân Trắng cùng đánh một điểm bị ghim d7.',
+            'Qb8+!! Thí Hậu bất tử! Kéo Mã d7 rời vị trí để Rd8# chiếu bí ngay nước tiếp theo.',
+          ],
         },
       ],
     },

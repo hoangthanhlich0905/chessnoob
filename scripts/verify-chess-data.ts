@@ -114,17 +114,12 @@ for (const s of sources(ts)) {
     }
     const practice = boardPractice(l)
     if (!l.lines) assert(practice.length, context + ' thiếu bài thực hành')
-    if (t.id !== 'mindset')
-      for (const a of practice) {
-        assert(
-          !('options' in a && a.options),
-          context + ' còn câu chọn đáp án ' + a.type,
-        )
-        if (a.type === 'tactical-puzzle') {
-          let f = a.fen!
-          for (const m of a.line) f = check(f, m)
-        }
+    for (const a of practice) {
+      if (a.type === 'tactical-puzzle') {
+        let f = a.fen!
+        for (const m of a.line) f = check(f, m)
       }
+    }
     for (const a of [...l.activities, ...(examples[l.id] ?? [])]) {
       exercises++
       const fen = a.fen ?? new Chess().fen()
@@ -140,8 +135,22 @@ for (const s of sources(ts)) {
       )
       if ('targets' in a)
         for (const sq of a.targets) assert(/^[a-h][1-8]$/.test(sq))
+      if (a.type === 'board-spotter' && a.options)
+        assert(
+          a.prompt.includes('. '),
+          context + ' board-spotter có options cần 2 câu ngăn bởi ". "',
+        )
       if ('options' in a && a.options) assert(a.options[a.correct!])
-      if ('arrows' in a) for (const m of a.arrows ?? []) check(fen, m)
+      if ('arrows' in a) {
+        for (const m of a.arrows ?? []) {
+          check(fen, m)
+          if (a.type === 'compare-moves')
+            assert(
+              a.options.includes(m),
+              context + ' compare-moves thiếu phương án ' + m,
+            )
+        }
+      }
       let f =
         'candidateSan' in a && a.candidateSan ? check(fen, a.candidateSan) : fen
       if ('line' in a) for (const m of a.line ?? []) f = check(f, m)

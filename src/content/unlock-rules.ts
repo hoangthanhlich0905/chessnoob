@@ -25,7 +25,7 @@ need('pawn-structures', open(60), mind(40))
 need('positional', pawn(50), mind(60), open(50))
 need(
   'positional-convert',
-  ...'imbalance dynamic reroute outpost bishops exchange prevent attack'
+  ...'imbalance dynamic reroute outpost bishops exchange prevent attack opposite exchange-sac'
     .split(' ')
     .map((n) => u('positional-' + n)),
   end,
@@ -40,7 +40,7 @@ for (const s of ['break', 'lucena'])
     tac(40),
     pawn(30),
   )
-for (const s of ['vancura', 'minor', 'queen', 'two'])
+for (const s of ['vancura', 'minor', 'ocb', 'bn', 'queen', 'two'])
   need('endgames-' + s, u('endgames-lucena'), calc(50), pos(50))
 const masters = [pawn(60), pos(60), calc(60), end]
 for (const s of ['attack', 'press', 'counter', 'finish'])

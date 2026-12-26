@@ -6,19 +6,24 @@ export default {
     {
       id: 'master-games-finish-lesson',
       title: 'Carlsen chuyển hóa tàn xe',
-      body: 'Sau khi đổi quân nhẹ, Carlsen vận dụng xe chiếu ngang để giành thời gian cho vua tiến vào trung tâm. Luôn kiểm tra đối thủ có thể đánh từ phía sau không.',
+      body: [
+        'Nguyên tắc: Ván Carlsen – Sarana (2026) là giáo trình chuẩn mực cho phong cách "ép nước từ đá" của Magnus Carlsen: giữ thế cờ chắc như bê tông, bóc từng lợi thế nhỏ (tốt a4 yếu, cột mở, đổi đúng quân nhẹ) rồi chuyển hóa lạnh lùng thành tàn cuộc Xe thắng tuyệt đối.',
+        'Cách thực hiện: Chú ý cách Carlsen dùng những nước tưởng như rất nhỏ (Bd2 bảo vệ c3/tìm đổi quân, g3 ngăn đối thủ xâm nhập, kích hoạt Vua Kf3 sớm) và đặc biệt là kỹ thuật dùng Xe chiếu ngang/cắt Vua Đen rồi đổi gọn sang tàn cuộc Vua–Tốt thắng 100%.',
+        'Sai lầm hay gặp: Nôn nóng muốn dứt điểm ngay ở trung cuộc khiến thế cờ vỡ cấu trúc, hoặc quên đưa Vua lên trung tâm ngay khi Hậu đã rời bàn cờ.',
+        'Mẹo nhớ: "Không cần đòn thí hoa mỹ — chỉ cần bóp nghẹt từng quân yếu, kích hoạt Vua sớm và ép đổi về tàn cuộc hơn tốt!"',
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',
-          prompt: 'Tại sao vua cần ra trung tâm khi đã đổi hậu?',
+          prompt: 'Ngay sau khi Hậu đã rời bàn cờ, tại sao việc nhanh chóng đưa Vua ra trung tâm lại mang tính quyết định?',
           options: [
-            'Để nhập thành',
-            'Để đổi màu ô của tượng',
-            'Hỗ trợ tốt và cắt đường vua đối phương',
+            'Để chuẩn bị nhập thành',
+            'Để đổi màu ô của Tượng',
+            'Vì Vua trở thành quân chiến đấu mạnh (tương đương ~4 điểm) hỗ trợ tốt và cắt đường Vua địch',
           ],
           correct: 2,
           explanation:
-            'Sau khi đổi quân nhẹ, Carlsen vận dụng xe chiếu ngang để giành thời gian cho vua tiến vào trung tâm. Luôn kiểm tra đối thủ có thể đánh từ phía sau không.',
+            'Khi không còn Hậu đe dọa chiếu bí, Vua phải lập tức tiến lên trung tâm hỗ trợ tốt thông và tranh ô then chốt với Vua đối thủ.',
         },
         {
           type: 'guess-move',
@@ -160,6 +165,17 @@ export default {
             'Ke4',
           ],
           decisions: [38, 48, 60, 70, 82, 92, 104, 114, 126],
+          notes: [
+            'Bd2 rút Tượng về ô an toàn, tránh bị đổi mất cặp/quân tốt đồng thời nhắm sẵn ô b4 và tốt yếu a4.',
+            'g3! Phòng ngừa chuẩn xác: tước sạch ô f4 của quân Đen và mở đường đưa Vua lên Kg2–Kf3 ngay khi vào tàn cuộc.',
+            'Rxe4! Bẻ gãy quân Mã chủ chốt trên e4 của Đen, sau đó Mã Trắng nhảy sang c5 khai thác trực tiếp các tốt yếu cánh hậu.',
+            'Kf3! Kích hoạt Vua ngay lập tức — giữ chặt f2 và tiến lên hỗ trợ toàn bộ quân Trắng kiểm soát trung tâm.',
+            'Nxc6! Thu hoạch tốt yếu c6 thứ hai với nhịp giữ quyền chủ động, không để Đen kịp ổn định hàng phòng thủ.',
+            'Rxe3! Chính xác tuyệt đối: tiêu diệt quân Mã gây rối e3 để bước vào tàn cuộc Xe hơn tốt rõ ràng.',
+            'Re4! Giữ Xe tích cực trên hàng 4 — vừa bảo vệ tốt g4/f4 tương lai vừa cắt ngang không cho Vua Đen tiến sang e5 dễ dàng.',
+            'Ra4! Kéo Xe ra khoảng xa chuẩn bị loạt chiếu ngang đẩy Vua Đen lui và chiếm lĩnh ô quyết định.',
+            'Re4! Đề nghị đổi Xe hoặc đẩy lùi Xe Đen khỏi trung tâm — chuẩn bị bước Vua lên e4 chuyển hóa thắng gọn gàng.',
+          ],
         },
       ],
     },

@@ -6,15 +6,20 @@ export default {
     {
       id: 'master-games-italian-lesson',
       title: 'Carlsen và Nakamura trong thế Ý',
-      body: 'Trắng giữ trung tâm bằng d3, rồi mở mặt trận cánh hậu. Theo dõi hành trình tốt a và thời điểm Trắng chuyển sang chiếu vua.',
+      body: [
+        'Nguyên tắc: Ván Carlsen – Nakamura (2025) cho thấy Khai cuộc Ý chậm (Giuoco Pianissimo) ở đẳng cấp Siêu Đại kiện tướng nguy hiểm đến mức nào! Thay vì lao vào f7 một cách máy móc, Carlsen giữ trung tâm đá tảng bằng d3–c3 rồi mở màn bóp nghẹt cánh hậu tạo ra con quái vật tốt thông a7!',
+        'Cách thực hiện: Hãy chú ý cách Carlsen xử lý đòn Bb5–Bxc6–Nxa5 (chấp nhận bị chiếu Bxf2+ Kxf2 để đổi lấy hai tốt cánh hậu nối liền b5–a5), rồi đẩy thẳng tốt a5–a6–a7 trói cứng toàn bộ quân Đen vào hàng 8 trước khi phản kích kết liễu bên cánh Vua bằng d6+ và Qf5+!',
+        'Sai lầm hay gặp: Cứ chơi Khai cuộc Ý là chỉ chăm chăm nhìn cánh Vua mà bỏ quên chiến trường cánh hậu (b4–a5–b5) — nơi Trắng thường tạo ra tốt thông chiến thắng ở trình độ cao.',
+        'Mẹo nhớ: "Trong Khai cuộc Ý hiện đại: Khi cánh Vua bị thủ kín, hãy biến tốt cánh hậu (a–b) thành ngòi nổ xé đôi đội hình địch!"',
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',
-          prompt: 'Tốt biên nào của Trắng lên tới hàng bảy?',
+          prompt: 'Trong ván Khai cuộc Ý hiện đại gặp Nakamura, Carlsen đã đẩy tốt biên nào tiến thẳng lên tận hàng bảy để trói chân toàn bộ quân Đen?',
           options: ['Tốt h', 'Tốt g', 'Tốt a'],
           correct: 2,
           explanation:
-            'Trắng giữ trung tâm bằng d3, rồi mở mặt trận cánh hậu. Theo dõi hành trình tốt a và thời điểm Trắng chuyển sang chiếu vua.',
+            'Tốt thông a5–a6–a7 đóng vai trò chiếc cọc trói chết cả Hậu lẫn Tượng Đen, mở đường cho đòn quyết định ở trung tâm và cánh Vua.',
         },
         {
           type: 'guess-move',
@@ -106,6 +111,17 @@ export default {
             'Qf5+',
           ],
           decisions: [22, 30, 36, 42, 50, 56, 62, 70, 76],
+          notes: [
+            'Bb5! Rời khỏi đường bị ...Be6 đổi Tượng, đồng thời ghim Mã c6 và bắt đầu gây áp lực lên cánh hậu Đen.',
+            'Nxa5! Tính toán sắc bén: chấp nhận bị ...Bxf2+ Kxf2 Rxa5 để đẩy b4–b5 lùa hết quân Đen và tạo cặp tốt thông nối cánh hậu.',
+            'b5! Đẩy lùi Tượng c6 và lập tức chiếm trọn không gian cánh hậu, biến cặp tốt a4–b5 thành mũi giáo chí mạng.',
+            'a5! Tiến quân cánh hậu mạnh mẽ trước khi Đen kịp phong tỏa — từng bước tiến của tốt a đều buộc Đen co về phòng thủ.',
+            'Qb1! Bảo vệ vững chắc tốt b5 để sẵn sàng tung a6 tạo tốt thông cột a không gì cản nổi.',
+            'a7! Cắm tốt thông thẳng lên hàng 7 — từ giờ Hậu và Tượng Đen bị trói chặt chỉ để canh ô phong cấp a8.',
+            'Rb1! Đưa Xe ra cột b mở tấn công trực diện Tượng b5 và tiếp sức cho mặt trận cánh hậu.',
+            'Qxc4! Chớp đúng khoảnh khắc chiến thuật để thu hoạch quân Tượng c4 khi Đen cố phản công bên cánh Vua.',
+            'd6+!! Mở đường chiếu quyết định ngay khi Đen vừa ăn Xe a3 — tốt d6+ và Hậu d5–f5+ đánh sập hoàn toàn Vua Đen!',
+          ],
         },
       ],
     },

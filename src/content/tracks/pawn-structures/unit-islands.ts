@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-islands-lesson',
       title: 'Đảo tốt và tốt yếu',
-      body: 'Mỗi nhóm cột liền nhau có tốt cùng màu là một đảo. Tốt cô lập không được tốt bên cạnh bảo vệ nên đôi khi phải dùng quân lớn canh giữ.',
+      body: [
+        "Nguyên tắc: Tốt là linh hồn của cờ vua (Philidor) vì TỐT KHÔNG THỂ ĐI LÙI. Mỗi nhóm tốt đứng liền cột là một \"Đảo tốt\" (Pawn Island). Càng ít đảo tốt (lý tưởng là 1–2 đảo), cấu trúc càng vững chắc vì tốt tự bảo vệ lẫn nhau; càng nhiều đảo tốt (3–4 đảo), bạn càng phải cột chân Xe/quân lớn về giữ các tốt cô lập hoặc tốt lạc hậu.",
+        "Cách thực hiện: Trước mỗi pha đổi quân làm biến dạng cấu trúc tốt (như chấp nhận tốt chồng hoặc tốt cô lập), hãy đếm số đảo tốt hai bên và kiểm tra xem bạn có nhận lại được CỘT MỞ, CẶP TƯỢNG hay SỨC ÉP CHỦ ĐỘNG đủ bù đắp không. Khi đối thủ có 3–4 đảo tốt, hãy đổi Hậu về tàn cuộc để các điểm yếu đó lộ nguyên hình!",
+        "Sai lầm hay gặp: Tự tạo ra tốt chồng cô lập vô nghĩa hoặc sợ tốt chồng một cách thái quá (đôi khi tốt chồng ở trung tâm lại kiểm soát thêm ô mạnh và mở cột cho Xe!).",
+        "Mẹo nhớ: \"Ít đảo tốt = Tàn cuộc khỏe. Thấy đối thủ nhiều đảo tốt + tốt cô lập → đổi quân mạnh về tàn cuộc khai thác!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

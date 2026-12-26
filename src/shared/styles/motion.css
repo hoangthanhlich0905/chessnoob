@@ -545,6 +545,36 @@ input[type='checkbox']:checked {
     border-color: #88414c;
   }
 }
+
+/* Khung lý thuyết bài học chia mục dễ quét */
+.readingBlocks {
+  gap: 12px;
+}
+.readingCallout {
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.readingCallout b {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--signal);
+}
+.reading .readingCallout p {
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+.flashcard p {
+  white-space: pre-line;
+  text-align: left;
+  width: 100%;
+}
 @keyframes stageReveal {
   from {
     opacity: 0;

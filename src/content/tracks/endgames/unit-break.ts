@@ -6,7 +6,12 @@ export default {
     {
       id: 'endgames-break-lesson',
       title: 'Đột phá ba chọi ba',
-      body: 'Đẩy tốt giữa để dẫn tốt bên kia lệch cột, rồi thí tốt biên đối diện. Giữ nhịp dự trữ và dùng tam giác để đổi lượt khi hai vua tranh ô tương ứng.',
+      body: [
+        "Nguyên tắc: Khi hai dải tốt đối xứng đứng đối mặt nhau (như 3 chọi 3: Trắng a5–b5–c5 đấu Đen a7–b7–c7), nhiều người tưởng hòa cứng. Thực tế chỉ cần một đòn ĐỘT PHÁ THÍ TỐT (Pawn Breakthrough) chuẩn xác là tạo ra tốt thông chạy thẳng lên phong Hậu không ai cản nổi!",
+        "Cách thực hiện: Đột phá 3 chọi 3 kinh điển: (1) Đẩy tốt GIỮA trước (b6!) để ép tốt biên địch lệch cột; (2) Nếu Đen ăn axb6 thì lập tức thí tốt biên ĐỐI DIỆN (c6!) kéo nốt tốt b7 lệch đi để tốt a5 lao thẳng lên a6–a7–a8! Ngoài ra, trong tàn cuộc Vua–Tốt, nắm vững kỹ thuật TAM GIÁC (Triangulation — đi Vua theo hình tam giác 3 bước để về lại đúng ô cũ nhưng đẩy lượt sang đối thủ) để thắng thế đối ứng ô!",
+        "Sai lầm hay gặp: Đẩy tốt biên trước (a6?? hoặc c6??) khiến Đen chỉ cần đẩy chốt khóa chặt lại và mất sạch đòn đột phá.",
+        "Mẹo nhớ: \"3 chọi 3: Đẩy tốt GIỮA trước (b6!) → ăn cánh nào thì thí tốt cánh ĐỐI DIỆN để tốt còn lại phóng lên phong Hậu!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

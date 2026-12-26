@@ -250,7 +250,7 @@ const courses: Record<string, Intro> = {
   ],
   endgames: [
     'Chốt hạ ván thắng và cứu hòa lúc nguy khốn',
-    'Rất nhiều kỳ thủ đánh hay suốt 30 nước nhưng lại đánh rơi chiến thắng ở tàn cuộc vì thiếu kỹ thuật chuẩn. Nắm chắc 8 chuyên đề tàn cuộc giúp bạn tận dụng từng nước Vua và chốt điểm lạnh lùng.',
+    'Rất nhiều kỳ thủ đánh hay suốt 30 nước nhưng lại đánh rơi chiến thắng ở tàn cuộc vì thiếu kỹ thuật chuẩn. Nắm chắc 10 chuyên đề tàn cuộc giúp bạn tận dụng từng nước Vua và chốt điểm lạnh lùng.',
     'clock',
     'Đột phá 3 chọi 3 mở đường phong Hậu',
     'Nhìn tưởng cân bằng, nhưng Trắng thí liên tiếp tốt b6 và c6 để kéo tốt Đen lệch cột, mở thẳng đường cho tốt a chạy lên phong cấp. Biết các mẫu tàn cuộc này giúp bạn thắng ngay trong tích tắc.',

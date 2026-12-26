@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-storm-lesson',
       title: 'Bão tốt trước thành vua',
-      body: 'Khi hai vua khác cánh, đẩy tốt để đổi mở cột chứ không nhất thiết ăn quân. Giữ trung tâm đủ chắc để vua mình không bị phản đòn.',
+      body: [
+        "Nguyên tắc: Bão tốt trước thành Vua (Pawn Storm) không nhằm mục đích ăn tốt — mục tiêu tối thượng là ĐỔI TỐT ĐỂ MỞ CỘT DỌC (cột g, cột h) cho Xe và Hậu xông thẳng vào Vua địch chiếu bí!",
+        "Cách thực hiện: Khi hai Vua đứng khác cánh, hãy phóng các tốt cánh đối diện lên nhanh nhất có thể (h4–h5, g4–g5), ưu tiên húc thẳng vào \"điểm móc tốt\" mà địch đã đẩy lên (g6/h6) và sẵn sàng thí tốt phá vỡ vỏ bọc. Luôn giữ trung tâm khóa kín hoặc được kiểm soát chắc để địch không kịp chọc thủng trục giữa phản công.",
+        "Sai lầm hay gặp: Đẩy bão tốt khi trung tâm vẫn mở toang (dính phản đòn trung tâm vỡ trận), hoặc ngại thí 1 tốt nên đẩy tốt vượt qua làm KHÓA KÍN mất cánh Vua (tự đóng cửa không cho Xe mình vào!).",
+        "Mẹo nhớ: \"Bão tốt để MỞ CỘT chứ không để đóng kín — sẵn sàng thí tốt phá vỏ bọc Vua địch!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

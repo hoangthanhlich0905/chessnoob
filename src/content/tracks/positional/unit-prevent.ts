@@ -6,7 +6,12 @@ export default {
     {
       id: 'positional-prevent-lesson',
       title: 'Phòng ngừa chủ động',
-      body: 'Hãy tưởng tượng mình nhường đối thủ một lượt. Xác định kế hoạch tốt nhất của họ, rồi tìm nước vừa ngăn kế hoạch đó vừa cải thiện quân mình.',
+      body: [
+        "Nguyên tắc: Phòng ngừa chủ động (Prophylaxis — bí kíp tối thượng của Nimzowitsch, Petrosian và Karpov) là nghệ thuật bóp chết kế hoạch của đối thủ NGAY TỪ TRONG TRỨNG NƯỚC trước khi nó kịp thành hình.",
+        "Cách thực hiện: Ở mọi thế cờ trung cuộc không có nước ép buộc, hãy tự hỏi câu thần chú của Karpov: \"Nếu bây giờ là LƯỢT ĐỐI THỦ ĐI LIÊN TIẾP, họ muốn đi nước gì nhất?\" (ví dụ ...Bg4 ghim Mã, ...d5 giải phóng, ...Nb4 xâm nhập). Sau đó tìm một nước vừa NGĂN CHẶN ý đồ đó vừa CẢI THIỆN vị trí của mình (như h3 ngăn ...Bg4 đồng thời tạo ô thoát cho Vua!).",
+        "Sai lầm hay gặp: Mải mê chạy kế hoạch tấn công của mình mà không thèm để ý đối thủ sắp tung đòn phá ...d5 hoặc ...Bg4 làm tan vỡ toàn bộ đội hình.",
+        "Mẹo nhớ: \"Hỏi ngay: Địch muốn làm gì tiếp theo? → Chặn kế hoạch địch bằng một nước hữu ích cho chính mình!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

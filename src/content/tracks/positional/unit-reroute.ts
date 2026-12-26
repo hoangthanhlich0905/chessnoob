@@ -6,7 +6,12 @@ export default {
     {
       id: 'positional-reroute-lesson',
       title: 'Cải thiện quân tệ nhất',
-      body: 'Khi chưa có đòn ép, xác định quân ít ô hoạt động nhất. Chọn ô đích tốt hơn rồi tính ngược từng chặng để đến đó.',
+      body: [
+        "Nguyên tắc: Câu hỏi chiến lược vĩ đại nhất của các Đại kiện tướng trong thế cờ yên ắng (không có đòn chiến thuật): \"QUÂN NÀO CỦA MÌNH ĐANG ĐỨNG TỆ NHẤT — và nó muốn đến ô nào?\"",
+        "Cách thực hiện: Quét toàn bộ quân của bạn tìm ra quân đang \"thất nghiệp\" (bị tốt chắn, đứng ở biên hay hàng 1 như Mã b1 trong Khai cuộc Ý). Chọn cho nó một ô đích mơ ước ở trung tâm hoặc cánh Vua, rồi tính NGƯỢC hành trình 2–3 bước (ví dụ tuyến kinh điển Khai cuộc Ý: Nb1 → d2 → f1 → g3/e3!). Chỉ cần cải thiện đều đặn quân tệ nhất, thế cờ của bạn sẽ tự áp đảo.",
+        "Sai lầm hay gặp: Cứ đẩy đi đẩy lại những quân đã đứng đẹp rồi, hoặc đẩy tốt lung tung làm yếu cấu trúc trong khi còn nguyên 1 Mã/Xe đang đứng ngủ ở góc.",
+        "Mẹo nhớ: \"Không thấy đòn chiến thuật? Tìm ngay quân tệ nhất trên bàn và vạch tuyến 2–3 bước đưa nó tới ô vàng!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

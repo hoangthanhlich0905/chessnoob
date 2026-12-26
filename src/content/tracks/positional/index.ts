@@ -6,5 +6,7 @@ import u4 from './unit-bishops'
 import u5 from './unit-exchange'
 import u6 from './unit-prevent'
 import u7 from './unit-attack'
-import u8 from './unit-convert'
-export default [u0, u1, u2, u3, u4, u5, u6, u7, u8]
+import u8 from './unit-opposite'
+import u9 from './unit-exchange-sac'
+import u10 from './unit-convert'
+export default [u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10]

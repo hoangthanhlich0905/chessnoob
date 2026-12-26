@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-hanging-lesson',
       title: 'Cặp tốt treo',
-      body: 'Tốt c4 và d4 ở hai cột kề nhau không có tốt biên hỗ trợ. Khi một tốt tiến, ô bên cạnh có thể thành điểm phong tỏa.',
+      body: [
+        "Nguyên tắc: Cặp tốt treo (Hanging Pawns — ví dụ tốt Trắng ở c4 và d4 không có tốt b hay e bảo vệ) giống như anh em song sinh của IQP: cực kỳ uy lực khi kiểm soát 4 ô trung tâm (b5–c5–d5–e5), nhưng lập tức trở thành mục tiêu vỡ vụn nếu bị ép đẩy sai lúc.",
+        "Cách thực hiện: Bên cầm tốt treo phải giữ cặp tốt sóng đôi hỗ trợ nhau, đặt Xe phía sau (Rc1, Rd1) và chỉ đẩy d4–d5 (hoặc c4–c5) khi nước đẩy mở đường tấn công hoặc tạo tốt thông có Xe hậu thuẫn! Bên chống tốt treo phải công kích liên tục buộc MỘT trong hai tốt phải tiến lên — khi đó ô phía trước tốt còn lại sẽ biến thành tiền đồn phong tỏa vĩnh viễn.",
+        "Sai lầm hay gặp: Đẩy vội c4–c5 khi chưa sẵn sàng, tự dâng không ô d5 cho Mã/Tượng đối phương khóa cứng và cô lập luôn tốt d4.",
+        "Mẹo nhớ: \"Tốt treo mạnh khi đứng ngang hàng — ép một tốt nhô lên là khóa chết được tốt còn lại!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

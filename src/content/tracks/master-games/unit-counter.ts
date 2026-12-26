@@ -6,19 +6,24 @@ export default {
     {
       id: 'master-games-counter-lesson',
       title: 'Petrosian phản công Spassky',
-      body: 'Đen đẩy tốt f và cho tượng xâm nhập. Petrosian chấp nhận thiệt xe để chuyển các quân nhẹ vào thế tấn công, rồi phối hợp chiếu trên ô sáng.',
+      body: [
+        'Nguyên tắc: Ván đấu Vô địch Thế giới Petrosian – Spassky (1966, ván 10) cho thấy đỉnh cao của NGHỆ THUẬT PHÒNG NGỪA & THÍ CHẤT PHẢN CÔNG. Tigran Petrosian sẵn sàng nhường liền HAI CHẤT (hai Xe đổi quân nhẹ) để lấy quyền kiểm soát tuyệt đối hệ ô sáng quanh Vua Đen rồi tung đòn phản công chí mạng.',
+        'Cách thực hiện: Quan sát cách Petrosian bình tĩnh xoay Mã (Nc3–d1–e3) về phòng thủ cánh Vua, chấp nhận cho Spassky ăn Xe f1 lấy Tượng h3 rồi tiếp tục thí chất Rxf4!! loại bỏ quân phòng thủ f4 để mở toang đường chéo sáng cho Tượng g4–e6+ kết hợp Hậu và Mã kết liễu.',
+        'Sai lầm hay gặp: Hoảng loạn khi thấy đối thủ dồn bão tốt cánh Vua (...f5–f4) hoặc sợ mất chất Xe nên đánh thụ động, đánh mất toàn bộ quyền kiểm soát các ô chiến lược.',
+        'Mẹo nhớ: "Chất Xe không có giá trị nếu Vua đối phương hở sạch ô sáng và toàn bộ quân nhẹ ta tràn vào!"',
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',
-          prompt: 'Điều gì bù lại vật chất trong đợt phản công?',
+          prompt: 'Trong ván phản công kinh điển trước Spassky, điều gì đã bù đắp vượt trội cho việc Petrosian chấp nhận thiệt chất Xe?',
           options: [
-            'Thêm một hậu',
-            'Quân nhẹ tích cực và vua đen hở',
-            'Hai tốt thông biên',
+            'Trắng hơn thêm một Hậu',
+            'Các quân nhẹ siêu tích cực thống trị hệ ô sáng quanh Vua Đen bị hở',
+            'Trắng có hai tốt thông biên ở hàng 7',
           ],
           correct: 1,
           explanation:
-            'Đen đẩy tốt f và cho tượng xâm nhập. Petrosian chấp nhận thiệt xe để chuyển các quân nhẹ vào thế tấn công, rồi phối hợp chiếu trên ô sáng.',
+            'Bằng hai lần thí chất, Petrosian loại sạch quân phòng thủ ô sáng của Đen — Hậu b2, Tượng e6 và hai Mã phối hợp đánh sập Vua Spassky.',
         },
         {
           type: 'guess-move',
@@ -88,6 +93,17 @@ export default {
             'Qh8+',
           ],
           decisions: [16, 20, 26, 30, 36, 40, 46, 50, 54],
+          notes: [
+            'Nd2! Phòng ngừa mẫu mực: vừa bảo vệ tốt c4 khỏi Mã a5, vừa mở đường chéo cho Tượng g2 và sẵn sàng đẩy b3/e4.',
+            'b3 củng cố chắc chắn cánh hậu, chặn hoàn toàn ý đồ ...b5 hay ...Nxc4 của Đen.',
+            'Nd1! Nước xoay Mã phòng ngừa kinh điển của Petrosian — chuẩn bị chạy về e3 khóa chặn đòn ...f4 của Đen.',
+            'Bb2! Chấp nhận đối đầu trực diện trên đường chéo dài a1–h8 để triệt tiêu Tượng rồng g7 mạnh nhất của Đen.',
+            'Be2 giữ Tượng sống để chuẩn bị chuyển sang ô sáng g4–e6 tấn công thẳng vào Vua Đen sau này.',
+            'Ne3!! Thí chất lần 1: không thèm cứu Xe f1, Petrosian cắm Mã vào tiền đồn vàng e3 khóa chặt cánh Vua và mở màn phản công!',
+            'Rxf4!! Thí chất lần 2 thương hiệu Petrosian! Loại bỏ quân phòng thủ f4 để tung Be6+ cắt nát hệ ô sáng quanh Vua Đen.',
+            'Ne4! Đưa nốt Mã cuối cùng tham chiến với đe dọa Nxd6 và Nf6+ không thể đỡ.',
+            'Kh1! Bình tĩnh tránh chiếu rồi tung đòn kết liễu Bxf7+ Rxf7 Qh8+!! thắng luôn Hậu/chiếu bí.',
+          ],
         },
       ],
     },

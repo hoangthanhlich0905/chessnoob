@@ -6,15 +6,20 @@ export default {
     {
       id: 'master-games-press-lesson',
       title: 'Capablanca và Tartakower',
-      body: 'Xe Trắng lên hàng bảy. Capablanca chấp nhận để đối phương ăn tốt, đổi lấy quyền đưa vua tới gần tốt thông g. Theo dõi vai trò của vua ở từng bước.',
+      body: [
+        'Nguyên tắc: Ván Capablanca – Tartakower (New York 1924) là kiệt tác tối thượng về TÍNH CHỦ ĐỘNG TRONG TÀN CUỘC XE. Trong tàn cuộc Xe, một quân Vua tích cực xông thẳng sang phần sân địch cùng một tốt thông nguy hiểm giá trị hơn hẳn 1–2 tốt yếu bên cánh kia.',
+        'Cách thực hiện: Theo dõi cách Capablanca chiếm cột h, cắm Xe xuống hàng 7 (Rh7!), rồi không hề tiếc hai tốt cánh hậu (c3 và f4) để đổi lấy một cuộc hành quân lịch sử của Vua Trắng: Kf3–Kg3–Kh4–Kg5–Kf6 hộ tống tốt thông g6–g7+ thắng tuyệt đối!',
+        'Sai lầm hay gặp: Co Xe về thủ các tốt yếu ở cánh hậu một cách thụ động (thay vì thí tốt để đẩy Vua và tốt thông lên tấn công), biến tàn cuộc thắng thành thế hòa khó chịu.',
+        'Mẹo nhớ: "Trong tàn cuộc Xe: Tính chủ động và Vua tích cực đánh bại số lượng tốt thuần túy!"',
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',
-          prompt: 'Capablanca dùng quân nào đi sâu hỗ trợ tốt g?',
+          prompt: 'Trong màn chuyển hóa tàn cuộc Xe nổi tiếng này, Capablanca đã dám thí tốt để đưa quân nào xông sâu hỗ trợ tốt thông g?',
           options: ['Mã', 'Vua', 'Hậu'],
           correct: 1,
           explanation:
-            'Xe Trắng lên hàng bảy. Capablanca chấp nhận để đối phương ăn tốt, đổi lấy quyền đưa vua tới gần tốt thông g. Theo dõi vai trò của vua ở từng bước.',
+            'Capablanca bỏ mặc tốt c3 và f4 để đưa Vua Trắng hành quân tới tận f6 hỗ trợ tốt thông g cùng Xe hàng 7.',
         },
         {
           type: 'guess-move',
@@ -128,6 +133,17 @@ export default {
             'd6',
           ],
           decisions: [30, 38, 46, 56, 64, 72, 80, 90, 98],
+          notes: [
+            'f4! Khóa cứng trung tâm và chuẩn bị đẩy e4 mở cột e, đồng thời cắt đường cho Tượng Đen hoặc phản công cánh Vua.',
+            'Qxe4 ăn lại bằng Hậu vừa thống trị trung tâm vừa dọa thẳng h7, ép Đen phải tự làm yếu ô đen cánh Vua bằng ...g6.',
+            'cxd5! Dọn đường đổi sạch Hậu và một cặp Xe, chuyển sang tàn cuộc mà Trắng áp đảo hoàn toàn về cột mở và tốt yếu Đen.',
+            'Rh1! Lập tức chiếm cột h mở duy nhất trên bàn cờ để phóng xuống hàng 7 (Rh7) trói chân toàn bộ quân Đen.',
+            'Kf3! Đưa Vua lập tức tiến lên trung tâm chiến đấu — không hề nao núng trước nước chiếu của Mã Đen.',
+            'g6!! Nước đi bất tử của Capablanca: thí hẳn tốt f4 để Vua Trắng tiến vào Kg5–Kf6 tạo lưới chiếu bí không thể đỡ!',
+            'Rxc7! Sau khi nhốt Vua Đen vào góc h8 bằng Rg7+, Xe hàng 7 thoải mái càn quét toàn bộ cánh hậu Đen.',
+            'Rxa7! Giữ tốt g7 làm mồi ghim Vua Đen rồi thu nốt tốt a7, dọn sạch mặt trận để tốt d tiến lên phong cấp.',
+            'Rc7! Chặn đường Xe Đen trên cột c và che chắn cho Vua Trắng bước lên c6 hộ tống tốt thông d5–d6 về đích.',
+          ],
         },
       ],
     },

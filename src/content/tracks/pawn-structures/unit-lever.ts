@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-lever-lesson',
       title: 'Giữ sức căng hay đẩy phá?',
-      body: 'Trước khi đổi tốt, hình dung cột mở thuộc về ai và quân nào được giải phóng. Giữ sức căng nếu đối thủ chưa thể giải quyết thuận lợi.',
+      body: [
+        "Nguyên tắc: \"Giữ sức căng\" (Maintaining Tension) là dấu hiệu nhận biết rõ nhất giữa kỳ thủ 1400 (cứ thấy hai tốt chạm nhau là ăn ngay cho gọn) và kỳ thủ 2000+ (chỉ đổi tốt vào ĐÚNG THỜI ĐIỂM có lợi nhất).",
+        "Cách thực hiện: Mỗi khi hai tốt đối mặt nhau (như d4 vs e5 hoặc c4 vs d5), hãy dừng lại hỏi 3 câu trước khi ăn: (1) Nếu mình ăn, quân nào của đối thủ được tự động phát triển miễn phí? (2) Cột dọc/đường chéo vừa mở thuộc về ai kiểm soát? (3) Nếu mình KHÔNG ăn mà cứ cải thiện quân trước, đối thủ có bị ép phải ăn bất lợi không? Chỉ tung đòn đẩy phá (Pawn Lever) khi quân mình đã đứng sẵn sau cột sắp mở!",
+        "Sai lầm hay gặp: Giải tỏa sức căng quá sớm bằng nước ăn vô thưởng vô phạt (ví dụ dxe5?? khi đối thủ chưa phát triển, giúp quân địch nhảy lên e5 đầy uy lực).",
+        "Mẹo nhớ: \"To take is a mistake! Đừng giải tỏa sức căng miễn phí — chỉ đổi tốt khi cột mở và nhịp thuộc về bạn!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

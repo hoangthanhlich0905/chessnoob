@@ -53,7 +53,7 @@ export const tracks: TrackDefinition[] = [
     name: 'Tính biến & tầm nhìn',
     icon: 'eye',
     axis: 5,
-    group: 'Nền tảng',
+    group: 'Chuyên sâu',
     load: () => import('./calculation'),
   },
   {
@@ -61,7 +61,7 @@ export const tracks: TrackDefinition[] = [
     name: 'Khoa học tàn cuộc',
     icon: 'crown',
     axis: 6,
-    group: 'Nền tảng',
+    group: 'Nâng cao',
     load: () => import('./endgames'),
   },
   {

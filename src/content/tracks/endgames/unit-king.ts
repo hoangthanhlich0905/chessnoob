@@ -6,7 +6,12 @@ export default {
     {
       id: 'endgames-king-lesson',
       title: 'Vua, hình vuông và ô then chốt',
-      body: 'Vẽ hình vuông từ tốt tới hàng phong cấp để đếm nhịp đuổi của vua. Với tốt giữa chưa qua hàng bốn, ba ô cách hai hàng phía trước là ô then chốt. Đối vua giúp giành đường vào.',
+      body: [
+        "Nguyên tắc: Tàn cuộc Vua–Tốt là gốc rễ của MỌI tàn cuộc khác — vì mọi tàn cuộc Xe, Tượng, Mã cuối cùng đều quy về câu hỏi: \"Nếu đổi hết quân về tàn Vua–Tốt, ta thắng hay hòa?\" Nắm chắc 3 quy tắc vàng: Hình vuông tốt, Ô then chốt (Key Squares) và Đối vua (Opposition).",
+        "Cách thực hiện: (1) QUY TẮC HÌNH VUÔNG: vẽ hình vuông từ tốt thông tới hàng phong cấp — nếu Vua địch bước kịp vào hình vuông ở lượt mình thì đuổi kịp, không thì tốt phong Hậu! (2) Ô THEN CHỐT: với tốt chưa qua hàng 4, 3 ô cách 2 hàng trước mặt nó là ô then chốt (ví dụ tốt d4 → c6, d6, e6); Vua bạn chiếm được 1 trong 3 ô đó là THẮNG BẤT KỂ LƯỢT ĐI! (3) ĐỐI VUA: đặt hai Vua đối mặt cách nhau đúng 1 ô trống ở lượt ĐỐI THỦ để ép Vua địch phải nhường đường.",
+        "Sai lầm hay gặp: Vội đẩy tốt lên trước Vua (khiến Vua không còn không gian chiếm ô then chốt), dẫn tới thế hòa đáng tiếc khi Vua địch chặn trước tốt và chiếm Đối Vua.",
+        "Mẹo nhớ: \"Vua dẫn đường TRƯỚC tốt — Chiếm 1 trong 3 Ô then chốt phía trước là thắng chắc!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

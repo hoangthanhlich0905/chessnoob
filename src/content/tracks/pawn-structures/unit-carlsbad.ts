@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-carlsbad-lesson',
       title: 'Carlsbad và đòn thiểu số',
-      body: 'Dùng hai tốt biên bẻ ba tốt bên kia. Sau b4 và b5, đổi ở c6 để tạo mục tiêu cho xe trên cột c.',
+      body: [
+        "Nguyên tắc: Cấu trúc Carlsbad (thường gặp từ Gambit Hậu đổi tốt: Trắng có cột e nửa mở và tốt a2–b2–c3–d4 đấu với Đen có tốt a7–b7–c6–d5–e6) dạy cho bạn một trong những vũ khí chiến lược sắc bén nhất cờ vua: TẤN CÔNG THIỂU SỐ (Minority Attack).",
+        "Cách thực hiện: Trắng dùng 2 tốt cánh hậu (a–b) xông lên bẻ gãy 3 tốt Đen bằng kế hoạch chuẩn mực: Rb1 → b4 → b5 → bxc6! Dù Đen ăn lại bằng tốt b7 (tạo ra tốt yếu c6 lạc hậu trên cột c mở cho Xe Trắng công phá) hay ăn ...bxc6 rồi chịu điểm yếu trên cột c, Trắng đều giành mục tiêu tấn công lâu dài. Ngược lại, Đen phản công bằng cách chiếm ô e4 (Ne4) và đẩy bão quân sang cánh Vua!",
+        "Sai lầm hay gặp: Cầm Trắng đánh Carlsbad nhưng không biết dùng b4–b5 nên đánh loanh quanh mất phương hướng; hoặc cầm Đen thủ thụ động cánh hậu mà quên phản công cánh Vua.",
+        "Mẹo nhớ: \"Carlsbad: Trắng dùng 2 tốt (a–b) đánh sập 3 tốt Đen bằng b4–b5–bxc6 tạo mục tiêu c6; Đen phản công cánh Vua!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

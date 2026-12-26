@@ -6,7 +6,12 @@ export default {
     {
       id: 'tactics-mates-lesson',
       title: 'Mười lăm mẫu chiếu bí',
-      body: 'Bắt đầu từ ô thoát của vua. Trong mẫu hàng đáy, chính tốt của bên thủ bịt đường. Với mẫu ngạt, mã là quân duy nhất có thể chiếu xuyên qua rào chắn.',
+      body: [
+        "Nguyên tắc: Bạn không thể tính ra một đòn thí chiếu bí 3–4 nước nếu trong đầu chưa lưu sẵn \"hình ảnh đích\" của các mẫu chiếu bí kinh điển. 15 mẫu chiếu bí chuẩn (Hàng đáy, Ngạt, Anastasia, Ả Rập, Boden, Hậu+Tượng, Hai Tượng, Hai Mã...) chính là bảng chữ cái của mọi kỳ thủ 2000+.",
+        "Cách thực hiện: Khi phân tích thế chiếu bí, hãy luôn nhìn từ Ô THOÁT CỦA VUA ĐỊCH ngược lại: những ô nào đang bị chính quân địch chắn? Quân nào của mình đã khóa sẵn đường chạy? Từ đó chọn đúng quân kết liễu (Xe khóa hàng đáy, Mã chiếu xuyên rào trong mẫu ngạt, Tượng+Hậu đánh điểm h7/g7).",
+        "Sai lầm hay gặp: Cố tính từng nước một cách rời rạc mà không nhận ra hình mẫu chiếu bí quen thuộc ngay trước mắt — dẫn tới bỏ lỡ đòn thí Hậu/Xe dứt điểm trong 2 nước.",
+        "Mẹo nhớ: \"Thuộc nằm lòng 15 mẫu chiếu bí — nhìn Vua địch bị vây là não tự bật ra đúng hình mẫu kết liễu!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

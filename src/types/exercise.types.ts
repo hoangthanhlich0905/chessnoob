@@ -37,6 +37,7 @@ export type ExerciseItem = {
       wood?: boolean
       memorize?: boolean
       decisions?: number[]
+      notes?: string[]
     }
   | { type: 'live-stockfish'; plies: number }
 )

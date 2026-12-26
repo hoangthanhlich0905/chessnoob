@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-families-lesson',
       title: 'Caro-Kann, Slav và thế Ý',
-      body: 'Trong Caro-Kann hoặc Slav, tốt c6 thường chuẩn bị …c5. Trong thế Ý, c3 nâng đỡ d4. Sau …fxe6, Đen dùng cột f bù tốt chồng.',
+      body: [
+        "Nguyên tắc: Mỗi \"gia đình cấu trúc tốt\" (Caro-Kann, Slav, Khai cuộc Ý) đi kèm một bản đồ kế hoạch lặp đi lặp lại trong hàng nghìn ván đấu. Nhận diện đúng gia đình cấu trúc giúp bạn biết ngay nước chuẩn ngay cả khi gặp khai cuộc lạ!",
+        "Cách thực hiện: Nắm vững 3 bản đồ cốt lõi: (1) Cấu trúc Caro-Kann / Slav (Đen có tốt c6–d5): Đen đưa Tượng c8 RA NGOÀI xích tốt (Bf5/Bg4) trước khi đóng ...e6, rồi phản kích bằng ...c5! (2) Cấu trúc Khai cuộc Ý (c3 + d3/d4): Trắng dùng c3 đỡ d4 và chừa ô b3 cho Tượng c4 rút lui; (3) Cấu trúc nửa mở cột f (sau ...fxe6): Đen chấp nhận tốt e6 yếu nhẹ để đổi lấy cột f mở cực mạnh cho Xe f8 và kiểm soát chắc trung tâm d5.",
+        "Sai lầm hay gặp: Chơi cấu trúc Slav/Caro-Kann nhưng vội đi ...e6 nhốt luôn Tượng c8 trong lồng, hoặc sợ tốt chồng sau ...fxe6 mà bỏ lỡ sức mạnh khủng khiếp của cột f mở.",
+        "Mẹo nhớ: \"Caro-Kann/Slav: đưa Tượng ra trước rồi mới ...e6 và ...c5; Thế Ý: c3 giữ d4 & tạo tổ b3 cho Tượng!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

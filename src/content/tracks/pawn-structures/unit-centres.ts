@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-centres-lesson',
       title: 'Bốn kiểu trung tâm',
-      body: 'Trung tâm mở ưu tiên nhịp và tượng. Trung tâm kín cho phép xoay mã và đánh biên. Trung tâm di động có thể tiến ép. Trung tâm còn căng đòi hỏi tính thời điểm đổi.',
+      body: [
+        "Nguyên tắc: Kế hoạch trung cuộc của bạn phụ thuộc 100% vào KIỂU TRUNG TÂM hiện tại. Có 4 kiểu trung tâm cốt lõi: Trung tâm Mở (Open), Trung tâm Kín (Closed), Trung tâm Di động (Mobile) và Trung tâm Còn căng (Tension).",
+        "Cách thực hiện: Đọc đúng kiểu trung tâm để chọn ngay vũ khí chuẩn: (1) Trung tâm MỞ → ưu tiên nhịp phát triển, cột mở cho Xe và sức mạnh đường chéo của Cặp Tượng; (2) Trung tâm KÍN (xích tốt khóa chặt) → tấn công hai cánh theo hướng mũi tên tốt, điều Mã dài hơi không sợ mất nhịp; (3) Trung tâm DI ĐỘNG (như cặp d4–e4) → hỗ trợ đẩy tiến ép nghẹt địch; (4) Trung tâm CÒN CĂNG → giữ vững quân trung tâm và chọn đúng thời điểm mở khóa.",
+        "Sai lầm hay gặp: Áp dụng lối đánh chậm xoay Mã vào trung tâm mở (bị nghiền nát vì mất nhịp), hoặc cố lao quân tấn công trực diện trung tâm khi nó đã khóa cứng bằng xích tốt.",
+        "Mẹo nhớ: \"Trung tâm MỞ đánh bằng nhịp & Tượng — Trung tâm KÍN đánh vào hai cánh & xoay Mã!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

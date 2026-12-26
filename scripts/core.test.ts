@@ -197,23 +197,41 @@ test('Đề có nguồn, đủ độ dài và thay máy khi chưa có mạng', (
     }
   }
 })
-test('Thực hành có bàn cờ dùng nước đi hoặc chạm ô', () => {
+test('Thực hành giữ đủ các dạng bài tập giàu tương tác và đúng thứ tự sư phạm', () => {
+  const seen = new Set<string>()
   for (const s of sources(ts)) {
-    if (s.track.id === 'mindset') continue
     const a = boardPractice(s.lesson)
-    if (s.track.side) assert.equal(a.length, 0)
-    else assert(a.length > 0)
-    for (const x of a)
-      assert(
-        [
-          'board-spotter',
-          'tactical-puzzle',
-          'vision-gym',
-          'live-stockfish',
-          'guess-move',
-        ].includes(x.type) && !('options' in x && x.options),
-      )
+    if (s.track.side) {
+      assert.equal(a.length, 0)
+      continue
+    }
+    assert(a.length > 0, s.lesson.id + ' thiếu bài thực hành')
+    let sawNonQuiz = false
+    let sawLive = false
+    for (const x of a) {
+      seen.add(x.type)
+      if (x.type === 'board-quiz')
+        assert(!sawNonQuiz, s.lesson.id + ' board-quiz nên đứng đầu')
+      else sawNonQuiz = true
+      if (x.type === 'live-stockfish') sawLive = true
+      else assert(!sawLive, s.lesson.id + ' live-stockfish nên đứng cuối')
+    }
   }
+  for (const kind of [
+    'board-quiz',
+    'blunder-timer',
+    'capture-math',
+    'real-intuition',
+    'compare-moves',
+    'blind-calc',
+    'board-spotter',
+    'tactical-puzzle',
+    'vision-gym',
+    'live-stockfish',
+    'guess-move',
+    'priority-sort',
+  ])
+    assert(seen.has(kind), 'Thiếu dạng bài tập ' + kind)
   for (const q of bank(sources(ts.filter((t) => t.side))))
     assert.equal(q.item.type, 'tactical-puzzle')
 })
@@ -282,4 +300,56 @@ test('Các bước làm quen đồng bộ bằng mã ổn định', async () => 
   q.basics.push('basics-pawn', 'basics-rook')
   const r = merge(p, await unpack(await pack(q)))
   assert.deepEqual(r.basics, q.basics)
+})
+test('Không còn bài tập trùng lặp, lý thuyết đủ cấu trúc 2000+, khai cuộc Ý hết lời giải thích mẫu và 3 chặng cân bằng 4-3-2', () => {
+  const seenPuzzles = new Map<string, string>()
+  for (const s of sources(ts)) {
+    if (s.track.side) {
+      for (const v of s.lesson.lines ?? []) {
+        for (const m of v.moves) {
+          assert(
+            !/^(Xét vai trò của ô|Bắt quân ở |Ăn ở )/.test(m.goal),
+            s.lesson.id + ' còn mẫu chung: ' + m.goal,
+          )
+          assert.notEqual(
+            m.goal,
+            s.lesson.body,
+            s.lesson.id + ' nước ' + m.san + ' bị lặp nguyên văn tóm tắt bài',
+          )
+        }
+      }
+      continue
+    }
+    assert(
+      s.lesson.body.includes('Nguyên tắc:') &&
+        s.lesson.body.includes('Mẹo nhớ:'),
+      s.lesson.id + ' thiếu cấu trúc cẩm nang 2000+',
+    )
+    for (const a of s.lesson.activities) {
+      if (
+        ['tactical-puzzle', 'real-intuition', 'blunder-timer', 'compare-moves'].includes(
+          a.type,
+        )
+      ) {
+        const key =
+          (a.fen ?? '') +
+          '|' +
+          a.type +
+          '|' +
+          ('line' in a ? (a.line ?? []).join(' ') : '')
+        assert(
+          !seenPuzzles.has(key),
+          `Bài tập bị trùng giữa ${seenPuzzles.get(key)} và ${s.lesson.id}: ${key}`,
+        )
+        seenPuzzles.set(key, s.lesson.id)
+      }
+    }
+  }
+  const coreTracks = ts.filter((x) => !x.side)
+  assert.deepEqual(
+    ['Nền tảng', 'Chuyên sâu', 'Nâng cao'].map(
+      (g) => coreTracks.filter((x) => x.group === g).length,
+    ),
+    [4, 3, 2],
+  )
 })

@@ -97,10 +97,21 @@ export function Exercise({
       <CompareMovesView
         prompt={a.prompt}
         fen={pos}
+        side={side}
         arrows={a.arrows}
         choose={choose}
       />
     )
+  const modeHint =
+    a.type === 'board-quiz'
+      ? 'Trắc nghiệm kiểm tra lý thuyết'
+      : a.type === 'capture-math'
+        ? 'Tính chuỗi ăn đổi trước khi chọn'
+        : a.type === 'blunder-timer'
+          ? counter
+            ? 'Đi nước trừng phạt đối thủ'
+            : 'Kiểm tra an toàn trước khi hết giờ'
+          : ''
   return (
     <div className={a.fen ? 'arena' : 'narrow'}>
       {a.fen && (
@@ -132,6 +143,7 @@ export function Exercise({
             expired={() => done({ ok: false, value: 'Hết giờ' })}
           />
         )}
+        {modeHint && <span className="overline">{modeHint}</span>}
         {a.fen && <small>{turn(pos) === 'white' ? 'Trắng' : 'Đen'} đi </small>}
         <h2>
           {counter

@@ -6,7 +6,12 @@ export default {
     {
       id: 'positional-dynamic-lesson',
       title: 'Ưu thế động và tĩnh',
-      body: 'Hai quân nhẹ phối hợp có thể mạnh hơn xe và tốt. Ba quân nhẹ cần chỗ đứng chắc để chống hậu. Lợi thế phát triển dễ mất, còn tốt yếu thường tồn tại lâu.',
+      body: [
+        "Nguyên tắc: Mọi ưu thế trên bàn cờ chia làm hai loại: Ưu thế ĐỘNG (Dynamic: phát triển nhanh, quyền chủ động, đòn tấn công Vua — dễ bay hơi nếu đi chậm!) và Ưu thế TĨNH (Static: cấu trúc tốt đẹp hơn, cặp Tượng, tốt thông, tiền đồn bền vững — tồn tại lâu dài tới tận tàn cuộc!).",
+        "Cách thực hiện: Nếu bạn nắm Ưu thế ĐỘNG (như dẫn trước phát triển hoặc thí tốt lấy thế công): hãy chơi KHẨN TRƯƠNG, mở đường, tạo đe dọa liên tục trước khi ưu thế biến mất. Nếu bạn nắm Ưu thế TĨNH (như đối thủ có tốt yếu chồng chéo): hãy đánh chắc chắn, dập tắt phản công của địch và kiên nhẫn chuyển về tàn cuộc. Đừng quên sự cân bằng quân: 2 quân nhẹ phối hợp thường mạnh hơn Xe + tốt ở trung cuộc!",
+        "Sai lầm hay gặp: Nắm ưu thế động nhưng đánh rề rà để đối thủ kịp nhập thành giữ chặt vật chất; hoặc nắm ưu thế tĩnh nhưng lại lao vào đánh nhau hỗn loạn tự đánh mất thế cờ chắc thắng.",
+        "Mẹo nhớ: \"Ưu thế ĐỘNG phải dùng NGAY kẻo nguội — Ưu thế TĨNH càng đánh chậm và đổi quân càng mạnh!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

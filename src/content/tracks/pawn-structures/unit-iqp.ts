@@ -6,7 +6,12 @@ export default {
     {
       id: 'pawn-structures-iqp-lesson',
       title: 'Hai mặt của tốt d cô lập',
-      body: 'Bên có tốt d4 cô lập cần giữ quân và tìm d5 để mở đường. Bên chống nên phong tỏa d5 bằng mã, đổi quân nhẹ rồi công kích d4.',
+      body: [
+        "Nguyên tắc: Tốt d cô lập (IQP — Isolated Queen Pawn, thường là tốt d4 của Trắng không có tốt c hay e bên cạnh) là cấu trúc kinh điển nhất trong giáo trình 2000+, mang hai mặt đối lập: ĐỘNG LỰC TẤN CÔNG cực mạnh ở trung cuộc vs ĐIỂM YẾU CỐ ĐỊNH ở tàn cuộc.",
+        "Cách thực hiện: Nếu BẠN cầm IQP (d4): tránh đổi quân, tận dụng hai ô tiền đồn e5/c5 cùng hai cột nửa mở e/c để đánh thẳng cánh Vua, và luôn canh thời cơ tung đòn giải phóng d4–d5! Nếu BẠN chống IQP: phong tỏa cứng ô d5 ngay trước mặt nó bằng Mã (Nd5!), đổi dần quân nhẹ và Hậu để kéo về tàn cuộc rồi chồng Xe ăn gục tốt d4.",
+        "Sai lầm hay gặp: Cầm IQP nhưng lại vui vẻ đổi hết quân nhẹ và Hậu (tự chui đầu vào tàn cuộc thua!), hoặc chống IQP nhưng để đối thủ đẩy d4–d5 giải phóng toàn bộ quân cờ.",
+        "Mẹo nhớ: \"Cầm IQP: Giữ quân tấn công + canh đẩy d5! Chống IQP: Khóa cứng ô d5 + đổi quân về tàn cuộc!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-spotter',

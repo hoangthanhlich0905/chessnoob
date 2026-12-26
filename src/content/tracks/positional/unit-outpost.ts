@@ -6,7 +6,12 @@ export default {
     {
       id: 'positional-outpost-lesson',
       title: 'Tiền đồn và hàng bảy',
-      body: 'Đặt mã vào ô được tốt mình giữ và tốt đối thủ không thể đuổi. Dùng cột mở đưa xe đến hàng bảy tấn công nhiều tốt cùng lúc.',
+      body: [
+        "Nguyên tắc: Hai \"vị trí vàng\" định đoạt phần lớn trung cuộc 2000+ là TIỀN ĐỒN (Outpost) cho Mã và HÀNG 7 (7th Rank) cho Xe. Một quân Mã đứng ở tiền đồn hàng 5/6 được tốt bảo vệ có sức mạnh không kém gì một quân Xe!",
+        "Cách thực hiện: Tiền đồn bền vững là ô ở phần sân địch (thường hàng 5 hoặc 6) được tốt MÌNH bảo vệ và KHÔNG CÒN TỐT ĐỊCH nào ở cột bên cạnh có thể đẩy lên đuổi đi (ví dụ ô d5 khi Đen đã mất tốt c và e). Với Xe: hãy giành cột mở trước rồi cắm thẳng Xe xuống hàng 7 (hàng 2 nếu cầm Đen) để cùng lúc càn quét dãy tốt gốc và nhốt Vua địch ở hàng đáy!",
+        "Sai lầm hay gặp: Đặt Mã lên một ô trung tâm tưởng là tiền đồn nhưng lập tức bị tốt đối phương đẩy lên đuổi về mất 2 nhịp, hoặc giữ Xe thụ động ở hàng 1 thay vì tranh cột mở tiến xuống hàng 7.",
+        "Mẹo nhớ: \"Tiền đồn = Được tốt mình giữ + Không tốt địch đuổi nổi; Xe cột mở → cắm thẳng hàng 7!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

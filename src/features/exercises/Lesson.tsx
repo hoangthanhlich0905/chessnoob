@@ -206,9 +206,27 @@ export default function Lesson() {
             <BookOpen size={17} /> {t.name}
           </div>
           <h1>{l.title}</h1>
-          <p>{l.body}</p>
+          <div className="readingBlocks stack">
+            {l.body
+              .split(/\n+/)
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line, k) => {
+                const match = line.match(
+                  /^(Nguyên tắc|Khi nào áp dụng|Cách thực hiện|Sai lầm hay gặp|Mẹo nhớ|Tư duy thực chiến|Điểm then chốt):\s*(.+)$/,
+                )
+                if (match)
+                  return (
+                    <div key={k} className="readingCallout">
+                      <b>{match[1]}</b>
+                      <p>{match[2]}</p>
+                    </div>
+                  )
+                return <p key={k}>{line}</p>
+              })}
+          </div>
           <button className="primary" onClick={() => change('work')}>
-            Thực hành <ArrowRight />
+            Thực hành ({l.activities.length} bài) <ArrowRight />
           </button>
         </div>
       ) : (

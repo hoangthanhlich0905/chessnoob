@@ -6,7 +6,12 @@ export default {
     {
       id: 'positional-convert-lesson',
       title: 'Chuyển hóa và cứu cờ',
-      body: 'Khi hơn quân, sẵn sàng trả một phần để đổi sang tàn cuộc thắng rõ. Khi kém, giữ khả năng gây rối, tìm pháo đài, chiếu dai hoặc nước duy nhất để cứu hòa.',
+      body: [
+        "Nguyên tắc: \"Khó nhất trong cờ vua là thắng một ván cờ ĐÃ THẮNG\" (Emanuel Lasker). Ở mức 1600–2000, rất nhiều ván ưu thế lớn bị tuột tay vì tâm lý chủ quan hoặc để đối thủ tạo phản công hỗn loạn.",
+        "Cách thực hiện: Khi ĐANG HƠN QUÂN/ƯU THẾ LỚN: ưu tiên số 1 là TRIỆT TIÊU PHẢN CÔNG (Prophylaxis), sẵn sàng trả lại một phần lợi thế nhỏ (trả lại 1 tốt hoặc chất) để ép đổi sạch quân mạnh về tàn cuộc thắng 100% không còn rủi ro! Khi ĐANG KÉM THẾ: làm ngược lại — giữ quân phức tạp, tránh đổi về tàn cuộc thua từ từ, tạo tối đa mối đe dọa phản công, pháo đài hoặc bẫy chiếu vĩnh viễn.",
+        "Sai lầm hay gặp: Đang hơn một Xe nhưng cứ ham ăn thêm tốt ở biên, để hở Vua dính chiếu vĩnh viễn hoặc đòn chiến thuật lật kèo.",
+        "Mẹo nhớ: \"Đang thắng → Triệt tiêu phản công, sẵn sàng trả lại 1 tốt để đổi về tàn cuộc thắng tuyệt đối!\"",
+      ].join('\n'),
       activities: [
         {
           type: 'board-quiz',

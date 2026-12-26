@@ -63,7 +63,7 @@ export function GuessMoveView({
               {correct ? 'Trùng khớp!' : 'Bạn đi ' + san + '.'} Kỳ thủ đã đi{' '}
               {expected}.
             </p>
-            <p>{a.explanation}</p>
+            <p>{a.notes?.[idx] ?? a.explanation}</p>
             <button
               className="primary"
               onClick={() => {
