@@ -53,7 +53,10 @@ export function DailyChoice({
           </button>
         ))}
       </div>
-      <small>Khoảng {s.target * 5} phút cho cả bài mới và ôn tập.</small>
+      <small>
+        1 lượt = hoàn thành 1 bài học mới hoặc 1 bài ôn tập (khoảng{' '}
+        {s.target * 5} phút/ngày).
+      </small>
       <b className="withHelp">
         Bạn có thể giải bao nhiêu đề mỗi ngày?
         {inSettings && <Help topic="daily" />}

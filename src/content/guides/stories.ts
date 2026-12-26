@@ -118,7 +118,7 @@ export const welcomeStory: Frame[] = [
   scene(
     'Chào mừng đến với',
     'ChessNoob',
-    'Học cờ vua miễn phí, từ nước đi đầu tiên đến những thế cờ khiến bạn phải dừng lại suy nghĩ.',
+    'Luyện cờ vua miễn phí cho người đã biết chơi và muốn bứt phá Elo — từ tư duy thực chiến, khai cuộc đến tàn cuộc.',
     'knight',
   ),
   scene(
@@ -148,8 +148,14 @@ export const welcomeStory: Frame[] = [
   scene(
     'Hồ sơ kỳ thủ',
     'Thấy mình tiến bộ',
-    'Biểu đồ tám kỹ năng cho bạn thấy phần nào đã vững và phần nào cần luyện thêm. Bắt đầu bằng một mục tiêu nhỏ cho hôm nay.',
+    'Biểu đồ tám kỹ năng cho bạn thấy phần nào đã vững và phần nào cần luyện thêm để phá vỡ điểm nghẽn trình độ.',
     'radar',
+  ),
+  scene(
+    'Lưu ý trước khi bắt đầu',
+    'Dành cho người đã biết chơi cờ',
+    'ChessNoob giúp người đã biết chơi bứt phá Elo bài bản. Nếu bạn mới bắt đầu từ số 0 và chưa biết bàn cờ hay cách đi quân, hãy làm quen trước qua Duolingo hoặc YouTube rồi quay lại đây nhé.',
+    'path',
   ),
 ]
 type Intro = [string, string, Art, string, string, Art, string, string, Art]

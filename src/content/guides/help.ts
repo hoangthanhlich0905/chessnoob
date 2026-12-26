@@ -8,7 +8,7 @@ export const help = {
   today: tip(
     'Bắt đầu từ đâu?',
     'Nút này mở bài được gợi ý theo mục tiêu và tiến độ của bạn.',
-    'Nếu mới tập chơi, hãy bắt đầu với cách đi từng quân. Khi quay lại, chọn Học tiếp để nối lại lộ trình.',
+    'Bấm nút này để vào ngay bài luyện phù hợp với mục tiêu bứt phá Elo của bạn. Khi quay lại, chọn Học tiếp để nối lại lộ trình.',
   ),
   habit: tip(
     'Một lượt học là gì?',

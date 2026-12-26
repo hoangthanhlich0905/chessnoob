@@ -18,7 +18,6 @@ import { percent, missing } from '@engine/unlock.engine'
 import { sources } from '@engine/catalog'
 import type { Track } from '@models/track.types'
 import { daily, due, day } from '@engine/fsrs.engine'
-import { basics } from '@content/basics'
 import { aims, chessmen } from '@content/preferences'
 import mates from '@content/tracks/tactics/unit-mates'
 import { Board } from '@shared/components/ChessBoard'
@@ -177,11 +176,6 @@ export default function Home() {
   )
   const count = due(p).length,
     attempt = p.attempts.find((a) => !a.end)
-  const basic =
-    p.settings.goal === 'begin' &&
-    !p.settings.skipBasics &&
-    !p.last &&
-    basics.some((x) => !p.basics.includes(x.id))
   const tracks = normal.filter((t) => t.group === group)
   return (
     <div className="dashboard">
@@ -190,16 +184,12 @@ export default function Home() {
           Bài học hôm nay
           <Help topic="today" />
         </div>
-        <h1>{basic ? 'Làm quen bàn cờ' : current.lesson.title}</h1>
+        <h1>{current.lesson.title}</h1>
         <div className="inline">
-          <span>{basic ? 'Cách đi từng quân' : current.track.name} · </span>
+          <span>{current.track.name} · </span>
           <Clock3 size={14} />5 phút
         </div>
-        <Link
-          data-guide="today"
-          className="btn primary"
-          to={basic ? '/basics' : path(current)}
-        >
+        <Link data-guide="today" className="btn primary" to={path(current)}>
           {p.last || p.basics.length ? 'Học tiếp' : 'Bắt đầu học'}{' '}
           <ArrowRight size={19} />
         </Link>

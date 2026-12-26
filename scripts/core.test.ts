@@ -14,7 +14,7 @@ import { generate, bank } from '@engine/exam.engine'
 import { Chess } from 'chess.js'
 const ts = await Promise.all(defs.map(load))
 test('Mỗi học phần đều có đủ mục tiêu, ví dụ và cách luyện', () => {
-  assert.equal(welcomeStory.length, 6)
+  assert.equal(welcomeStory.length, 7)
   for (const id of [...ts.map((t) => t.id), 'basics', 'personal']) {
     const scenes = guideStory(id)
     assert.deepEqual(
