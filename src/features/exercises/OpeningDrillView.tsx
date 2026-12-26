@@ -146,12 +146,19 @@ export function Drill({
             </button>
           ))}
         </div>
-        <small className="withHelp">
-          {v.side === 'white' ? 'Trắng' : 'Đen'} · Nước {Math.floor(i / 2) + 1}/
-          {Math.ceil(end / 2)}
-          <Help topic="drill" />
-        </small>
-        {busy && !wrong && <div className="notice">Chính xác!</div>}
+        <div className="row drillMeta">
+          <small className="withHelp">
+            {v.side === 'white' ? 'Trắng' : 'Đen'} · Nước{' '}
+            {Math.floor(i / 2) + 1}/{Math.ceil(end / 2)}
+            <Help topic="drill" />
+          </small>
+          <span
+            className={'drillBadge' + (busy && !wrong ? ' show' : '')}
+            aria-live="polite"
+          >
+            Chính xác!
+          </span>
+        </div>
         <div className="row">
           <h2>{!drill ? 'Đi ' + step.san : 'Đến lượt bạn'}</h2>
           {!drill && (

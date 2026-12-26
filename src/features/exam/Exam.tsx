@@ -192,10 +192,35 @@ export function Exam() {
       </div>
       <Bar value={(i / n) * 100} />
       {preview !== undefined ? (
-        <div className="panel stack">
-          <h2>{a.answers[preview].ok ? 'Đúng rồi!' : 'Chưa đúng'}</h2>
-          <p>{q.item.explanation}</p>
-          <button onClick={() => show(undefined)}>Câu tiếp</button>
+        <div
+          className={
+            a.answers[preview].fen || q.item.fen
+              ? 'arena feedbackArena'
+              : 'narrow stack feedbackStage'
+          }
+        >
+          {(a.answers[preview].fen || q.item.fen) && (
+            <Replay a={q.item} answer={a.answers[preview]} />
+          )}
+          <div className="stack feedbackStage">
+            <div
+              className={
+                'panel stack feedbackCard ' +
+                (a.answers[preview].ok ? 'good' : 'bad')
+              }
+            >
+              <div className="row">
+                <h2>{a.answers[preview].ok ? 'Đúng rồi!' : 'Chưa đúng'}</h2>
+                {a.answers[preview].value && (
+                  <span className="answerTag">{a.answers[preview].value}</span>
+                )}
+              </div>
+              <p>{q.item.explanation}</p>
+            </div>
+            <button className="primary" onClick={() => show(undefined)}>
+              Câu tiếp
+            </button>
+          </div>
         </div>
       ) : (
         q && (

@@ -219,25 +219,41 @@ export default function Lesson() {
           </div>
           <Bar value={((index + 1) / l.activities.length) * 100} />
           {answer ? (
-            <div className="narrow stack feedbackStage">
-              <div className={'panel stack ' + (answer.ok ? 'good' : 'bad')}>
-                <h2>{answer.ok ? 'Chính xác!' : 'Xem lại một chút'}</h2>
-                <p>{answer.value}</p>
-                {!answer.ok && answer.expected && (
-                  <b>Đáp án · {answer.expected}</b>
+            <div
+              className={
+                answer.fen || a.fen
+                  ? 'arena feedbackArena'
+                  : 'narrow stack feedbackStage'
+              }
+            >
+              {(answer.fen || a.fen) && <Replay a={a} answer={answer} />}
+              <div className="stack feedbackStage">
+                <div
+                  className={
+                    'panel stack feedbackCard ' + (answer.ok ? 'good' : 'bad')
+                  }
+                >
+                  <div className="row">
+                    <h2>{answer.ok ? 'Chính xác!' : 'Xem lại một chút'}</h2>
+                    {answer.value && (
+                      <span className="answerTag">{answer.value}</span>
+                    )}
+                  </div>
+                  {!answer.ok && answer.expected && (
+                    <b>Đáp án · {answer.expected}</b>
+                  )}
+                  <p>{a.explanation}</p>
+                </div>
+                <button
+                  className="primary"
+                  onClick={answer.ok ? next : () => result(undefined)}
+                >
+                  {answer.ok ? 'Tiếp tục' : 'Thử lại'}
+                </button>
+                {a.type === 'guess-move' && !answer.ok && (
+                  <button onClick={next}>Đã xem lại</button>
                 )}
-                <p>{a.explanation}</p>
               </div>
-              <button
-                className="primary"
-                onClick={answer.ok ? next : () => result(undefined)}
-              >
-                {answer.ok ? 'Tiếp tục' : 'Thử lại'}
-              </button>
-              {a.type === 'guess-move' && !answer.ok && (
-                <button onClick={next}>Đã xem lại</button>
-              )}
-              <Replay a={a} answer={answer} />
             </div>
           ) : (
             <Exercise

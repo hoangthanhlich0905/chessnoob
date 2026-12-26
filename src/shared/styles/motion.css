@@ -397,9 +397,83 @@ input[type='checkbox']:checked {
 
 /* Bài học: đọc -> thực hành -> đúng/sai -> lật thẻ 3D -> huy chương hoàn thành */
 .reading,
-.arena,
+.arena:not(.feedbackArena),
 .feedbackStage {
   animation: stageReveal 0.36s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.arena.feedbackArena {
+  animation: none;
+}
+.arena > .replay {
+  max-width: none;
+  width: 100%;
+  align-self: start;
+  gap: 10px;
+}
+.replayActions {
+  gap: 8px;
+}
+.replayActions button {
+  flex: 1;
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.feedbackCard {
+  gap: 8px;
+}
+.feedbackCard h2 {
+  font-size: 20px;
+}
+.answerTag {
+  font-size: 13px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .feedbackCard {
+    padding: 14px 16px;
+    gap: 6px;
+  }
+  .feedbackCard h2 {
+    font-size: 18px;
+  }
+  .feedbackCard p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+/* Huy hiệu Chính xác! không làm nhảy bố cục khi luyện khai cuộc */
+.drillMeta {
+  min-height: 32px;
+}
+.drillBadge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e2f3e6;
+  color: #175e39;
+  border: 1px solid #c8e6cf;
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s cubic-bezier(0.2, 1.35, 0.36, 1);
+}
+.drillBadge.show {
+  opacity: 1;
+  transform: scale(1);
+}
+:root[data-theme='dark'] .drillBadge {
+  background: #1e4633;
+  color: #a8f0c6;
+  border-color: #2f6b4f;
 }
 @keyframes stageReveal {
   from {

@@ -54,22 +54,28 @@ export function Replay({ a, answer: r }: { a: ExerciseItem; answer: Answer }) {
       set([])
     }
   }
+  const hasDemo = ('line' in a && a.line?.length) || r.played
+  const hasCounter = !r.ok && r.played
   return (
     <div className="replay stack">
       <Board
         fen={play(seq, base).fen()}
-        side={turn(base)}
+        side={a.side ?? turn(base)}
         marks={seq.length ? [] : marks}
       />
-      {('line' in a && a.line?.length) || r.played ? (
-        <button disabled={busy} onClick={() => demo()}>
-          Xem diễn biến
-        </button>
-      ) : null}
-      {!r.ok && r.played && (
-        <button disabled={busy} onClick={() => demo(true)}>
-          Xem phản đòn
-        </button>
+      {(hasDemo || hasCounter) && (
+        <div className="inline wrap replayActions">
+          {hasDemo && (
+            <button disabled={busy} onClick={() => demo()}>
+              Xem diễn biến
+            </button>
+          )}
+          {hasCounter && (
+            <button disabled={busy} onClick={() => demo(true)}>
+              Xem phản đòn
+            </button>
+          )}
+        </div>
       )}
       {msg && <small>{msg}</small>}
     </div>
