@@ -21,8 +21,8 @@ export default chapter('white', 'sidelines', 'Mười biến phụ thường g�
   [
     'queen-early',
     'Hậu ra sớm và bẫy Légal',
-    'Chặn điểm yếu trước khi đuổi hậu. Chừa đường thoát cho tượng, đừng ăn mã ở g4 nếu cột h sẽ mở vào vua.',
-    'Qf6 Nc3 Bc5 Nd5|Qe7 Nc3 Nf6 d3|Bc5 O-O Nf6 d3 Ng4 h3 h5 c3|d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#|Bc5 c3 Nf6 d3 d6 O-O a6 Bb3',
+    'Chặn điểm yếu trước khi đuổi hậu, đừng ăn mã g4 khi cột h mở vào vua, và nhận ra đòn thí hậu Légal khi Đen ghim mã f3.',
+    'Qf6 Nc3 Bc5 Nd5|Qe7 Nc3 Nf6 d3|Bc5 O-O Nf6 d3 Ng4 h3 h5 c3|d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',
     'standard',
   ],
   [

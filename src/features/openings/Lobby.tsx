@@ -74,15 +74,27 @@ export default function Lobby() {
       </div>
       <div className="illustratedBanner openingIntro">
         <div className="overline">{colorName(side)}</div>
-        <h2 className="withHelp">
-          {ss.filter((x) => p.mastery[x.lesson.id] >= 3).length}/{ss.length} bài
-          tinh thông
-          <Help topic="mastery" />
-        </h2>
-        <small>{n} bài đến hạn ôn</small>
-        <Link className="btn bannerAction" to={'/review/' + side}>
-          Ôn tập <ArrowRight size={16} />
-        </Link>
+        {ss.length > 0 ? (
+          <>
+            <h2 className="withHelp">
+              {ss.filter((x) => p.mastery[x.lesson.id] >= 3).length}/{ss.length}{' '}
+              bài tinh thông
+              <Help topic="mastery" />
+            </h2>
+            <small>{n} bài đến hạn ôn</small>
+            <Link className="btn bannerAction" to={'/review/' + side}>
+              Ôn tập <ArrowRight size={16} />
+            </Link>
+          </>
+        ) : (
+          <>
+            <h2>Chưa có khai cuộc sẵn</h2>
+            <small>
+              Kho khai cuộc {colorName(side).toLowerCase()} đang tạm trống. Bạn
+              vẫn có thể nhập PGN cá nhân bên dưới.
+            </small>
+          </>
+        )}
       </div>
       {list.map((t) => {
         const lessons = sources([t]),

@@ -101,14 +101,11 @@ test('Tiến độ cũ, sao lưu và gộp giữ dấu đã xem giới thiệu',
 
 const t = (id: string) => ts.find((x) => x.id === id)!
 
-test('Hai cánh độc lập, đúng số chương và tự động mở khóa tuần tự không cần điều kiện chéo', () => {
+test('Khai cuộc Trắng tự động mở khóa tuần tự không cần điều kiện chéo, tạm trống Bên Đen và không lặp biến', () => {
   const p = fresh(),
-    w = t('italian-white'),
-    b = t('italian-black')
-  assert.deepEqual(
-    [w.units.length, sources([w]).length, b.units.length, sources([b]).length],
-    [9, 44, 6, 24],
-  )
+    w = t('italian-white')
+  assert.deepEqual([w.units.length, sources([w]).length], [9, 44])
+  assert.equal(ts.filter((x) => x.side === 'black').length, 0)
   for (let i = 0; i < w.units.length; i++) {
     assert.equal(
       missing(p, ts, w, w.units[i]).length,
@@ -118,19 +115,30 @@ test('Hai cánh độc lập, đúng số chương và tự động mở khóa t
     for (const l of w.units[i].lessons) study(p, l.id, 3)
   }
   assert.equal(percent(p, w), 100)
-  assert.equal(percent(p, b), 0)
-  assert(missing(p, ts, b, b.units[1]).length > 0)
-  for (let i = 0; i < b.units.length; i++) {
-    assert.equal(
-      missing(p, ts, b, b.units[i]).length,
-      0,
-      `Chương ${b.units[i].id} phải tự mở sau khi xong chương trước`,
-    )
-    for (const l of b.units[i].lessons) study(p, l.id, 3)
+
+  // Không có hai biến khai cuộc nào trùng nguyên văn chuỗi nước đi
+  const seenLines = new Map<string, string>()
+  for (const s of sources([w])) {
+    for (const v of s.lesson.lines ?? []) {
+      const key = (v.startFen ?? '') + '|' + v.moves.map((m) => m.san).join(' ')
+      assert(
+        !seenLines.has(key),
+        `Biến khai cuộc bị trùng giữa ${seenLines.get(key)} và ${v.id}`,
+      )
+      seenLines.set(key, v.id)
+      // Mọi biến mở rộng (trên 5 nước gốc) phải kết thúc ở nước của người học
+      if (v.moves.length > 5) {
+        assert.equal(
+          v.moves.at(-1)?.actor,
+          'user',
+          `Biến ${v.id} kết thúc ở nước của đối thủ`,
+        )
+      }
+    }
   }
 })
 
-test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh và giải thích sự khác biệt giữa các biến', () => {
+test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh và dữ liệu tua ngược rẽ nhánh', () => {
   const m = t('italian-white').units[1].lessons[1].lines![0].moves
   assert.equal(feedback(m[12], 'Bb3').kind, 'soft')
   assert.equal(feedback(m[12], 'a4').kind, 'good')
@@ -153,7 +161,7 @@ test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh v�
     ['7...Ba7', '7...a5', '7...O-O'],
   )
 
-  // Kiểm tra describeBranch chỉ rõ nước rẽ nhánh so với biến/bài trước
+  // Kiểm tra describeBranch chỉ rõ nước rẽ nhánh & tọa độ quân cho hiệu ứng tua ngược
   const spaceV2Branch = describeBranch(spaceLines[1], [
     { ...spaceLines[0], title: 'Biến 1' },
   ])
@@ -163,6 +171,13 @@ test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh v�
   assert.equal(spaceV2Branch.altNotation, '7...Ba7')
   assert.equal(spaceV2Branch.refTitle, 'Biến 1')
   assert.equal(spaceV2Branch.replyNotation, '8. Re1')
+  assert.equal(spaceV2Branch.altMove?.from, 'c5')
+  assert.equal(spaceV2Branch.altMove?.to, 'a7')
+  assert.equal(spaceV2Branch.altMove?.pieceName, 'tượng')
+  assert.equal(spaceV2Branch.divMove.from, 'a6')
+  assert.equal(spaceV2Branch.divMove.to, 'a5')
+  assert.equal(spaceV2Branch.divMove.pieceName, 'tốt')
+  assert.equal(spaceV2Branch.commonSans.length, 13)
 
   const sharpEarly = t('italian-white').units[2].lessons[0].lines![0]
   const sharpBranch = describeBranch(
@@ -183,8 +198,14 @@ test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh v�
   assert.equal(modernBranch.by, 'user')
   assert.equal(modernBranch.moveNotation, '10. Na3')
   assert.equal(modernBranch.altNotation, '10. Nbd2')
+  assert.equal(modernBranch.altMove?.from, 'b1')
+  assert.equal(modernBranch.altMove?.to, 'd2')
+  assert.equal(modernBranch.altMove?.pieceName, 'mã')
+  assert.equal(modernBranch.divMove.from, 'b1')
+  assert.equal(modernBranch.divMove.to, 'a3')
+  assert.equal(modernBranch.divMove.pieceName, 'mã')
 
-  for (const track of [t('italian-white'), t('italian-black')]) {
+  for (const track of ts.filter((x) => x.side)) {
     for (let ui = 0; ui < track.units.length; ui++) {
       const u = track.units[ui]
       for (let li = 0; li < u.lessons.length; li++) {

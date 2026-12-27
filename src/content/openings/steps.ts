@@ -82,7 +82,8 @@ const sideNotes: Record<string, string> = {
   'white:Ng3': 'Đưa Mã lên g3 nhắm thẳng ô tiền đồn f5 và tăng quân cho mặt trận cánh vua.',
   'white:Ng5': 'Phối hợp với Tượng c4 tạo đe dọa trực diện lên tốt f7 (Khởi đầu đòn Tấn công Gan Chiên).',
   'white:Nh4': 'Đẩy Mã sang h4 nhắm ô f5 và mở đường cho Hậu d1 lên g4/h5 tham chiến.',
-  'white:Nhf5': 'Cắm tiếp quân Mã lên f5 khóa cứng cánh vua Đen và chuẩn bị phá thành bằng Bxh6!',
+  'white:Nhf5': 'Cắm tiếp quân Mã lên f5 khóa cứng cánh vua Đen và chuẩn bị phá thành bằng Nxh6!',
+  'white:Nxh6': 'Phá tung lá chắn tốt h6 bằng Mã f5 trong khi vẫn giữ nguyên Tượng c1 uy hiếp cánh vua Đen!',
   'white:Nxc6': 'Đổi Mã tại c6 để phá cấu trúc trung tâm và giữ thế quân gọn gàng trước khi khai thác cột e.',
   'white:Nxd4': 'Ăn lại ở d4 bằng Mã để đặt Mã ngay tâm bàn cờ và giải phóng đường cho Hậu.',
   'white:Nxe4': 'Trắng ăn lại tốt/Mã ở e4, giữ nhịp kiểm soát trung tâm và đường chéo tấn công.',
@@ -112,6 +113,16 @@ const sideNotes: Record<string, string> = {
   'white:e4': 'Chiếm trung tâm ngay nước 1 và mở đường chéo thoáng cho Tượng f1 cùng Hậu.',
   'white:e5': 'Đẩy tốt e5 đuổi Mã f6 khỏi ô phòng thủ đẹp và chiếm trọn không gian cánh vua.',
   'white:exd5': 'Ăn tốt d5 để buộc quân Đen phải tiêu nhịp ăn lại hoặc lọt vào bẫy mở cột e.',
+  'white:Ng5+': 'Tung chiếu bằng Mã lấy nhịp để mở đường cho Hậu d1 thu hồi quân và giữ thế công áp đảo!',
+  'white:Qb3+': 'Chiếu Vua Đen đang phơi ở f7 đồng thời đe dọa bắt lại Mã b4 ở nước kế tiếp!',
+  'white:Qb5+': 'Đòn chiếu đôi chí mạng: vừa chiếu Vua e8 vừa bắt sống cả Tượng c5 lẫn Mã a5!',
+  'white:Qxa8': 'Ăn ngay Xe góc a8 khi Đen tham ăn Tượng b5 — Trắng hơn chất và vẫn giữ sức ép mạnh!',
+  'white:Qxb4': 'Thu lại quân Mã b4, giữ trung tâm vững chắc trong khi Vua Đen đã mất hoàn toàn quyền nhập thành.',
+  'white:Qxc5': 'Thu hoạch Tượng c5 sau đòn chiếu đôi Qb5+ — Trắng thắng trọn một quân!',
+  'white:Rfe1': 'Đưa Xe f1 sang cột e mở gây áp lực liên tục dọc trục trung tâm.',
+  'white:Rxe4': 'Ăn lại Mã e4 bằng Xe, giữ cột e mở và hoàn tất đòn phản công Möller.',
+  'white:a3': 'Đuổi Mã b4 ra rìa bàn cờ để giữ vững Tượng b3 đang ghim chặt thế cờ Đen.',
+  'white:a5': 'Đẩy tốt a5 khóa chặt cánh hậu và ép Tượng Đen lùi về a7 trong Gambit Evans bị từ chối.',
   'white:exf6': 'Ăn Mã f6 phá vỡ vỏ bọc cánh vua Đen trong biến Tấn công Max Lange sắc bén!',
   'white:fxe3': 'Ăn lại bằng tốt f để mở thông cột f cho Xe f1 và tăng thêm lực kiểm soát ô d4.',
   'white:g4': 'Phản kích táo bạo đuổi Tượng ghim h5, giải phóng hoàn toàn Mã f3 khỏi thế ghim.',
@@ -126,6 +137,7 @@ const sideNotes: Record<string, string> = {
   'black:Bd6': 'Đặt Tượng ở d6 cản đường tốt/Mã Trắng, bảo vệ tốt e5 và chuẩn bị nhập thành chắc chắn.',
   'black:Be6': 'Phát triển Tượng c8 thách thức thẳng Tượng Trắng trên đường chéo lớn (sẵn sàng đổi mở cột f).',
   'black:Bf6': 'Rút Tượng về f6 bảo vệ vững chắc cánh vua và vô hiệu hóa đòn công Möller của Trắng.',
+  'black:Bf8': 'Rút Tượng về f8 giữ chắc ô g7 và tránh bị Trắng đuổi tiếp bằng b5.',
   'black:Bxb4': 'Nhận tốt thí Gambit Evans — chấp nhận thử thách để sau đó trả lại tốt đúng lúc nếu cần.',
   'black:Bxc3': 'Ăn tốt c3 phá vỡ cấu trúc trung tâm của Trắng và loại bỏ quân bảo vệ quan trọng.',
   'black:Bxd2+': 'Đổi Tượng có chiếu để giảm bớt hỏa lực Trắng và dọn đường phản kích …d5.',
@@ -134,10 +146,14 @@ const sideNotes: Record<string, string> = {
   'black:Ke7': 'Chấp nhận mất quyền nhập thành (biến Traxler) để giữ Vua gần quân và tung đòn phản công dữ dội vào f2!',
   'black:Kh8': 'Lùi Vua vào góc h8 mở thông cột g/f để chuẩn bị đẩy …f5 phản công cánh vua!',
   'black:Na5': 'Đòn phản công kinh điển Polerio: lập tức đuổi Tượng c4 khỏi đường chéo chết f7 và giành nhịp!',
-  'black:Nb6': 'Lùi Mã về b6 vừa bảo vệ chắc điểm yếu b7 vừa chặn đường Hậu b3 nhắm vào f7.',
+  'black:Na6': 'Lùi Mã ra biên a6 sau khi bị a3 đuổi khỏi b4 — quân Đen bị đẩy dạt khỏi trung tâm.',
+  'black:Nb4': 'Nước phòng thủ tốt nhất của Đen trong Fried Liver: giữ chặt Mã d5, đồng thời ghim tốt c2.',
+  'black:Nb6': 'Lùi Mã về b6 giữ b7 nhưng bỏ ngỏ đường chéo f7 trước Hậu b3 và Tượng c4!',
   'black:Nc6': 'Phát triển Mã cánh hậu bảo vệ tốt e5 và kiểm soát chặt ô d4.',
+  'black:Nce7': 'Rút Mã c6 về e7 để củng cố vững chắc Mã d5 và giữ an toàn điểm yếu f7.',
   'black:Nd4': 'Phóng Mã vào tiền đồn d4 phản kích trung tâm ngay khi Trắng rút Tượng về f1.',
   'black:Nd5': 'Đặt Mã ngay trung tâm d5 khóa cứng thế cờ và phản công vào quân Trắng.',
+  'black:Ne4': 'Cắm Mã vào tiền đồn e4 phản công vào c3 và f2 sau khi Trắng đẩy e5.',
   'black:Ne7': 'Xoay Mã sang e7 chuẩn bị nhảy lên g6 bảo vệ cánh vua hoặc đẩy …c6–…d5 chiếm trung tâm.',
   'black:Nf6': 'Phát triển Mã cánh vua có nhịp tấn công trực tiếp vào tốt e4 của Trắng.',
   'black:Ng6': 'Đưa Mã sang g6 củng cố vững chắc tốt e5, bảo vệ thành Vua và chuẩn bị nhảy f4.',
@@ -154,19 +170,23 @@ const sideNotes: Record<string, string> = {
   'black:Qxc6': 'Ăn lại bằng Hậu giữ cấu trúc tốt cánh hậu nguyên vẹn không bị tốt chồng.',
   'black:Qxf5': 'Đổi Hậu chủ động để chuyển về tàn cuộc cân bằng mà Xe Đen dễ xâm nhập hàng 2.',
   'black:Rad8': 'Đưa Xe cánh hậu lên cột d gây sức ép trực diện vào tốt trung tâm của Trắng.',
-  'black:Rb8': 'Đặt Xe vào cột b nửa mở phản công thẳng vào tốt b2 của Trắng!',
+  'black:Rb8': 'Đặt Xe vào cột b nửa mở phản công thẳng vào tốt b2 và gây áp lực lên Tượng b5!',
   'black:Re2': 'Cắm Xe thẳng xuống hàng 2 — tạo thế Xe siêu tích cực tấn công toàn bộ tốt gốc của Trắng!',
   'black:Re8': 'Đưa Xe lên cột e gia cố tốt e5 và chuẩn bị đẩy …d5 mở trung tâm.',
+  'black:Rf8': 'Đưa Xe ra cột f nửa mở tạo phản công trực diện dọc trục f khi Vua Đen đã chạy sang e7.',
   'black:Rfe8': 'Tập trung Xe thứ hai lên cột e mở tranh giành quyền kiểm soát trục chính.',
+  'black:Rxe6': 'Ăn lại Tượng bằng Xe giữ cấu trúc tốt nguyên vẹn nhưng mở ra tiền đồn f5 cho Mã Trắng!',
   'black:Rxe8': 'Ăn lại Xe giữ quyền kiểm soát cột e mở, không để Trắng độc chiếm trục trung tâm.',
   'black:a5': 'Khóa cứng cấu trúc cánh hậu sau khi Trắng đi a4, ngăn tuyệt đối đòn b4 của Trắng.',
   'black:a6': 'Mở sẵn ô rút lui a7 cho Tượng c5 để không bao giờ bị bẫy bởi tốt cánh hậu Trắng.',
   'black:b5': 'Đòn phản kích táo bạo biến Ulvestad/Fritz: đuổi thẳng Tượng c4 để cướp thế chủ động!',
   'black:bxc6': 'Ăn lại bằng tốt b để mở cột b cho Xe, đuổi Tượng b5 và củng cố tốt trung tâm d5.',
   'black:c6': 'Đuổi Tượng Trắng khỏi b5 để giành nhịp phát triển và chuẩn bị phản kích trung tâm d5.',
+  'black:cxb5': 'Đen tham ăn Tượng b5 — để hở hoàn toàn đường chéo dài cho Hậu f3 ăn Xe góc a8!',
   'black:cxd5': 'Ăn lại bằng tốt c giữ cặp tốt trung tâm vững chắc và mở đường cho Mã/Xe cánh hậu.',
   'black:d5': 'Đòn phản công trung tâm cốt lõi của Đen: cắt đường Tượng c4 và mở toang ván cờ.',
   'black:d6': 'Củng cố vững chắc tốt e5 và giải phóng Tượng c8 phát triển tự do.',
+  'black:dxc3': 'Đen ăn tiếp tốt c3 (Phòng thủ mạo hiểm Evans) — chấp nhận chậm phát triển để giữ thêm tốt.',
   'black:dxc4': 'Ăn Tượng c4 nhận vật chất trong biến Max Lange trước khi co quân về phản kích.',
   'black:e4': 'Đẩy tốt e4 đuổi Mã f3 khỏi ô đẹp, chia cắt quân Trắng và cướp không gian trung tâm!',
   'black:e5': 'Đáp trả trực diện chiếm trung tâm và kiểm soát ô d4.',
@@ -174,7 +194,7 @@ const sideNotes: Record<string, string> = {
   'black:f5': 'Mở đòn phản công cánh vua trên cột f nửa mở — vũ khí lợi hại nhất khi Đen có thế f-file!',
   'black:fxe6': 'Ăn lại bằng tốt f để MỞ THÔNG CỘT F cho Xe f8 và tăng lực bảo vệ ô trung tâm d5!',
   'black:h6': 'Ngăn quân Trắng nhảy g5 ghim hoặc công f7, đồng thời tạo ô thoát an toàn cho Vua Đen.',
-  'black:Be7': 'Phòng thủ Hungary chắc chắn — Đen giữ Tượng khiêm tốn ở e7 tránh bẫy f7 nhưng nhường không gian trung tâm cho Trắng.',
+  'black:Be7': 'Phòng thủ chắc chắn — giữ Tượng ở e7 che chắn trục e và chuẩn bị nhập thành an toàn.',
   'black:Bg4': 'Đen đưa Tượng lên ghim Mã f3 vào Hậu d1, gây áp lực gián tiếp vào trung tâm.',
   'black:Bh5': 'Đen giữ nguyên thế ghim lên Mã f3 sau khi bị h3 hỏi thăm (cẩn thận bẫy Légal Nxe5!).',
   'black:Bxa1': 'Đen tham ăn Xe góc a1 — mở toang đường cho Trắng tung đòn công Bxf7+ chí mạng!',
@@ -197,10 +217,20 @@ const sideNotes: Record<string, string> = {
 const exactNotes: Record<string, string> = {
   'white:Qb3 Bxa1:Bxf7+':
     'Bỏ mặc Xe a1 làm mồi nhử! Bxf7+ phá tan thành Vua Đen và mở màn cho Bg5 dồn ép chí mạng.',
+  'white:Bxb4 Nxb4:Bxf7+':
+    'Đòn trừng phạt …Nxe4! Thí Tượng f7 kéo Vua Đen ra rồi chiếu đôi Qb3+ đòi lại Mã b4.',
+  'white:Qb3 Nb6:Bxf7+':
+    'Phạt ngay nước …Nb6 bỏ ngỏ f7! Hậu b3 và Tượng c4 phối hợp phá nát thành Vua Đen.',
+  'white:dxe5 Ng4:Bxf7+':
+    'Phạt ngay nước lùi …Bb6 và …Ng4! Thí Tượng f7 mở màn cho Ng5+ và Qxg4.',
   'white:Ng5 Bc5:Bxf7+':
     'Tránh bẫy Traxler (Nxf7?? Bxf2+!) — ăn Bxf7+ có chiếu trước để giữ ưu thế an toàn.',
   'white:Bxf7+ Ke7:Bb3':
     'Rút Tượng về b3 an toàn khỏi tầm tấn công, giữ vững ưu thế sau khi Vua Đen đã kẹt ở e7.',
+  'white:Qf3 Rb8:Be2':
+    'Rút Tượng b5 về e2 kịp thời tránh bị …cxb5 bắt quân sau khi Xe Đen ra b8 hỗ trợ.',
+  'white:Ng3 Be6:Bxe6':
+    'Đổi Tượng ở e6 trước để loại bỏ quân kiểm soát ô f5 — dọn sạch đường cho Mã g3 nhảy Nf5!',
   'white:h3 Bh5:Nxe5':
     'Đòn thí Hậu kinh điển Légal! Nếu Đen ham ăn …Bxd1?? sẽ dính ngay Bxf7+ Ke7 Nd5# chiếu bí!',
   'white:exd5 cxd5:Nxe5':
@@ -217,8 +247,10 @@ const exactNotes: Record<string, string> = {
     'Dồn hỏa lực đánh thẳng Tượng e6 đang bị Xe e1 ghim cứng vào Vua Đen trên cột e!',
   'white:exd5 Nxd5:Qb3':
     'Tạo sức ép kép lên điểm yếu b7 và trực tiếp đe dọa Mã trung tâm d5 cùng f7!',
+  'white:cxd4 Bb4+:Nbd2':
+    'Chắn chiếu bằng Mã d2 (biến cổ điển) — giữ nguyên Tượng c1 và sẵn sàng phản kích d5 nếu Đen ăn e4.',
   'black:Nxd5 Qb3:Na5':
-    'Đánh lạc hướng Hậu b3 khỏi ô f7 và đuổi Tượng c4 — biến giải vây sắc bén của Đen.',
+    'Đánh lạc hướng Hậu b3 khỏi ô f7 và đuổi Tượng c4 — nhưng ở đây lại mở đường cho đòn chiếu đôi Qb5+!',
   'black:d5 exd5:Na5':
     'Biến chính Polerio: không vội …Nxd5?? (dính Gan Chiên Nxf7!), mà lập tức đuổi Tượng c4 giành nhịp!',
   'black:Bxd5 exd5:Ne7':

@@ -3,8 +3,8 @@ export default chapter('white', 'sharp', 'Phá phản công trong thế Ý chậ
   [
     'early',
     'Phạt …d5 sớm',
-    'Sau khi trung tâm mở, hậu b3 đánh b7. Tượng chiếu lấy nhịp để hậu có lối thoát.',
-    'Bc5 c3 Nf6 d3 d5 exd5 Nxd5 Qb3 Be6 Qxb7 Na5 Bb5+',
+    'Sau khi trung tâm mở, hậu b3 đánh b7 rồi chiếu đôi Qb5+ bắt cả tượng c5 lẫn mã a5.',
+    'Bc5 c3 Nf6 d3 d5 exd5 Nxd5 Qb3 Be6 Qxb7 Na5 Qb5+ c6 Qxc5',
   ],
   [
     'unpin',

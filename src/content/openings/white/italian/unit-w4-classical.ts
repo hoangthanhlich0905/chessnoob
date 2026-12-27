@@ -3,8 +3,8 @@ export default chapter('white', 'classical', 'Giuoco Piano cổ điển', [
   [
     'centre',
     'Đột phá c3 và d4',
-    'Chắn chiếu bằng tượng, dùng mã b1 bắt lại. Sau khi trung tâm mở, hậu gây sức ép trên b3.',
-    'Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Nxe4 Bxb4 Nxb4 O-O',
+    'Chắn chiếu bằng tượng hoặc mã d2. Nếu Đen vội ăn …Nxe4 sau Bd2, tung ngay Bxf7+ phá vua rồi chiếu đôi Qb3+.',
+    'Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Nxe4 Bxb4 Nxb4 Bxf7+ Kxf7 Qb3+ d5 Qxb4|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nbd2 d5 exd5 Nxd5 O-O',
   ],
   [
     'greco',
@@ -15,8 +15,8 @@ export default chapter('white', 'classical', 'Giuoco Piano cổ điển', [
   [
     'moller',
     'Đòn Möller',
-    'Đẩy d5 tấn công mã trước khi bắt lại. Duy trì thế chủ động quan trọng hơn ăn ngay.',
-    'Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 d5 Bf6 Re1 Ne7',
+    'Đẩy d5 tấn công mã trước khi bắt lại. Sau khi xe ra e1, ăn lại mã e4 và cắm tượng g5 giữ thế công.',
+    'Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 d5 Bf6 Re1 Ne7 Rxe4 d6 Bg5',
     'standard',
   ],
   [
@@ -29,8 +29,8 @@ export default chapter('white', 'classical', 'Giuoco Piano cổ điển', [
   [
     'dubov',
     'Sveshnikov và Dubov',
-    'Đẩy e5 đuổi mã hoặc b4 đuổi tượng. Khi đối thủ lùi, tranh thủ chiếm thêm đất.',
-    'Bc5 c3 Nf6 d4 exd4 e5 d5 Bb5|Bc5 c3 Nf6 d4 exd4 b4 Bb6 e5|Bc5 c3 Nf6 d4 Bb6 dxe5|Bc5 c3 Qe7 d4',
+    'Đẩy e5 chiếm không gian, b4 đuổi tượng, hoặc phạt …Bb6 bằng dxe5 và Bxf7+.',
+    'Bc5 c3 Nf6 d4 exd4 e5 d5 Bb5 Ne4 cxd4|Bc5 c3 Nf6 d4 exd4 b4 Bf8 e5|Bc5 c3 Nf6 d4 Bb6 dxe5 Ng4 Bxf7+ Kxf7 Ng5+|Bc5 c3 Qe7 d4 Bb6 O-O',
     'deep',
     4,
   ],

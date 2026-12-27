@@ -1,7 +1,15 @@
 import type { OpeningVariation, OpeningMoveStep } from '@models/opening.types'
 import type { Side } from '@models/chess.types'
-import { turn, play } from './chess-core'
+import { turn, play, pieceNames } from './chess-core'
 import { Chess } from 'chess.js'
+
+export interface BranchMoveDetail {
+  san: string
+  from: string
+  to: string
+  pieceName: string
+  notation: string
+}
 
 export interface BranchInfo {
   ply: number
@@ -15,6 +23,25 @@ export interface BranchInfo {
   replyNotation?: string
   divGoal: string
   plan: string
+  commonSans: string[]
+  divMove: BranchMoveDetail
+  altMove?: BranchMoveDetail
+  replyMove?: BranchMoveDetail
+}
+
+function moveDetail(
+  fen: string,
+  san: string,
+  notation: string,
+): BranchMoveDetail {
+  const m = new Chess(fen).move(san)
+  return {
+    san,
+    from: m.from,
+    to: m.to,
+    pieceName: pieceNames[m.piece],
+    notation,
+  }
 }
 
 export function formatMoveAt(
@@ -88,15 +115,33 @@ export function describeBranch(
 
   if (!bestRef || bestShared < 1) return null
 
+  const commonSans = v.moves.slice(0, bestShared).map((m) => m.san)
+  const commonFen = play(commonSans, v.startFen).fen()
   const divStep = v.moves[bestShared]
   const fmt = formatMoveAt(v, bestShared)
-  const altNotation =
-    !bestIsExt && bestRef.moves[bestShared]
-      ? formatMoveAt(bestRef, bestShared).notation
+  const divMove = moveDetail(commonFen, divStep.san, fmt.notation)
+
+  const altStep = !bestIsExt ? bestRef.moves[bestShared] : undefined
+  const altNotation = altStep
+    ? formatMoveAt(bestRef, bestShared).notation
+    : undefined
+  const altMove =
+    altStep && altNotation
+      ? moveDetail(commonFen, altStep.san, altNotation)
       : undefined
-  const replyNotation =
-    divStep.actor === 'opponent' && v.moves[bestShared + 1]
-      ? formatMoveAt(v, bestShared + 1).notation
+
+  const replyStep =
+    divStep.actor === 'opponent' ? v.moves[bestShared + 1] : undefined
+  const replyNotation = replyStep
+    ? formatMoveAt(v, bestShared + 1).notation
+    : undefined
+  const replyMove =
+    replyStep && replyNotation
+      ? moveDetail(
+          play([divStep.san], commonFen).fen(),
+          replyStep.san,
+          replyNotation,
+        )
       : undefined
 
   return {
@@ -111,6 +156,10 @@ export function describeBranch(
     replyNotation,
     divGoal: divStep.goal,
     plan: v.summaryPlan,
+    commonSans,
+    divMove,
+    altMove,
+    replyMove,
   }
 }
 

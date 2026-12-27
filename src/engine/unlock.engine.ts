@@ -38,11 +38,18 @@ export function missing(
 }
 export function grandReady(p: Progress, ts: Track[]) {
   const done = (t: Track) => percent(p, t) === 100
+  const officialSides = [
+    ...new Set(
+      ts
+        .filter((t) => t.side && t.group !== 'Cá nhân')
+        .map((t) => t.side!),
+    ),
+  ]
   return (
     p.settings.free ||
     p.settings.early ||
     (ts.filter((t) => !t.side && t.id !== 'mindset').every(done) &&
-      ['white', 'black'].every((s) =>
+      officialSides.every((s) =>
         ts.some((t) => t.side === s && t.group !== 'Cá nhân' && done(t)),
       ))
   )

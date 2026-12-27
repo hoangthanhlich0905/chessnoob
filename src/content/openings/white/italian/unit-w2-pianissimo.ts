@@ -15,8 +15,8 @@ export default chapter('white', 'pianissimo', 'Giuoco Pianissimo hiện đại',
   [
     'tour',
     'Hành trình mã đến f5',
-    'Sau khi xe rời f1, mã từ d2 đi qua f1 và g3 để tiếp cận vua đen.',
-    'Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Ba7 Re1 O-O h3 h6 Nbd2 Re8 Nf1 Be6 Ng3 Qd7 Nf5',
+    'Sau khi xe rời f1, mã từ d2 đi qua f1 và g3. Đổi tượng ở e6 trước để giải phóng tiền đồn f5 rồi mới nhảy mã vào.',
+    'Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Ba7 Re1 O-O h3 h6 Nbd2 Re8 Nf1 Bb6 Ng3 Be6 Bxe6 Rxe6 Nf5',
   ],
   [
     'modern',

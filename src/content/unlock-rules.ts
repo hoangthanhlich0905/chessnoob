@@ -46,11 +46,10 @@ const masters = [pawn(60), pos(60), calc(60), end]
 for (const s of ['attack', 'press', 'counter', 'finish'])
   need('master-games-' + s, ...masters)
 rules['master-games-italian'] = {
-  any: [u('italian-w-traps'), u('italian-b-polerio')],
+  all: [u('italian-w-traps')],
 }
 chain(
   'italian-w',
   'foundation pianissimo sharp classical two-knights traps gambits sidelines mastery',
 )
-chain('italian-b', 'overview slow classical polerio gambits mastery')
 export default rules
