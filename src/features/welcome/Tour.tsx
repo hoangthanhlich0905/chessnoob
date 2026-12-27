@@ -36,95 +36,140 @@ function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
+type Viewport = {
+  width: number
+  height: number
+  safeHeight: number
+  tab: boolean
+}
+
+function getViewport(el: Element, tour: HTMLElement | null): Viewport {
+  const width = tour?.clientWidth || window.innerWidth
+  const height = tour?.clientHeight || window.innerHeight
+  const tab = el.hasAttribute('data-tour-tab')
+  let bottomInset = 0
+  if (!tab && width <= 760) {
+    const aside = document.querySelector<HTMLElement>('aside:not(.focus)')
+    if (aside) {
+      const ar = aside.getBoundingClientRect()
+      if (ar.height > 0 && ar.top < height) {
+        bottomInset = Math.max(0, height - ar.top)
+      }
+    }
+  }
+  return {
+    width,
+    height,
+    safeHeight: Math.max(240, height - bottomInset),
+    tab,
+  }
+}
+
 // Compute ideal viewport scrollY for centering the target + card without mutating scroll.
-function planScroll(el: Element, card: HTMLElement): number {
-  const width = window.innerWidth,
-    height = window.innerHeight
+function planScroll(
+  el: Element,
+  card: HTMLElement,
+  tour: HTMLElement | null,
+): number {
+  const { width, safeHeight, tab } = getViewport(el, tour)
+  if (tab) return window.scrollY
   const rect = el.getBoundingClientRect(),
     cw = card.offsetWidth || Math.min(390, width - 28)
   const w = rect.width + pad * 2,
     h = rect.height + pad * 2,
     x = rect.left - pad
-  const tab = el.hasAttribute('data-tour-tab')
-  if (tab) return window.scrollY
   const side: Side =
     x + w + gap + cw <= width - edge
       ? 'right'
       : x - cw - gap >= edge
         ? 'left'
         : 'below'
-  const maxH = height - 2 * edge - (side === 'below' ? h + gap : 0)
-  card.style.maxHeight = Math.max(0, maxH) + 'px'
+  const availH =
+    side === 'below'
+      ? Math.max(140, safeHeight - 2 * edge - h - gap)
+      : safeHeight - 2 * edge
+  card.style.maxHeight = Math.min(safeHeight - 2 * edge, availH) + 'px'
   const ch = card.offsetHeight
   const y0 =
     side === 'below'
-      ? Math.max(edge, (height - ch - gap - h) / 2)
-      : Math.max(edge, (height - h) / 2 - 24)
+      ? Math.max(edge, (safeHeight - ch - gap - h) / 2)
+      : Math.max(edge, (safeHeight - h) / 2 - 16)
   const maxScroll = Math.max(
     0,
-    document.documentElement.scrollHeight - height,
+    document.documentElement.scrollHeight - window.innerHeight,
   )
   return within(window.scrollY + rect.top - y0 - pad, 0, maxScroll)
 }
 
 // Measure final viewport coordinates of target + card after smooth scroll completes.
-function measureBox(el: Element, card: HTMLElement): Box {
-  const width = window.innerWidth,
-    height = window.innerHeight
+function measureBox(
+  el: Element,
+  card: HTMLElement,
+  tour: HTMLElement | null,
+): Box {
+  const { width, safeHeight, tab } = getViewport(el, tour)
   const rect = el.getBoundingClientRect(),
     cw = card.offsetWidth || Math.min(390, width - 28)
   const w = rect.width + pad * 2,
     h = rect.height + pad * 2,
-    x = rect.left - pad
-  const tab = el.hasAttribute('data-tour-tab')
-  const bottom = tab && window.innerWidth <= 760
+    x = rect.left - pad,
+    y = rect.top - pad
+  const bottom = tab && width <= 760
+  const spaceBelow = safeHeight - (y + h + gap) - edge
+  const spaceAbove = y - gap - edge
   const side: Side = bottom
     ? 'above'
     : x + w + gap + cw <= width - edge
       ? 'right'
       : x - cw - gap >= edge
         ? 'left'
-        : 'below'
-  const maxH = bottom
-    ? rect.top - pad - gap - edge
-    : height - 2 * edge - (side === 'below' ? h + gap : 0)
-  card.style.maxHeight = Math.max(0, maxH) + 'px'
+        : spaceBelow < 180 && spaceAbove > spaceBelow
+          ? 'above'
+          : 'below'
+  const availH =
+    side === 'above'
+      ? Math.max(140, spaceAbove)
+      : side === 'below'
+        ? Math.max(140, spaceBelow)
+        : safeHeight - 2 * edge
+  card.style.maxHeight = Math.min(safeHeight - 2 * edge, availH) + 'px'
   const ch = card.offsetHeight
-  const y = rect.top - pad
   const left =
     side === 'right'
       ? x + w + gap
       : side === 'left'
         ? x - gap - cw
-        : within(x + w / 2 - cw / 2, edge, width - cw - edge)
-  const top =
+        : within(x + w / 2 - cw / 2, edge, Math.max(edge, width - cw - edge))
+  const rawTop =
     side === 'above'
       ? y - gap - ch
       : side === 'below'
         ? y + h + gap
-        : within(y + h / 2 - ch / 2, edge, height - ch - edge)
+        : y + h / 2 - ch / 2
+  const top = within(rawTop, edge, Math.max(edge, safeHeight - edge - ch))
   const pointer =
     side === 'below' || side === 'above'
-      ? within(x + w / 2 - left, 24, cw - 24)
-      : within(y + h / 2 - top, 23, ch - 23)
+      ? within(x + w / 2 - left, 24, Math.max(24, cw - 24))
+      : within(y + h / 2 - top, 23, Math.max(23, ch - 23))
   return { x, y, w, h, left, top, side, pointer }
 }
 
 function animateScrollTo(
-  targetY: number,
+  getTargetY: () => number,
   onDone: () => void,
   reduced: boolean,
   minBeat = 0,
 ): () => void {
   const startY = window.scrollY
-  const delta = targetY - startY
+  const initialTarget = getTargetY()
+  const initialDelta = initialTarget - startY
   if (reduced) {
-    if (Math.abs(delta) > 0.6)
-      window.scrollTo({ top: targetY, behavior: 'instant' })
+    if (Math.abs(initialDelta) > 0.6)
+      window.scrollTo({ top: initialTarget, behavior: 'instant' })
     onDone()
     return () => {}
   }
-  if (Math.abs(delta) <= 2) {
+  if (Math.abs(initialDelta) <= 2) {
     if (minBeat <= 0) {
       onDone()
       return () => {}
@@ -132,15 +177,16 @@ function animateScrollTo(
     const timer = window.setTimeout(onDone, minBeat)
     return () => window.clearTimeout(timer)
   }
-  const duration = within(Math.abs(delta) * 0.55 + 260, 320, 560)
+  const duration = within(Math.abs(initialDelta) * 0.55 + 260, 320, 560)
   const started = performance.now()
   let raf = 0
   let cancelled = false
   const tick = (now: number) => {
     if (cancelled) return
     const progress = Math.min(1, (now - started) / duration)
+    const liveTarget = getTargetY()
     window.scrollTo({
-      top: startY + delta * easeInOutCubic(progress),
+      top: startY + (liveTarget - startY) * easeInOutCubic(progress),
       behavior: 'instant',
     })
     if (progress < 1) {
@@ -176,6 +222,7 @@ export function Tour() {
   const previous = useRef<number | undefined>(undefined)
   const back = gate ? previous.current : n - 1
   const { title, meaning, action } = help[step.topic]
+  const tourRef = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [box, measure] = useState<Box>()
   const [phase, setPhase] = useState<Phase>(reduced ? 'shown' : 'panning')
@@ -183,7 +230,7 @@ export function Tour() {
   const [unavailable, timeout] = useState(false)
   const leaveTimer = useRef(0)
   const leavingRef = useRef(false)
-  const lastPath = useRef(loc.pathname)
+  const lastPath = useRef<string | null>(null)
 
   function commitJump(index: number) {
     const end = index < 0 || index >= tourStops.length
@@ -219,8 +266,10 @@ export function Tour() {
   useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
 
   useLayoutEffect(() => {
+    document.documentElement.classList.add('guiding')
     document.body.classList.add('guiding')
     return () => {
+      document.documentElement.classList.remove('guiding')
       document.body.classList.remove('guiding')
     }
   }, [])
@@ -278,9 +327,18 @@ export function Tour() {
       if (!current) timeout(true)
     }, 4000)
 
+    function snapTarget(el: Element) {
+      if (el.hasAttribute('data-tour-tab')) return
+      const idealY = planScroll(el, card, tourRef.current)
+      if (Math.abs(idealY - window.scrollY) > 6) {
+        window.scrollTo({ top: idealY, behavior: 'instant' })
+      }
+    }
+
     function realign() {
       if (disposed || !current || !settled) return
-      const next = measureBox(current, card)
+      snapTarget(current)
+      const next = measureBox(current, card, tourRef.current)
       measure((prev) =>
         prev &&
         Object.entries(next).every(([k, v]) => prev[k as keyof Box] === v)
@@ -293,13 +351,13 @@ export function Tour() {
       choreoStarted = true
       const startScroll = () => {
         if (disposed) return
-        const targetY = planScroll(el, card)
         const minBeat = routeChanged ? 120 : 150
         cancelScroll = animateScrollTo(
-          targetY,
+          () => planScroll(el, card, tourRef.current),
           () => {
             if (disposed) return
-            const locked = measureBox(el, card)
+            snapTarget(el)
+            const locked = measureBox(el, card, tourRef.current)
             measure(locked)
             setAnimKey((k) => k + 1)
             if (reduced) {
@@ -311,8 +369,9 @@ export function Tour() {
             setPhase('framing')
             frameTimer = window.setTimeout(() => {
               if (disposed) return
+              snapTarget(el)
               settled = true
-              measure(measureBox(el, card))
+              measure(measureBox(el, card, tourRef.current))
               setPhase('shown')
               card.focus({ preventScroll: true })
             }, 250)
@@ -359,6 +418,7 @@ export function Tour() {
     changes.observe(root, { childList: true, subtree: true })
     probe()
 
+    root.addEventListener('animationend', schedule)
     window.addEventListener('resize', schedule)
     window.addEventListener('scroll', schedule)
     window.visualViewport?.addEventListener('resize', schedule)
@@ -397,6 +457,7 @@ export function Tour() {
       release()
       sizes.disconnect()
       changes.disconnect()
+      root.removeEventListener('animationend', schedule)
       window.removeEventListener('keydown', keyboard)
       window.removeEventListener('resize', schedule)
       window.removeEventListener('scroll', schedule)
@@ -416,6 +477,7 @@ export function Tour() {
 
   return (
     <div
+      ref={tourRef}
       className={(gate ? 'tour switchTab' : 'tour') + ' phase-' + phase}
       role="dialog"
       aria-modal={!gate}

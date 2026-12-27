@@ -100,7 +100,7 @@ export type Topic = keyof typeof help
 const section = (route: string, name: string, ...topics: Topic[]) =>
   topics.map((topic) => ({ route, name, topic }))
 export const tourStops = [
-  ...section('/', 'Kế hoạch', 'elo', 'checklist'),
+  ...section('/', 'Kế hoạch', 'checklist', 'elo'),
   ...section('/path', 'Lộ trình', 'today', 'habit', 'phases'),
   ...section('/openings', 'Khai cuộc', 'wings', 'pgn'),
   ...section('/review', 'Ôn tập', 'review'),

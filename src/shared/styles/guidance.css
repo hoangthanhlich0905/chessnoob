@@ -104,7 +104,8 @@ p.tryIt {
   border-radius: 21px;
   max-height: calc(100dvh - 24px);
 }
-.guiding {
+html.guiding,
+body.guiding {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -126,6 +127,12 @@ p.tryIt {
   z-index: 1000;
   isolation: isolate;
   overflow: hidden;
+}
+.tour:not(.switchTab) {
+  touch-action: none;
+}
+.tourCard .coachBody {
+  touch-action: pan-y;
 }
 /* Keep viewport bright and unobstructed during smooth scroll/pan between tour stops */
 .waiting {
