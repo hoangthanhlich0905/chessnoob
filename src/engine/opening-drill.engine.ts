@@ -9,6 +9,10 @@ export interface BranchMoveDetail {
   to: string
   pieceName: string
   notation: string
+  /** Mô tả tự nhiên tiếng Việt: "nhập thành ngắn", "tốt a6", "tượng ăn f7", ... */
+  phrase: string
+  /** Mô tả hành động: "nhập thành ngắn", "đi tốt vào a6", "dùng tượng ăn f7", ... */
+  action: string
 }
 
 export interface BranchInfo {
@@ -35,12 +39,31 @@ function moveDetail(
   notation: string,
 ): BranchMoveDetail {
   const m = new Chess(fen).move(san)
+  const pieceName = pieceNames[m.piece]
+  const isLongCastle = san.startsWith('O-O-O')
+  const isShortCastle = !isLongCastle && san.startsWith('O-O')
+  const phrase = isLongCastle
+    ? 'nhập thành dài'
+    : isShortCastle
+      ? 'nhập thành ngắn'
+      : m.captured
+        ? `${pieceName} ăn ${m.to}`
+        : `${pieceName} ${m.to}`
+  const action = isLongCastle
+    ? 'nhập thành dài'
+    : isShortCastle
+      ? 'nhập thành ngắn'
+      : m.captured
+        ? `dùng ${pieceName} ăn ${m.to}`
+        : `đi ${pieceName} vào ${m.to}`
   return {
     san,
     from: m.from,
     to: m.to,
-    pieceName: pieceNames[m.piece],
+    pieceName,
     notation,
+    phrase,
+    action,
   }
 }
 
@@ -94,6 +117,7 @@ export function describeBranch(
   let bestRef: OpeningVariation | null = null
   let bestShared = 0
   let bestIsExt = true
+  let bestIsSibling = false
 
   for (const peer of peers) {
     if (peer.id === v.id) continue
@@ -103,13 +127,20 @@ export function describeBranch(
     while (k < limit && v.moves[k].san === peer.moves[k].san) k++
     if (k === 0 || k >= v.moves.length) continue
     const isExt = k === peer.moves.length
-    if (
+    const isSibling = /^Biến \d+$/.test(peer.title)
+    const isBetter =
       k > bestShared ||
-      (k === bestShared && (!isExt || bestIsExt))
-    ) {
+      (k === bestShared &&
+        ((!isExt && bestIsExt) ||
+          (isExt === bestIsExt && isSibling && !bestIsSibling) ||
+          (isExt === bestIsExt && isSibling && bestIsSibling)))
+    // Với các bài khác trước đó (không phải biến cùng bài), giữ bài GỐC ĐẦU TIÊN giới thiệu nhánh đó
+    // thay vì ghi đè bằng các bài phụ / bài thử thách phía sau.
+    if (isBetter) {
       bestShared = k
       bestRef = peer
       bestIsExt = isExt
+      bestIsSibling = isSibling
     }
   }
 
@@ -183,7 +214,7 @@ export const initial = (v: OpeningVariation) =>
 
 const ITALIAN_STEM = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4']
 
-// Jump directly to the branch point of a variation so users don't repeat basic setup moves.
+// Vào thẳng đúng điểm rẽ nhánh (hoặc ngay sau nước rẽ nhánh của đối thủ) mà không tele lùi về nước cũ đã học.
 export function branchStart(
   v: OpeningVariation,
   peers: OpeningVariation[] = [],
@@ -191,35 +222,35 @@ export function branchStart(
   const base = initial(v)
   if (v.moves.length <= base + 5) return base
 
+  const div = describeBranch(v, peers)
   let shared = 0
-  if (
+  if (div) {
+    shared = div.ply
+  } else if (
     !v.startFen &&
     ITALIAN_STEM.every((san, idx) => v.moves[idx]?.san === san)
   ) {
     shared = ITALIAN_STEM.length
   }
 
-  for (const peer of peers) {
-    if (peer.id === v.id) continue
-    let k = 0
-    const limit = Math.min(v.moves.length, peer.moves.length)
-    while (k < limit && v.moves[k].san === peer.moves[k].san) k++
-    if (k < v.moves.length) shared = Math.max(shared, k)
-  }
-
   if (shared <= base) return base
+
+  // Nếu là bài nối tiếp ngắn từ nhánh gốc nước 3-4 có bẫy quan trọng ngay trước điểm nối (ví dụ 4.d3 tránh 4.Nc3??),
+  // bắt đầu từ chính nước thiết lập bẫy đó để người học được thấy nút "Xem bẫy".
+  if (
+    div?.isExtension &&
+    div.ply <= 7 &&
+    div.ply - 1 >= base &&
+    v.moves[div.ply - 1]?.actor === 'user' &&
+    (v.moves[div.ply - 1]?.commonMistakes?.length ?? 0) > 0
+  ) {
+    return div.ply - 1
+  }
 
   let start = shared
   while (start < v.moves.length && v.moves[start].actor !== 'user') start++
   if (start >= v.moves.length) start = v.moves.length - 1
   while (start > base && v.moves[start].actor !== 'user') start--
-
-  const remainingUser = (idx: number) =>
-    v.moves.slice(idx).filter((m) => m.actor === 'user').length
-  while (start > base && remainingUser(start) < 2) {
-    start = Math.max(base, start - 2)
-    while (start > base && v.moves[start].actor !== 'user') start--
-  }
 
   return start
 }

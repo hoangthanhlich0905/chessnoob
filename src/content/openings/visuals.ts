@@ -38,21 +38,229 @@ function findKing(board: Chess, color: 'w' | 'b'): string | undefined {
   return undefined
 }
 
-function cleanVisuals(list: OpeningVisual[]): OpeningVisual[] {
+function sqCoords(sq: string): [number, number] {
+  return [sq.charCodeAt(0) - 97, Number(sq[1]) - 1]
+}
+
+// Kiểm tra điểm M có nằm đúng giữa đoạn thẳng A -> B (cùng hàng/cột/đường chéo) hay không.
+function isStrictlyBetween(a: string, b: string, m: string): boolean {
+  if (a === m || b === m) return false
+  const [ax, ay] = sqCoords(a)
+  const [bx, by] = sqCoords(b)
+  const [mx, my] = sqCoords(m)
+  const dx1 = bx - ax,
+    dy1 = by - ay
+  const dx2 = mx - ax,
+    dy2 = my - ay
+  if (dx1 * dy2 !== dy1 * dx2) return false
+  const dot = dx2 * dx1 + dy2 * dy1
+  return dot > 0 && dot < dx1 * dx1 + dy1 * dy1
+}
+
+function cleanVisuals(
+  list: OpeningVisual[],
+  move?: Move,
+  after?: Chess,
+): OpeningVisual[] {
   const seen = new Set<string>()
   const out: OpeningVisual[] = []
+  const fallback: OpeningVisual[] = []
+  const allowDestHighlight = Boolean(move?.captured || after?.isCheckmate())
   for (const v of list) {
     if (!SQ.test(v.to)) continue
-    const from = v.from && SQ.test(v.from) && v.from !== v.to ? v.from : undefined
+    let from = v.from && SQ.test(v.from) && v.from !== v.to ? v.from : undefined
+    // Không vẽ mũi tên xuất phát từ ô đích đang trống (move.to) băng ngược xuyên qua chính quân đang đứng ở move.from
+    if (
+      from &&
+      move &&
+      from === move.to &&
+      isStrictlyBetween(from, v.to, move.from)
+    ) {
+      from = move.from
+      if (from === v.to) continue
+    }
+    const item = from
+      ? { ...v, from }
+      : { kind: v.kind, to: v.to, badge: v.badge, label: v.label }
     const key = `${v.kind}|${from ?? ''}|${v.to}`
     if (seen.has(key)) continue
     seen.add(key)
-    out.push(from ? { ...v, from } : { kind: v.kind, to: v.to, badge: v.badge, label: v.label })
+    fallback.push(item)
+    // Không vẽ ô vuông / huy hiệu đứng riêng đè lên đầu mũi tên nước đi chính (khi ô đích đang trống)
+    if (!from && move && v.to === move.to && !allowDestHighlight) continue
+    out.push(item)
   }
-  return out
+  return out.length ? out : fallback
 }
 
 const exactVisuals: Record<string, VisualBuilder> = {
+  'white:O-O a6:Bb3': ({ before }) => [
+    ...(hasPiece(before, 'b7', 'b', 'p')
+      ? [
+          {
+            kind: 'threat' as const,
+            from: 'b7',
+            to: 'b5',
+            badge: '!' as const,
+            label: 'Đen sắp đẩy tốt b5 đuổi Tượng',
+          },
+        ]
+      : []),
+    ...(hasPiece(before, 'c6', 'b', 'n')
+      ? [
+          {
+            kind: 'threat' as const,
+            from: 'c6',
+            to: 'a5',
+            badge: 'x' as const,
+            label: 'Đen dọa nhảy Mã a5 đổi Tượng',
+          },
+        ]
+      : []),
+    {
+      kind: 'plan',
+      from: 'b3',
+      to: 'c2',
+      badge: 'star',
+      label: 'Lùi trước về b3 để còn ô trốn c2',
+    },
+  ],
+  'white:O-O a6:a4': ({ before }) => [
+    ...(hasPiece(before, 'b7', 'b', 'p')
+      ? [
+          {
+            kind: 'threat' as const,
+            from: 'b7',
+            to: 'b5',
+            badge: '!' as const,
+            label: 'Đen định đẩy tốt b5 đuổi Tượng',
+          },
+        ]
+      : []),
+    {
+      kind: 'control',
+      from: 'a4',
+      to: 'b5',
+      badge: 'shield',
+      label: 'Tốt a4 khóa cứng ô b5',
+    },
+    {
+      kind: 'plan',
+      from: 'c4',
+      to: 'a2',
+      badge: 'star',
+      label: 'Mở sẵn ô trốn a2 cho Tượng',
+    },
+  ],
+  'white:Bb3 Na5:Bc2': () => [
+    {
+      kind: 'threat',
+      from: 'a5',
+      to: 'b3',
+      badge: '!',
+      label: 'Mã Đen đòi đổi mất Tượng b3',
+    },
+    {
+      kind: 'plan',
+      from: 'c2',
+      to: 'h7',
+      badge: 'star',
+      label: 'Giữ sống Tượng Ý trên đường chéo vàng',
+    },
+  ],
+  'white:Re1 O-O:h3': ({ before }) => [
+    ...(hasPiece(before, 'c8', 'b', 'b')
+      ? [
+          {
+            kind: 'threat' as const,
+            from: 'c8',
+            to: 'g4',
+            badge: '!' as const,
+            label: 'Ngăn Tượng Đen xuống g4 ghim Mã',
+          },
+        ]
+      : [
+          {
+            kind: 'control' as const,
+            from: 'h3',
+            to: 'g4',
+            badge: 'shield' as const,
+            label: 'Khóa ô g4 không cho quân Đen ghim',
+          },
+        ]),
+    {
+      kind: 'control',
+      to: 'f3',
+      badge: 'shield',
+      label: 'Giữ Mã f3 tự do bảo vệ trung tâm',
+    },
+  ],
+  'white:a4 a5:Re1': () => [
+    {
+      kind: 'plan',
+      to: 'b5',
+      badge: 'star',
+      label: 'Ô b5 bỏ trống vĩnh viễn sau khi Đen đẩy a5',
+    },
+    {
+      kind: 'control',
+      from: 'e1',
+      to: 'e4',
+      badge: 'shield',
+      label: 'Xe e1 giữ vững trục giữa e4',
+    },
+  ],
+  'white:Ng3 Be6:Bxe6': () => [
+    {
+      kind: 'threat',
+      from: 'e6',
+      to: 'f5',
+      badge: 'x',
+      label: 'Xóa quân Tượng đang canh giữ ô f5',
+    },
+    {
+      kind: 'plan',
+      from: 'g3',
+      to: 'f5',
+      badge: 'star',
+      label: 'Mở đường cho Mã g3 nhảy f5',
+    },
+  ],
+  'white:Bc4 Nd4:Nxd4': () => [
+    {
+      kind: 'threat',
+      from: 'd8',
+      to: 'g5',
+      badge: '!',
+      label: 'Tránh bẫy 4.Nxe5?? Qg5! đánh g2',
+    },
+    {
+      kind: 'control',
+      to: 'd4',
+      badge: 'shield',
+      label: 'Đổi ngay Mã phá bẫy và hơn nhịp',
+    },
+  ],
+  'white:Qxb7 Na5:Qb5+': () => [
+    { kind: 'threat', from: 'b5', to: 'e8', badge: '!', label: 'Chiếu Vua Đen' },
+    { kind: 'threat', from: 'b5', to: 'c5', badge: 'x', label: 'Bắt sống Tượng c5' },
+    { kind: 'threat', from: 'b5', to: 'a5', badge: 'x', label: 'và Mã a5 cùng lúc!' },
+  ],
+  'white:Bxb4 Nxb4:Bxf7+': () => [
+    { kind: 'threat', from: 'f7', to: 'e8', badge: '!', label: 'Phá lá chắn kéo Vua Đen ra' },
+    { kind: 'plan', from: 'd1', to: 'b3', badge: 'star', label: 'Kế tiếp Qb3+ chiếu đôi bắt Mã b4' },
+  ],
+  'white:Qf3 Rb8:Be2': () => [
+    { kind: 'threat', from: 'c6', to: 'b5', badge: '!', label: 'Tốt c6 dọa ăn Tượng b5' },
+    { kind: 'threat', from: 'b8', to: 'b5', badge: 'x', label: 'Xe b8 vừa ra yểm trợ bắt b5' },
+  ],
+  'white:Qf3 cxb5:Qxa8': () => [
+    { kind: 'threat', from: 'f3', to: 'a8', badge: '!', label: 'Đường chéo mở toang ăn Xe góc a8!' },
+  ],
+  'white:cxd4 Bb6:d5': () => [
+    { kind: 'threat', from: 'd5', to: 'c6', badge: '!', label: 'Đuổi Mã c6 mất nhịp' },
+    { kind: 'plan', from: 'e4', to: 'e5', badge: 'star', label: 'Chuẩn bị đẩy e5 đè trung tâm' },
+  ],
   'white:Qb3 Bxa1:Bxf7+': ({ after }) => [
     { kind: 'threat', from: 'f7', to: 'e8', badge: '!', label: 'Chiếu phá thành Vua e8' },
     { kind: 'plan', from: 'c1', to: 'g5', badge: 'star', label: 'Mở màn cho Bg5 dồn ép' },
@@ -166,10 +374,10 @@ const sideVisuals: Record<string, VisualBuilder> = {
     { kind: 'control', from: 'c4', to: 'd5', badge: 'shield', label: 'Kiểm soát trung tâm d5' },
   ],
   'white:c3': ({ after }) => [
-    { kind: 'plan', from: 'd2', to: 'd4', badge: 'star', label: 'Chuẩn bị đẩy d4 chiếm trung tâm' },
+    { kind: 'plan', from: 'd2', to: 'd4', badge: 'star', label: 'Chuẩn bị đẩy d4 dựng cặp tốt trung tâm' },
     ...(hasPiece(after, 'c4', 'w', 'b')
-      ? [{ kind: 'plan' as const, from: 'c4', to: 'c2', label: 'Chừa lối lui c2 cho Tượng' }]
-      : [{ kind: 'plan' as const, to: 'c2', label: 'Mở sẵn ô lui c2' }]),
+      ? [{ kind: 'plan' as const, from: 'c4', to: 'c2', label: 'Chừa chỗ trốn c2 tránh bị đổi Tượng' }]
+      : [{ kind: 'plan' as const, to: 'c2', label: 'Mở sẵn ô lui c2 cho Tượng' }]),
   ],
   'white:d3': () => [
     { kind: 'control', from: 'd3', to: 'e4', badge: 'shield', label: 'Gia cố chắc chắn tốt e4' },
@@ -182,24 +390,27 @@ const sideVisuals: Record<string, VisualBuilder> = {
     if (hasPiece(after, 'c5', 'b', 'b')) {
       out.push({ kind: 'threat', from: 'd4', to: 'c5', badge: '!', label: 'Tấn công Tượng c5 có nhịp' })
     } else {
-      out.push({ kind: 'control', from: 'd4', to: 'c5', badge: 'shield', label: 'Giành không gian c5–e5' })
+      out.push({ kind: 'control', from: 'd4', to: 'c5', badge: 'shield', label: 'Giành không gian trung tâm' })
     }
     return out
   },
   'white:d5': ({ after }) => [
-    { kind: 'threat', from: 'd5', to: 'c6', badge: '!', label: 'Đẩy mũi nhọn d5 ép quân Đen' },
+    { kind: 'threat', from: 'd5', to: 'c6', badge: '!', label: 'Đuổi Mã c6 lùi về' },
     ...(hasPiece(after, 'e7', 'b') || hasPiece(after, 'c6', 'b')
       ? [{ kind: 'control' as const, from: 'd5', to: 'e6', badge: 'shield' as const, label: 'Chia cắt đội hình Đen' }]
-      : [{ kind: 'control' as const, to: 'd5', badge: 'star' as const, label: 'Chốt mũi nhọn trung tâm d5' }]),
+      : [{ kind: 'control' as const, to: 'd5', badge: 'star' as const, label: 'Chốt mũi nhọn trung tâm' }]),
   ],
-  'white:a4': ({ after }) => {
+  'white:a4': ({ before, after }) => {
     const bishopSq = hasPiece(after, 'b3', 'w', 'b')
       ? 'b3'
       : hasPiece(after, 'c4', 'w', 'b')
         ? 'c4'
         : undefined
     return [
-      { kind: 'control', from: 'a4', to: 'b5', badge: 'shield', label: 'Chặn đứng đòn …b5' },
+      ...(hasPiece(before, 'b7', 'b', 'p')
+        ? [{ kind: 'threat' as const, from: 'b7', to: 'b5', badge: '!' as const, label: 'Đen định đẩy tốt b5 đuổi Tượng' }]
+        : []),
+      { kind: 'control', from: 'a4', to: 'b5', badge: 'shield', label: 'Tốt a4 khóa cứng ô b5' },
       bishopSq
         ? { kind: 'plan', from: bishopSq, to: 'a2', badge: 'star', label: 'Mở cửa thoát a2 cho Tượng' }
         : { kind: 'plan', to: 'a2', badge: 'star', label: 'Giữ sẵn ô lui a2' },
@@ -207,20 +418,19 @@ const sideVisuals: Record<string, VisualBuilder> = {
   },
   'white:b4': ({ after }) => [
     ...(hasPiece(after, 'c5', 'b', 'b')
-      ? [{ kind: 'threat' as const, from: 'b4', to: 'c5', badge: '!' as const, label: 'Thí tốt b4 kéo Tượng c5 lệch đường' }]
+      ? [{ kind: 'threat' as const, from: 'b4', to: 'c5', badge: '!' as const, label: 'Kéo Tượng c5 lệch đường' }]
       : [{ kind: 'threat' as const, to: 'b4', badge: '!' as const, label: 'Thí tốt b4 lấy nhịp' }]),
-    { kind: 'plan', from: 'c2', to: 'c3', badge: '1', label: 'Chuẩn bị xây trung tâm c3–d4' },
-    { kind: 'plan', from: 'd2', to: 'd4', badge: '2', label: 'Mở đường đánh trung tâm d4' },
+    { kind: 'plan', from: 'c2', to: 'c3', badge: '1', label: 'Tiếp theo đẩy c3 đuổi Tượng' },
+    { kind: 'plan', from: 'd2', to: 'd4', badge: '2', label: 'rồi chiếm trọn trung tâm d4' },
   ],
-  'white:h3': ({ after }) => {
+  'white:h3': ({ before, after }) => {
     const out: OpeningVisual[] = [
-      { kind: 'control', from: 'h3', to: 'g4', badge: 'shield', label: 'Kiểm soát g4, ngăn …Bg4 ghim' },
+      ...(hasPiece(before, 'c8', 'b', 'b')
+        ? [{ kind: 'threat' as const, from: 'c8', to: 'g4', badge: '!' as const, label: 'Ngăn Tượng Đen xuống g4 ghim Mã' }]
+        : [{ kind: 'control' as const, from: 'h3', to: 'g4', badge: 'shield' as const, label: 'Chặn quân Đen xâm nhập g4' }]),
     ]
     if (hasPiece(after, 'f3', 'w', 'n')) {
-      out.push({ kind: 'control', to: 'f3', label: 'Bảo vệ Mã f3 khỏi bị ghim' })
-    }
-    if (hasPiece(after, 'g1', 'w', 'k')) {
-      out.push({ kind: 'plan', to: 'h2', badge: 'star', label: 'Mở ô thở h2 cho Vua' })
+      out.push({ kind: 'control', to: 'f3', badge: 'shield', label: 'Giữ Mã f3 tự do khỏi thế ghim' })
     }
     return out
   },
@@ -231,20 +441,25 @@ const sideVisuals: Record<string, VisualBuilder> = {
   'white:e5': ({ after }) => [
     ...(hasPiece(after, 'f6', 'b', 'n')
       ? [{ kind: 'threat' as const, from: 'e5', to: 'f6', badge: '!' as const, label: 'Đuổi Mã f6 khỏi ô phòng thủ' }]
-      : [{ kind: 'control' as const, from: 'e5', to: 'f6', badge: 'shield' as const, label: 'Khống chế ô f6 cánh vua' }]),
+      : [{ kind: 'control' as const, from: 'e5', to: 'f6', badge: 'shield' as const, label: 'Khống chế cánh vua Đen' }]),
     { kind: 'control', from: 'e5', to: 'd6', label: 'Chiếm không gian trung tâm' },
   ],
   'white:O-O': () => [
     { kind: 'control', to: 'g1', badge: 'shield', label: 'Vua vào thành an toàn' },
-    { kind: 'plan', from: 'f1', to: 'e1', badge: 'star', label: 'Xe f1 sẵn sàng chiếm cột e' },
+    { kind: 'plan', from: 'f1', to: 'e1', badge: 'star', label: 'Xe f1 sẵn sàng ra cột e' },
   ],
   'white:Ba3': () => [
-    { kind: 'threat', from: 'a3', to: 'f8', badge: '!', label: 'Khóa đường chéo a3–f8, cấm nhập thành' },
+    { kind: 'threat', from: 'a3', to: 'f8', badge: '!', label: 'Cắt ngang đường nhập thành của Đen' },
     { kind: 'threat', to: 'e8', label: 'Giữ Vua Đen kẹt giữa bàn' },
   ],
-  'white:Bb3': () => [
-    { kind: 'threat', from: 'b3', to: 'f7', badge: 'x', label: 'Vẫn giữ đường chéo nhắm f7' },
-    { kind: 'control', to: 'b3', badge: 'shield', label: 'Tránh bị tốt cánh hậu đuổi' },
+  'white:Bb3': ({ before }) => [
+    ...(hasPiece(before, 'b7', 'b', 'p')
+      ? [{ kind: 'threat' as const, from: 'b7', to: 'b5', badge: '!' as const, label: 'Tránh bị tốt b5 đuổi mất nhịp' }]
+      : []),
+    ...(hasPiece(before, 'c6', 'b', 'n')
+      ? [{ kind: 'threat' as const, from: 'c6', to: 'a5', badge: 'x' as const, label: 'Tránh bị Mã a5 đòi đổi Tượng' }]
+      : []),
+    { kind: 'plan', from: 'b3', to: 'c2', badge: 'star', label: 'Mở sẵn đường rút c2 giữ Tượng' },
   ],
   'white:Bb5': ({ after }) => [
     { kind: 'threat', from: 'b5', to: 'c6', badge: 'x', label: 'Ghim Mã c6 vào Vua Đen' },
@@ -887,14 +1102,14 @@ export function inferOpeningVisuals(
     })
   }
   void before
-  return cleanVisuals(out)
+  return cleanVisuals(out, move, after)
 }
 
 export function buildOpeningVisuals(ctx: VisualContext): OpeningVisual[] {
   const exactKey = `${ctx.mover}:${ctx.prev2}:${ctx.move.san}`
   const sideKey = `${ctx.mover}:${ctx.move.san}`
   const builder = exactVisuals[exactKey] ?? sideVisuals[sideKey]
-  const curated = builder ? cleanVisuals(builder(ctx)) : []
+  const curated = builder ? cleanVisuals(builder(ctx), ctx.move, ctx.after) : []
   return curated.length
     ? curated
     : inferOpeningVisuals(ctx.before, ctx.after, ctx.move, ctx.goal)

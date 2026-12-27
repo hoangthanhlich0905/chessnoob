@@ -3,8 +3,8 @@ export default chapter('white', 'pianissimo', 'Giuoco Pianissimo hiện đại',
   [
     'frame',
     'Khung cơ bản',
-    'Lui tượng trước khi bị đuổi bằng …b5. Xe e1 và tốt h3 giúp mã b1 có thời gian cơ động.',
-    'Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Ba7 Re1 O-O h3',
+    'Khi Đen đẩy …a6 làm bệ đỡ cho …b5 và dọa …Na5 bắt đổi Tượng Ý, Trắng chủ động lùi Bb3 trước — nếu Đen nhảy …Na5 thì rút tiếp về c2 giữ sống con Tượng mạnh nhất.',
+    'Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Ba7 Re1 O-O h3|Bc5 c3 Nf6 d3 d6 O-O a6 Bb3 Na5 Bc2',
   ],
   [
     'space',

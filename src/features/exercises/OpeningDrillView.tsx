@@ -144,6 +144,7 @@ export function Drill({
 
   const moverName = branch?.mover === 'white' ? 'Trắng' : 'Đen'
   const mySideName = v.side === 'white' ? 'Trắng' : 'Đen'
+  const oppSideName = v.side === 'white' ? 'Đen' : 'Trắng'
 
   // Tính thế cờ, mũi tên, ký hiệu và phụ đề trực tiếp trên bàn cờ trong lúc diễn hoạt tua nhánh
   const animView = useMemo(() => {
@@ -164,7 +165,7 @@ export function Drill({
           },
         ],
         stageTag: `Biến trước · ${branch.refTitle}`,
-        headline: `${moverName} đi ${altMove.pieceName} vào ${altMove.to} (${altMove.notation})`,
+        headline: `${moverName} ${altMove.action} (${altMove.notation})`,
         detail: `Đang so sánh từ biến trước, chuẩn bị tua ngược về nước ${branch.moveNo}...`,
       }
     }
@@ -178,11 +179,13 @@ export function Drill({
             kind: 'plan' as const,
             to: altMove.from,
             badge: '1' as const,
-            label: `Tua ${altMove.pieceName} về ${altMove.from}`,
+            label: `Tua về trước nước ${branch.moveNo}`,
           },
         ],
         stageTag: `Tua ngược · Nước ${branch.moveNo}`,
-        headline: `Tua ${altMove.pieceName} từ ${altMove.to} về lại ${altMove.from}`,
+        headline: altMove.san.startsWith('O-O')
+          ? `Tua ngược nước ${altMove.phrase} về trước nước ${branch.moveNo}`
+          : `Tua ${altMove.pieceName} từ ${altMove.to} về lại ${altMove.from}`,
         detail: `Quay lại thế cờ chung trước khi rẽ sang biến khác...`,
       }
     }
@@ -217,25 +220,28 @@ export function Drill({
       ] as ArrowShape[],
       visuals: [
         {
-          kind: branch.by === 'opponent' ? ('threat' as const) : ('control' as const),
+          kind:
+            branch.by === 'opponent'
+              ? ('threat' as const)
+              : ('control' as const),
           to: divMove.to,
           badge: '!' as const,
-          label: `${divMove.pieceName} ${divMove.to}`,
+          label: `${divMove.phrase} (${divMove.notation})`,
         },
       ],
       stageTag: `Biến mới · Nước ${branch.moveNo}`,
       headline:
         branch.by === 'opponent'
-          ? `Trong trường hợp ${moverName} đi ${divMove.pieceName} vào ${divMove.to} (${divMove.notation})`
-          : `Trong trường hợp này, ${moverName} chuyển sang ${divMove.pieceName} ${divMove.to} (${divMove.notation})`,
+          ? `Trong trường hợp ${moverName} ${divMove.action} (${divMove.notation})`
+          : `Trong trường hợp này, ${moverName} đổi sang ${divMove.phrase} (${divMove.notation})`,
       detail: altMove
-        ? `Thay vì ${altMove.pieceName} ${altMove.to} (${altMove.notation})${
+        ? `Thay vì ${altMove.phrase} (${altMove.notation})${
             replyMove
-              ? ` → ${mySideName} đáp ${replyMove.pieceName} ${replyMove.to} (${replyMove.notation}).`
+              ? ` → ${mySideName} đáp ${replyMove.phrase} (${replyMove.notation}).`
               : '.'
           }`
         : replyMove
-          ? `Tiếp từ ${branch.refTitle} → ${mySideName} đáp ${replyMove.pieceName} ${replyMove.to} (${replyMove.notation}).`
+          ? `Tiếp từ ${branch.refTitle} → ${mySideName} đáp ${replyMove.phrase} (${replyMove.notation}).`
           : `Tiếp nối từ ${branch.refTitle}.`,
     }
   }, [branchAnim, branch, v.startFen, moverName, mySideName])
@@ -332,8 +338,21 @@ export function Drill({
     }
   }
   const expected = new Chess(base).move(step.san)
-  const branchMoveNo = Math.floor(smartStart / 2) + 1
+  const expectedHint = step.san.startsWith('O-O-O')
+    ? 'Nhập thành dài'
+    : step.san.startsWith('O-O')
+      ? 'Nhập thành ngắn'
+      : `${pieceNames[expected.piece]} ${expected.from} → ${expected.to}`
   const locked = busy || !!branchAnim
+  const lastOpp =
+    !drill && i > 0
+      ? {
+          sideLabel: oppSideName,
+          san: moves[i - 1].san,
+          goal: moves[i - 1].goal,
+        }
+      : undefined
+
   return (
     <div className="arena">
       <Board
@@ -374,15 +393,15 @@ export function Drill({
           >
             <div className="branchContextTop">
               <div className="branchContextHead">
-                <GitBranch size={15} />
+                <GitBranch size={14} />
                 <b>
                   {animView
                     ? animView.stageTag
                     : branch.by === 'opponent'
-                      ? `Trong trường hợp ${moverName} đi ${branch.divMove.pieceName} ${branch.divMove.to} (${branch.moveNotation})`
+                      ? `Khi ${moverName} ${branch.divMove.action} (${branch.moveNotation})`
                       : drill
                         ? `Phương án · ${v.title}`
-                        : `Phương án khác · ${moverName} đi ${branch.divMove.pieceName} ${branch.divMove.to} (${branch.moveNotation})`}
+                        : `Phương án khác · ${moverName} ${branch.divMove.action} (${branch.moveNotation})`}
                 </b>
               </div>
               {animView ? (
@@ -440,7 +459,7 @@ export function Drill({
                   <>
                     {branch.altMove ? (
                       <>
-                        Thay vì {branch.altMove.pieceName} {branch.altMove.to} (
+                        Thay vì {branch.altMove.phrase} (
                         <strong>{branch.altMove.notation}</strong> ở{' '}
                         {branch.refTitle})
                       </>
@@ -452,8 +471,7 @@ export function Drill({
                     {!drill && branch.replyMove ? (
                       <>
                         {' '}
-                        → {mySideName} đáp {branch.replyMove.pieceName}{' '}
-                        {branch.replyMove.to} (
+                        → {mySideName} đáp {branch.replyMove.phrase} (
                         <strong>{branch.replyMove.notation}</strong>).
                       </>
                     ) : (
@@ -468,7 +486,7 @@ export function Drill({
                     </>
                   ) : (
                     <>
-                      Thay vì {branch.altMove.pieceName} {branch.altMove.to} (
+                      Thay vì {branch.altMove.phrase} (
                       <strong>{branch.altMove.notation}</strong>) ở{' '}
                       <strong>{branch.refTitle}</strong>.
                     </>
@@ -483,55 +501,47 @@ export function Drill({
             )}
           </div>
         )}
-        {canSkip && (
-          <div className="row branchSwitch">
-            <small className="inline">
-              <FastForward size={14} />
-              {fromBranch
-                ? 'Vào thẳng điểm rẽ nhánh (nước ' + branchMoveNo + ')'
-                : 'Đang luyện từ nước 1'}
-            </small>
-            <button
-              type="button"
-              className="bare branchBtn"
-              disabled={busy}
-              onClick={() => {
-                setBranchAnim(null)
-                const nextFast = !fromBranch
-                setFromBranch(nextFast)
-                set('')
-                h(0)
-                fail(false)
-                go(nextFast ? smartStart : baseStart)
-              }}
-            >
-              {fromBranch ? 'Đánh từ nước 1' : 'Vào thẳng nhánh'}
-            </button>
-          </div>
-        )}
         <div className="row drillMeta">
           <small className="withHelp">
             {mySideName} · Nước {Math.floor(i / 2) + 1}/{Math.ceil(end / 2)}
             <Help topic="drill" />
           </small>
-          <span
-            className={'drillBadge' + (busy && !wrong ? ' show' : '')}
-            aria-live="polite"
-          >
-            Chính xác!
-          </span>
+          <div className="inline drillMetaRight">
+            {canSkip && (
+              <button
+                type="button"
+                className="bare branchInlineBtn"
+                disabled={busy}
+                onClick={() => {
+                  setBranchAnim(null)
+                  const nextFast = !fromBranch
+                  setFromBranch(nextFast)
+                  set('')
+                  h(0)
+                  fail(false)
+                  go(nextFast ? smartStart : baseStart)
+                }}
+              >
+                <FastForward size={12} />
+                {fromBranch ? 'Từ nước 1' : 'Vào nhánh'}
+              </button>
+            )}
+            <span
+              className={'drillBadge' + (busy && !wrong ? ' show' : '')}
+              aria-live="polite"
+            >
+              Chính xác!
+            </span>
+          </div>
         </div>
         <div className="row">
           <h2>{!drill ? 'Đi ' + step.san : 'Đến lượt bạn'}</h2>
-          {!drill && (
-            <small className="pieceHint">
-              {pieceNames[expected.piece]} {expected.from} → {expected.to}
-            </small>
-          )}
+          {!drill && <small className="pieceHint">{expectedHint}</small>}
         </div>
         {!drill && (
           <OpeningLearnView
             step={step}
+            lastOpp={lastOpp}
             busy={locked}
             showVisuals={showVisuals}
             toggleVisuals={() => {
@@ -576,11 +586,6 @@ export function Drill({
           </button>
         )}
         {msg && <p>{msg}</p>}
-        {!drill && i > 0 && (
-          <small>
-            Đối thủ vừa đi {moves[i - 1].san} · {moves[i - 1].goal}
-          </small>
-        )}
         {i > 0 && (
           <div className="history">
             {moves.slice(0, i).map((m, j) => (

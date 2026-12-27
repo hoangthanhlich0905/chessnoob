@@ -21,7 +21,7 @@ export default chapter('white', 'foundation', 'Tinh thần khai cuộc Ý', [
   [
     'plans',
     'Năm việc cần nhớ',
-    'Giữ e4, nhập thành, lui tượng, xoay mã rồi phá d4. Thứ tự phụ thuộc cách Đen gây sức ép.',
-    'Bc5 c3 Nf6 d3 O-O O-O d6 Re1',
+    'Giữ e4, nhập thành, lui tượng khi bị đe dọa, xoay mã sang cánh vua rồi mới phá d4.',
+    'Bc5 c3 Nf6 d3 d6 O-O O-O Re1',
   ],
 ])

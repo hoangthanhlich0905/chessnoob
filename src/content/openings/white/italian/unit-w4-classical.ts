@@ -3,8 +3,8 @@ export default chapter('white', 'classical', 'Giuoco Piano cổ điển', [
   [
     'centre',
     'Đột phá c3 và d4',
-    'Chắn chiếu bằng tượng hoặc mã d2. Nếu Đen vội ăn …Nxe4 sau Bd2, tung ngay Bxf7+ phá vua rồi chiếu đôi Qb3+.',
-    'Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Nxe4 Bxb4 Nxb4 Bxf7+ Kxf7 Qb3+ d5 Qxb4|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nbd2 d5 exd5 Nxd5 O-O',
+    'Khi Đen chiếu …Bb4+, chắn bằng Bd2 hoặc Nbd2 (nếu Đen vội ăn …Nxe4 thì tung ngay Bxf7+ phá vua). Nếu Đen không chiếu mà lùi …Bb6 thụ động, đẩy ngay d5–e5 đè trung tâm.',
+    'Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Nxe4 Bxb4 Nxb4 Bxf7+ Kxf7 Qb3+ d5 Qxb4|Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nbd2 d5 exd5 Nxd5 O-O|Bc5 c3 Nf6 d4 exd4 cxd4 Bb6 d5 Ne7 e5',
   ],
   [
     'greco',

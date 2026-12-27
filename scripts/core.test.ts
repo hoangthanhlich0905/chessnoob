@@ -161,7 +161,25 @@ test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh v�
     ['7...Ba7', '7...a5', '7...O-O'],
   )
 
-  // Kiểm tra describeBranch chỉ rõ nước rẽ nhánh & tọa độ quân cho hiệu ứng tua ngược
+  // Kiểm tra Khung cơ bản (Unit 2 L1) rẽ nhánh đúng ở 6...a6 thay vì nhập thành ngắn (6...O-O) và không gọi O-O là "vua g8"
+  const wPlans = t('italian-white').units[0].lessons[3].lines![0]
+  const wFrame = wPianissimo.lessons[0].lines![0]
+  const frameBranch = describeBranch(wFrame, [wPlans])
+  assert(frameBranch)
+  assert.equal(frameBranch.moveNotation, '6...a6')
+  assert.equal(frameBranch.altNotation, '6...O-O')
+  assert.equal(frameBranch.altMove?.phrase, 'nhập thành ngắn')
+  assert.equal(frameBranch.divMove.phrase, 'tốt a6')
+  assert.equal(branchStart(wFrame, [wPlans]), 12) // 7. Bb3 ngay sau 6...a6
+
+  // Kiểm tra 7. Bb3 hiển thị mối đe dọa thực tế (b7->b5, c6->a5) và không vẽ đè hộp vuông lên ô trống b3
+  const bb3Step = wFrame.moves[12]
+  assert.equal(bb3Step.san, 'Bb3')
+  assert(bb3Step.visuals?.some((x) => x.from === 'b7' && x.to === 'b5'))
+  assert(bb3Step.visuals?.some((x) => x.from === 'c6' && x.to === 'a5'))
+  assert(!bb3Step.visuals?.some((x) => !x.from && x.to === 'b3'))
+
+  // Kiểm tra branchStart KHÔNG tele lùi về trước điểm rẽ nhánh 7...a5 (phải đứng ngay 8. Re1 = ply 14)
   const spaceV2Branch = describeBranch(spaceLines[1], [
     { ...spaceLines[0], title: 'Biến 1' },
   ])
@@ -178,6 +196,10 @@ test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh v�
   assert.equal(spaceV2Branch.divMove.to, 'a5')
   assert.equal(spaceV2Branch.divMove.pieceName, 'tốt')
   assert.equal(spaceV2Branch.commonSans.length, 13)
+  assert.equal(
+    branchStart(spaceLines[1], [{ ...spaceLines[0], title: 'Biến 1' }]),
+    14,
+  )
 
   const sharpEarly = t('italian-white').units[2].lessons[0].lines![0]
   const sharpBranch = describeBranch(
@@ -191,6 +213,7 @@ test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh v�
   assert.equal(sharpBranch.moveNotation, '5...d5')
   assert.equal(sharpBranch.altNotation, '5...d6')
   assert.equal(sharpBranch.replyNotation, '6. exd5')
+  assert.equal(sharpBranch.refTitle, 'Năm việc cần nhớ')
 
   const modernA3 = wPianissimo.lessons[3].lines![0]
   const modernBranch = describeBranch(modernA3, wTourPeers)
