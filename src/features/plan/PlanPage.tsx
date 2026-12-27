@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   Award,
-  BookOpen,
   CalendarDays,
   Check,
   ChevronRight,
@@ -176,19 +175,15 @@ export default function PlanPage() {
       {!p.plan.configured && (
         <section className="panel planSetupBanner">
           <div className="grow">
-            <span className="overline">Mới trên ChessNoob</span>
-            <h2>Hãy thiết lập Kế hoạch tăng Elo của bạn</h2>
-            <p>
-              Nhập tên Lichess / Chess.com (có thể nhập cả 2), chọn nhịp luyện
-              phù hợp và theo dõi chính xác bạn đã tăng bao nhiêu Elo.
-            </p>
+            <h2>Thiết lập kế hoạch tăng Elo</h2>
+            <p>Liên kết Lichess / Chess.com và chọn nhịp luyện phù hợp.</p>
           </div>
           <button
             type="button"
             className="primary"
             onClick={() => setShowWizard(true)}
           >
-            <NotebookPen size={18} /> Thiết lập ngay (1 phút)
+            <NotebookPen size={18} /> Thiết lập ngay
           </button>
         </section>
       )}
@@ -198,7 +193,7 @@ export default function PlanPage() {
         <div className="panel stack eloCard" data-guide="elo">
           <div className="row">
             <div className="inline">
-              <span className="overline">Tiến bộ Elo kể từ khi học</span>
+              <span className="overline">Tiến bộ Elo</span>
               <Help topic="elo" />
             </div>
             <div className="inline">
@@ -250,21 +245,15 @@ export default function PlanPage() {
                     </span>
                   </div>
                   <small>
-                    Bạn đã {elo.delta >= 0 ? 'cải thiện' : 'biến động'}{' '}
-                    <b>{elo.delta >= 0 ? `+${elo.delta}` : elo.delta} Elo</b> từ
-                    mốc {elo.baseline} (ngày {elo.baselineDate}) · Nhấp xem biểu
-                    đồ
+                    Từ mốc {elo.baseline} ({elo.baselineDate})
                   </small>
                 </>
               ) : (
                 <>
                   <div className="eloHeadline">
-                    <span className="eloDeltaBig flat">Chưa gắn mốc Elo</span>
+                    <span className="eloDeltaBig flat">Chưa có mốc Elo</span>
                   </div>
-                  <small>
-                    Liên kết Lichess / Chess.com hoặc nhập Elo hiện tại để bật
-                    bộ đếm +X Elo
-                  </small>
+                  <small>Bấm để nhập Elo hoặc liên kết Lichess / Chess.com</small>
                 </>
               )}
             </div>
@@ -281,7 +270,7 @@ export default function PlanPage() {
               ))}
               {hasAccounts && (
                 <small className="syncTime">
-                  Cập nhật: {fmtSyncAge(p.accounts.lastSyncedAt)}
+                  {fmtSyncAge(p.accounts.lastSyncedAt)}
                 </small>
               )}
             </div>
@@ -304,13 +293,13 @@ export default function PlanPage() {
         {/* 3 Weekly Discipline Metrics (GM Studer) */}
         <div className="panel stack metricsCard">
           <div className="row">
-            <b>3 Chỉ số kỷ luật tuần này</b>
+            <b>Kỷ luật tuần này</b>
             <button
               type="button"
               className="bare"
               onClick={() => setConcept('three_metrics')}
             >
-              <CircleHelp size={16} /> Giải thích
+              <CircleHelp size={16} />
             </button>
           </div>
           <div className="metricRow">
@@ -329,8 +318,8 @@ export default function PlanPage() {
           </div>
           <div className="metricRow">
             <div className="row">
-              <small>Buổi luyện sâu (mục tiêu ≥ 3)</small>
-              <b>{report.metrics.deepWorkDays} buổi</b>
+              <small>Buổi luyện sâu</small>
+              <b>{report.metrics.deepWorkDays}/3</b>
             </div>
             <Bar value={Math.min(100, (report.metrics.deepWorkDays / 3) * 100)} />
           </div>
@@ -338,8 +327,7 @@ export default function PlanPage() {
             dailyView.weekday >= 3 && (
               <div className="syncHint warn">
                 <span>
-                  Tuần này đạt dưới 50% — có thể gói hiện tại hơi nặng. Nên bật
-                  chế độ <b>Ngày bận</b> hoặc hạ xuống gói nhẹ hơn cho bền!
+                  Đạt dưới 50% tuần này — cân nhắc hạ xuống gói nhẹ hơn cho bền.
                 </span>
               </div>
             )}
@@ -355,12 +343,12 @@ export default function PlanPage() {
               <div className="inline">
                 <NotebookPen size={20} color="var(--signal)" />
                 <h2 className="withHelp">
-                  Sổ Kế hoạch hôm nay
+                  Hôm nay
                   <Help topic="checklist" />
                 </h2>
               </div>
               <small>
-                Gói <b>{presetSpec.name}</b> · Khung giờ {p.plan.anchorTime}
+                {presetSpec.name} · {p.plan.anchorTime}
                 {dailyView.totalCount > 0 &&
                   ` · ${dailyView.completedCount}/${dailyView.totalCount} mục (~${dailyView.totalMinutes}p)`}
               </small>
@@ -371,11 +359,11 @@ export default function PlanPage() {
                 className={
                   'btn compactBtn ' + (dailyView.isBusyDay ? 'activeBtn' : '')
                 }
-                title="Rút gọn kế hoạch hôm nay về 10–15 phút giữ chuỗi"
+                title="Rút gọn kế hoạch hôm nay về 10–15 phút"
                 onClick={toggleBusyDay}
               >
                 <Zap size={15} />{' '}
-                {dailyView.isBusyDay ? 'Đang bật Ngày bận' : 'Ngày bận (10p)'}
+                {dailyView.isBusyDay ? 'Ngày bận' : 'Ngày bận (10p)'}
               </button>
               <button
                 type="button"
@@ -395,7 +383,7 @@ export default function PlanPage() {
           >
             <Target size={18} color="var(--signal)" />
             <div className="grow">
-              <small>Trọng tâm chu kỳ hiện tại · Nhấp để xem hướng dẫn & đổi</small>
+              <small>Trọng tâm hiện tại</small>
               <b>{focus.name}</b>
             </div>
             <ChevronRight size={18} />
@@ -407,36 +395,23 @@ export default function PlanPage() {
           {dailyView.isRestDay && !dailyView.isBusyDay ? (
             <div className="restDayBox stack">
               <Sparkles size={28} color="var(--signal)" />
-              <h3>Hôm nay là Ngày nghỉ cờ theo lịch tuần!</h3>
-              <p>
-                Não bộ cần 1 ngày hoàn toàn rời khỏi bàn cờ để củng cố trí nhớ
-                chiến thuật và giữ hứng thú lâu dài. Bạn không cần cày bài hôm
-                nay.
-              </p>
+              <h3>Ngày nghỉ cờ</h3>
+              <p>Nghỉ trọn 1 ngày để giữ phong độ và tránh quá tải.</p>
               <div className="inline wrap">
                 <button
                   type="button"
                   className="btn"
                   onClick={toggleBusyDay}
                 >
-                  Vẫn muốn học nhẹ 10 phút hôm nay
+                  Học nhẹ 10 phút
                 </button>
                 <Link className="btn" to="/path">
-                  Mở Lộ trình tự do
+                  Mở Lộ trình
                 </Link>
               </div>
             </div>
           ) : (
-            <>
-              <div className="tapTip">
-                <BookOpen size={15} />
-                <span>
-                  <b>Mẹo:</b> Nhấp trực tiếp vào <b>tên từng mục</b> để đọc giải
-                  thích dễ hiểu, các bước thực hiện và ghi kết quả.
-                </span>
-              </div>
-
-              <div className="checklistList">
+            <div className="checklistList">
                 {dailyView.items.map((item) => (
                   <div
                     key={item.id}
@@ -501,7 +476,6 @@ export default function PlanPage() {
                   </div>
                 ))}
               </div>
-            </>
           )}
         </section>
 
@@ -513,7 +487,7 @@ export default function PlanPage() {
               <div className="row">
                 <div className="inline">
                   <ShieldAlert size={20} />
-                  <b>Kích hoạt Luật Dừng Lỗ (Chống Tilt)</b>
+                  <b>Dừng đánh — Chống Tilt</b>
                 </div>
                 <button
                   type="button"
@@ -525,8 +499,7 @@ export default function PlanPage() {
               </div>
               <p>
                 Bạn vừa thua <b>{report.consecutiveLossesToday} ván liên tiếp</b>{' '}
-                hôm nay. Hãy dừng bấm ván mới để bảo vệ Elo — hậu kiểm 1 ván
-                thua rồi chuyển sang học nhẹ hoặc nghỉ ngơi!
+                hôm nay. Dừng bấm ván mới — soi lại 1 ván thua rồi nghỉ.
               </p>
             </div>
           )}
@@ -536,7 +509,7 @@ export default function PlanPage() {
               <div className="row">
                 <div className="inline">
                   <Clock3 size={18} />
-                  <b>Kiểm tra Đồng hồ tự động</b>
+                  <b>Đồng hồ trận đấu</b>
                 </div>
                 <button
                   type="button"
@@ -555,13 +528,11 @@ export default function PlanPage() {
 
           {report.weakOpening && (
             <div className="panel stack alertCard info">
-              <b>Khai cuộc đang mất nhiều điểm nhất</b>
+              <b>Khai cuộc mất nhiều điểm nhất</b>
               <p>
-                Gần đây bạn gặp <b>{report.weakOpening.name}</b>:{' '}
-                {report.weakOpening.wins} thắng · {report.weakOpening.draws} hòa
-                · <b>{report.weakOpening.losses} thua</b>. Sau ván thua tiếp
-                theo, hãy kiểm tra <b>đúng nước đầu tiên bạn rời sách</b> thay vì
-                học lan man!
+                <b>{report.weakOpening.name}</b> ({report.weakOpening.wins}T ·{' '}
+                {report.weakOpening.draws}H · <b>{report.weakOpening.losses}B</b>
+                ). Soi đúng nước đầu tiên rời sách.
               </p>
               <Link className="btn" to="/openings">
                 Mở Kho khai cuộc <ChevronRight size={16} />
@@ -592,9 +563,8 @@ export default function PlanPage() {
 
             {report.blitzAlert && (
               <div className="syncHint warn">
-                <AlertTriangle size={15} /> Tuần này bạn đánh khá nhiều Blitz (
-                {report.blitzGamesThisWeek} ván) so với ván chậm. Hãy ưu tiên ván
-                ≥ {p.plan.minTimeControlLabel} để tăng Elo bền vững.
+                <AlertTriangle size={15} /> Tuần này đánh {report.blitzGamesThisWeek} ván
+                Blitz — ưu tiên ván ≥ {p.plan.minTimeControlLabel} để tăng Elo ổn định.
               </div>
             )}
 
@@ -687,8 +657,8 @@ export default function PlanPage() {
               <div className="emptyGames stack">
                 <small>
                   {hasAccounts
-                    ? 'Chưa có ván đấu trong 14 ngày gần đây. Sau khi chơi trên Lichess/Chess.com, bấm "Đồng bộ" để tự cập nhật.'
-                    : 'Chưa liên kết tài khoản Lichess/Chess.com. Bạn có thể liên kết ngay trong "Chỉnh kế hoạch" hoặc dùng nút "+ Hậu kiểm tay".'}
+                    ? 'Chưa có ván nào trong 14 ngày gần đây. Đánh xong bấm "Đồng bộ".'
+                    : 'Chưa liên kết tài khoản. Nhập trong "Chỉnh kế hoạch" hoặc dùng "+ Hậu kiểm tay".'}
                 </small>
               </div>
             )}
@@ -744,8 +714,8 @@ export default function PlanPage() {
                 <b>Luyện Tầm nhìn · Cấp {p.plan.visionLevel}</b>
                 <small>
                   {report.vision.bestPer30s !== undefined
-                    ? `Kỷ lục: ${report.vision.bestPer30s} tọa độ/30s (${report.vision.levelTierLabel}) · ${report.vision.totalLogs} buổi`
-                    : 'Bấm để xem 3 cấp độ & lịch sử điểm Tầm nhìn'}
+                    ? `Kỷ lục: ${report.vision.bestPer30s}/30s (${report.vision.levelTierLabel}) · ${report.vision.totalLogs} buổi`
+                    : 'Xem 3 cấp độ & lịch sử điểm'}
                 </small>
               </div>
               {report.vision.readyToLevelUp ? (

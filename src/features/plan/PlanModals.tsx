@@ -439,12 +439,9 @@ export function GameReviewModal({
           <div className="panel stack goodCallout">
             <div className="inline">
               <CheckCircle2 size={20} />
-              <b>Đã lưu vào Sổ Lỗi & tick xong mục Hậu kiểm!</b>
+              <b>Đã lưu Hậu kiểm!</b>
             </div>
-            <small>
-              Dưới đây là hướng dẫn cải thiện trực tiếp cho chính sai lầm trong
-              ván vừa rồi:
-            </small>
+            <small>Hướng dẫn sửa lỗi cho ván vừa rồi:</small>
           </div>
           {savedPrescription.map((spec) => (
             <div key={spec.tag} className="panel stack">
@@ -458,7 +455,7 @@ export function GameReviewModal({
                   to={`/track/${spec.trackId}?unit=${spec.unitId}`}
                   onClick={onClose}
                 >
-                  Học bài vá lỗi trên ChessNoob <ArrowRight size={16} />
+                  Học bài vá lỗi <ArrowRight size={16} />
                 </Link>
                 <a
                   className="btn"
@@ -472,7 +469,7 @@ export function GameReviewModal({
             </div>
           ))}
           <button type="button" className="btn" onClick={onClose}>
-            Quay về Cuốn sổ Kế hoạch
+            Đóng
           </button>
         </div>
       ) : (
@@ -491,14 +488,12 @@ export function GameReviewModal({
               {game.opening && <small>Khai cuộc: {game.opening}</small>}
               {game.clockFlag === 'too_fast' && (
                 <div className="syncHint warn">
-                  <AlertTriangle size={15} /> Ván này bạn thua khi còn dư{' '}
-                  {game.remainingPct}% giờ — hãy xem lại các nước đi vội!
+                  <AlertTriangle size={15} /> Thua khi còn dư {game.remainingPct}% giờ — xem lại các nước đi vội.
                 </div>
               )}
               {game.clockFlag === 'time_trouble' && (
                 <div className="syncHint warn">
-                  <AlertTriangle size={15} /> Ván này bạn bị cháy giờ sớm trước
-                  nước 25.
+                  <AlertTriangle size={15} /> Cháy giờ sớm trước nước 25.
                 </div>
               )}
               <a
@@ -507,7 +502,7 @@ export function GameReviewModal({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Mở ván này trên{' '}
+                Mở trên{' '}
                 {game.platform === 'lichess' ? 'Lichess' : 'Chess.com'}{' '}
                 <ExternalLink size={15} />
               </a>
@@ -549,11 +544,8 @@ export function GameReviewModal({
                 onChange={(e) => setSelfChecked(e.target.checked)}
               />
               <div className="grow">
-                <b>Bước 1 — Tự xem lại không bật máy (2–3 phút)</b>
-                <small>
-                  Tìm 2 thời điểm bạn thấy khó nghĩ nhất và tự đề xuất 1 nước đi
-                  khác trước khi xem đáp án máy.
-                </small>
+                <b>Bước 1 — Tự xem không bật máy (2–3p)</b>
+                <small>Tìm 2 chỗ khó nghĩ nhất và tự chọn nước khác trước.</small>
               </div>
             </label>
             <label className="row checkCard">
@@ -563,17 +555,14 @@ export function GameReviewModal({
                 onChange={(e) => setEngineChecked(e.target.checked)}
               />
               <div className="grow">
-                <b>Bước 2 — Bật Engine soi đúng 1 bước ngoặt lớn nhất</b>
-                <small>
-                  Bỏ qua các biến chênh lệch nhỏ. Chỉ xem nước đầu tiên rời sách
-                  khai cuộc và sai lầm làm lật kèo.
-                </small>
+                <b>Bước 2 — Bật máy soi 1 bước ngoặt lớn nhất</b>
+                <small>Xem nước đầu tiên rời sách và nước làm lật kèo.</small>
               </div>
             </label>
           </div>
 
           <div className="stack field">
-            <b>Bước 3 — Chọn 1–2 nguyên nhân chính khiến bạn vấp:</b>
+            <b>Bước 3 — Nguyên nhân chính (chọn 1–2):</b>
             <div className="tagChoices">
               {REVIEW_ERROR_TAGS.map((spec) => {
                 const picked = tags.includes(spec.tag)
@@ -597,9 +586,9 @@ export function GameReviewModal({
           </div>
 
           <label className="stack field">
-            <b>1 câu bài học bỏ túi cho ván sau (tùy chọn)</b>
+            <b>1 câu bài học cho ván sau (tùy chọn)</b>
             <input
-              placeholder="VD: Đừng đẩy f6 khi cánh vua chưa nhập thành..."
+              placeholder="VD: Không đẩy f6 khi cánh vua chưa nhập thành..."
               value={lesson}
               maxLength={140}
               onChange={(e) => setLesson(e.target.value)}
@@ -612,7 +601,7 @@ export function GameReviewModal({
             disabled={!tags.length}
             onClick={saveReview}
           >
-            Lưu Hậu kiểm & Xem gợi ý cải thiện
+            Lưu Hậu kiểm
           </button>
         </div>
       )}
@@ -674,7 +663,7 @@ export function EloChartModal({
   }
 
   return (
-    <Pop title="Tiến độ Elo từ khi học với ChessNoob" close={onClose}>
+    <Pop title="Tiến độ Elo" close={onClose}>
       <div className="stack">
         {summary.allSources.length > 1 && (
           <div className="chipGrid">
@@ -762,15 +751,12 @@ export function EloChartModal({
               ))}
             </svg>
           ) : (
-            <small>
-              Biểu đồ sẽ tự vẽ đường cong khi bạn đồng bộ hoặc cập nhật Elo qua
-              nhiều ngày khác nhau.
-            </small>
+            <small>Biểu đồ tự vẽ khi có dữ liệu từ 2 ngày trở lên.</small>
           )}
         </div>
 
         <div className="panel stack">
-          <b>Cập nhật nhanh Elo thủ công (khi offline hoặc không đồng bộ)</b>
+          <b>Cập nhật Elo thủ công</b>
           <div className="inline">
             <input
               type="number"
@@ -817,7 +803,7 @@ export function VisionProgressModal({
     })
   }
   return (
-    <Pop title="Lịch sử luyện Tầm nhìn bàn cờ" close={onClose}>
+    <Pop title="Lịch sử luyện Tầm nhìn" close={onClose}>
       <div className="stack">
         <div className="readingCallout">
           <b>{CONCEPT_GUIDES.vision_levels.title}</b>
@@ -827,7 +813,7 @@ export function VisionProgressModal({
         </div>
 
         <div className="stack field">
-          <b>Chọn cấp độ Tầm nhìn hiện tại trong kế hoạch:</b>
+          <b>Cấp độ hiện tại:</b>
           <div className="tabs split">
             {([1, 2, 3] as const).map((lvl) => (
               <button
@@ -874,10 +860,7 @@ export function VisionProgressModal({
               })}
           </div>
         ) : (
-          <small>
-            Chưa có bản ghi nào. Khi tick mục Luyện tầm nhìn trong Checklist,
-            hãy nhập điểm & thời gian để bắt đầu vẽ lịch sử nhé!
-          </small>
+          <small>Chưa có bản ghi nào. Ghi điểm ở mục Luyện tầm nhìn để lưu kỷ lục.</small>
         )}
       </div>
     </Pop>
@@ -903,7 +886,7 @@ export function FocusAreaModal({
   }
 
   return (
-    <Pop title="Trọng tâm chu kỳ hiện tại" close={onClose}>
+    <Pop title="Trọng tâm hiện tại" close={onClose}>
       <div className="stack">
         <div className="panel stack">
           <div className="inline">
@@ -925,7 +908,7 @@ export function FocusAreaModal({
               to={'/track/' + current.trackId}
               onClick={onClose}
             >
-              Mở học phần trên ChessNoob <ArrowRight size={16} />
+              Mở học phần <ArrowRight size={16} />
             </Link>
             <a
               className="btn"
@@ -939,7 +922,7 @@ export function FocusAreaModal({
         </div>
 
         <div className="stack field">
-          <b>Đổi sang Trọng tâm khác (nên giữ ổn định 2–3 tuần mỗi mảng):</b>
+          <b>Đổi trọng tâm (nên giữ 2–3 tuần mỗi mảng):</b>
           <div className="focusGrid">
             {(Object.keys(FOCUS_AREAS) as FocusAreaId[]).map((fid) => {
               const f = FOCUS_AREAS[fid]

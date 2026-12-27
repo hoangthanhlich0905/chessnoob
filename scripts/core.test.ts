@@ -28,11 +28,17 @@ import { Chess } from 'chess.js'
 const ts = await Promise.all(defs.map(load))
 
 test('Mỗi học phần đều có đủ mục tiêu, ví dụ và cách luyện; hướng dẫn khai cuộc viết chung', () => {
-  assert.equal(welcomeStory.length, 6)
+  assert.equal(welcomeStory.length, 4)
   assert(
     welcomeStory[0].title.includes('Kế hoạch cải thiện Elo'),
     'Slide mở đầu phải giới thiệu thiết lập kế hoạch cải thiện Elo',
   )
+  for (const f of welcomeStory) {
+    assert(
+      !/duolingo/i.test(f.title + ' ' + f.body),
+      'Slide mở đầu không nhắc Duolingo: ' + f.title,
+    )
+  }
   const keys = [...new Set([...ts.map(guideKey), 'personal'])]
   for (const id of keys) {
     const scenes = guideStory(id)
@@ -372,7 +378,7 @@ test('Chế độ Kế hoạch: mọi gói & mục checklist đều có hướng
   assert.equal(PLAN_PRESETS.length, 5)
   for (const [k, g] of Object.entries(TASK_GUIDES)) {
     assert(g.whatIsIt.length > 20, k + ' thiếu giải thích')
-    assert(g.steps.length >= 3, k + ' cần ít nhất 3 bước thực hiện')
+    assert(g.steps.length >= 2, k + ' cần ít nhất 2 bước thực hiện')
   }
   const p = fresh()
   const today = '2026-12-23' // Wednesday (T4, non-rest for standard)

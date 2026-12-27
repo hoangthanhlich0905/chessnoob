@@ -28,25 +28,23 @@ export const PLAN_PRESETS: PresetGuide[] = [
     name: 'Duy trì nhẹ',
     durationLabel: '25–30 phút/ngày',
     weeklyHoursLabel: '~2,5–3 giờ/tuần',
-    summary:
-      'Gọn nhẹ cho người bận đi làm/đi học: giữ tay cờ sắc, không tụt trình và vẫn tăng Elo đều đặn.',
-    whoFor:
-      'Người có ít thời gian trong tuần nhưng muốn duy trì thói quen bền vững thay vì nghỉ cả tháng rồi đánh lại.',
+    summary: 'Gọn nhẹ cho người bận rộn, giữ tay cờ đều không tụt trình.',
+    whoFor: 'Người ít thời gian nhưng muốn giữ nhịp ổn định cả năm.',
     whyItWorks:
-      'Dữ liệu huấn luyện cho thấy 3 giờ tập đúng cách (chơi chậm + hậu kiểm + chiến thuật) hiệu quả gấp nhiều lần cày 10 giờ Blitz vô thức.',
+      '3 giờ tập có trọng tâm hiệu quả hơn nhiều so với đánh nhiều ván nhanh không soi lỗi.',
     weeklyOutline: [
-      '5 buổi học/tuần · 2 ngày nghỉ hoàn toàn để não củng cố trí nhớ',
-      '3 ván chậm (≥ 10+5 hoặc 15+10) + xem lại mọi ván thua trong 5 phút',
-      '10 phút giải chiến thuật tập trung + 2 buổi luyện tầm nhìn tọa độ (30 giây)',
-      '2 bài học Lộ trình ChessNoob/tuần + 5 phút ôn lịch FSRS mỗi ngày',
+      '5 buổi/tuần · nghỉ 2 ngày',
+      '3 ván chậm (≥ 10+5) + hậu kiểm ván thua',
+      '10 phút chiến thuật + 2 buổi tầm nhìn (30 giây)',
+      '2 bài Lộ trình/tuần + ôn FSRS hằng ngày',
     ],
     coachTip:
-      'Thà hoàn thành 100% gói nhẹ suốt 3 tháng còn hơn chọn gói nặng rồi bỏ dở sau tuần đầu tiên.',
+      'Hoàn thành đều gói nhẹ 3 tháng hiệu quả hơn nhiều so với chọn gói nặng rồi bỏ giữa chừng.',
     base: {
       preset: 'light',
       dailyMinutes: 30,
       daysPerWeek: 5,
-      restDays: [2, 6], // T4 & CN nghỉ
+      restDays: [2, 6],
       anchorTime: '21:00',
       minTimeControlSec: 600,
       minTimeControlLabel: '10+5',
@@ -72,19 +70,17 @@ export const PLAN_PRESETS: PresetGuide[] = [
     durationLabel: '45–60 phút/ngày',
     weeklyHoursLabel: '~5–6 giờ/tuần',
     summary:
-      'Cân bằng chuẩn công thức 1/3 của Đại kiện tướng: Chơi & Hậu kiểm · Chiến thuật & Tính biến · Học sâu 1 trọng tâm.',
-    whoFor:
-      'Đa số người chơi muốn bứt phá rõ rệt trong 3–6 tháng mà vẫn cân bằng được công việc, học tập hằng ngày.',
+      'Cân bằng 1/3 Chơi & soi lỗi · 1/3 Chiến thuật · 1/3 Học sâu theo trọng tâm.',
+    whoFor: 'Đa số người chơi muốn bứt phá rõ trong 3–6 tháng.',
     whyItWorks:
-      'Mức 5–6 giờ/tuần là "điểm ngọt" có tốc độ tăng Elo trên mỗi giờ bỏ ra cao nhất. Chia 3 phần rõ ràng giúp bạn không sa đà học vẹt khai cuộc và không bị quá tải.',
+      '5–6 giờ/tuần cho tốc độ tăng Elo trên mỗi giờ tập cao nhất mà không gây quá tải.',
     weeklyOutline: [
-      '6 buổi học/tuần · 1 ngày nghỉ cố định (mặc định Chủ nhật)',
-      '5–6 ván Rapid ≥ 15+10/tuần (tự đồng bộ từ Lichess/Chess.com) + Hậu kiểm 3 bước',
-      '15 phút chiến thuật mỗi buổi (luân phiên tính biến sâu & phản xạ Woodpecker/phòng thủ)',
-      '3 bài ChessNoob/tuần + ôn FSRS hằng ngày + 3 buổi luyện Tầm nhìn + 1 ván mẫu kinh điển',
+      '6 buổi/tuần · nghỉ 1 ngày cố định',
+      '5–6 ván Rapid ≥ 15+10/tuần + hậu kiểm 3 bước',
+      '15 phút chiến thuật/buổi + 3 buổi tầm nhìn',
+      '3 bài học/tuần + FSRS + cờ tàn & 1 ván kinh điển',
     ],
-    coachTip:
-      'Hôm nào bận đột xuất, chỉ cần bấm nút "Ngày bận (10p)" để rút gọn checklist về 2 việc cốt lõi mà không đứt chuỗi.',
+    coachTip: 'Hôm bận đột xuất chỉ cần bật "Ngày bận (10p)" để giữ nhịp.',
     base: {
       preset: 'standard',
       dailyMinutes: 50,
@@ -113,20 +109,18 @@ export const PLAN_PRESETS: PresetGuide[] = [
     name: 'Tăng tốc',
     durationLabel: '90–120 phút/ngày',
     weeklyHoursLabel: '~9–12 giờ/tuần',
-    summary:
-      'Cường độ cao cho người quyết tâm đột phá mốc Elo lớn: tăng ván chậm chất lượng, Woodpecker theo chu kỳ và luyện tàn cuộc đều đặn.',
-    whoFor:
-      'Người đang có quỹ thời gian rảnh 1,5–2 giờ/ngày và muốn rút ngắn mạnh thời gian chạm ngưỡng 1800–2000+.',
+    summary: 'Cường độ cao: tăng ván chậm, chạy chu kỳ Woodpecker và luyện cờ tàn.',
+    whoFor: 'Người có 1,5–2 giờ/ngày muốn rút ngắn mạnh đường lên 1800–2000+.',
     whyItWorks:
-      'Kết hợp đủ cả hai hệ thần kinh cờ vua: nhận diện mẫu nhanh (Woodpecker) và tính biến sâu không chạm quân, kèm tối thiểu 1 ván dài mỗi tuần để rèn sức bền tư duy.',
+      'Rèn song song phản xạ đòn (Woodpecker) và tính biến sâu trên ván chậm.',
     weeklyOutline: [
-      '6 buổi học/tuần · 1 ngày nghỉ bắt buộc chống kiệt sức',
-      '8 ván Rapid 15+10 trở lên/tuần (khuyến khích thêm 1 ván 30+0 cuối tuần)',
-      '25 phút chiến thuật mỗi buổi (Tính biến sâu + Woodpecker theo chu kỳ + Phòng thủ)',
-      '5 bài ChessNoob/tuần + ôn FSRS hằng ngày + Tàn cuộc & 2 ván kinh điển/tuần + 5 buổi Tầm nhìn',
+      '6 buổi/tuần · 1 ngày nghỉ bắt buộc',
+      '8 ván Rapid ≥ 15+10/tuần (nên có 1 ván 30+0 cuối tuần)',
+      '25 phút chiến thuật & Woodpecker/buổi + 5 buổi tầm nhìn',
+      '5 bài học/tuần + FSRS + cờ tàn & 2 ván kinh điển',
     ],
     coachTip:
-      'Giữ chặt Luật Dừng Lỗ (thua 2 ván liên tiếp là nghỉ đánh ngay) — đánh cường độ cao rất dễ trượt dài nếu bị cay cú.',
+      'Giữ chặt Luật Dừng Lỗ (thua 2 ván liền thì nghỉ đánh) để tránh trượt dài.',
     base: {
       preset: 'accelerated',
       dailyMinutes: 100,
@@ -155,20 +149,17 @@ export const PLAN_PRESETS: PresetGuide[] = [
     name: 'Chuyên sâu (Dojo)',
     durationLabel: '2–3 giờ/ngày',
     weeklyHoursLabel: '~14–18 giờ/tuần',
-    summary:
-      'Mô phỏng giáo án câu lạc bộ chuyên nghiệp (ChessDojo): ưu tiên ván cờ tiêu chuẩn dài, tự phân tích không máy, tính biến sâu và sparring tàn cuộc.',
-    whoFor:
-      'Kỳ thủ có thời gian rảnh lớn (sinh viên nghỉ hè, luyện giải đấu) sẵn sàng học nghiêm túc kiểu "đổ mồ hôi não".',
+    summary: 'Giáo án nặng kiểu câu lạc bộ: ưu tiên cờ tiêu chuẩn 30+0 và tính sâu.',
+    whoFor: 'Người có quỹ thời gian lớn, sẵn sàng tập nghiêm túc mỗi ngày.',
     whyItWorks:
-      'Ván đấu 30 phút trở lên buộc bạn phải tính biến thực sự thay vì đi bằng phản xạ, từ đó lộ rõ toàn bộ điểm yếu để sửa tận gốc trong buổi tự phân tích.',
+      'Ván dài ≥ 30 phút ép não tính biến thật và phơi bày rõ mọi điểm yếu cần sửa.',
     weeklyOutline: [
-      '6 buổi/tuần · 1 ngày nghỉ hoàn toàn (không vượt quá 20 giờ/tuần để tránh tụt phong độ)',
-      '4–6 ván dài (≥ 30+0 hoặc 30+20)/tuần + tự phân tích trước khi bật máy',
-      '40 phút tính biến khó & Woodpecker mỗi buổi + Tầm nhìn nâng cao hằng ngày',
-      '1 bài học sâu/ngày + FSRS + Sparring tàn cuộc + 2–3 ván kinh điển/tuần',
+      '6 buổi/tuần · 1 ngày nghỉ (không vượt quá 20h/tuần)',
+      '4–6 ván dài ≥ 30+0/tuần + tự phân tích trước khi bật máy',
+      '40 phút tính biến khó & Woodpecker + tầm nhìn nâng cao',
+      '1 bài sâu/ngày + FSRS + sparring cờ tàn + 2–3 ván mẫu',
     ],
-    coachTip:
-      'Nếu cuối tuần thấy tỷ lệ hoàn thành dưới 50%, đừng ép mình — hãy hạ xuống gói Tăng tốc hoặc Tiêu chuẩn để giữ phong độ cao.',
+    coachTip: 'Nếu tỷ lệ hoàn thành tuần dưới 50%, hãy hạ xuống gói nhẹ hơn.',
     base: {
       preset: 'bootcamp',
       dailyMinutes: 150,
@@ -196,21 +187,16 @@ export const PLAN_PRESETS: PresetGuide[] = [
     id: 'custom',
     name: 'Tự tùy chỉnh (Custom)',
     durationLabel: 'Tự chọn 15–180p',
-    weeklyHoursLabel: 'Linh hoạt theo lịch riêng',
-    summary:
-      'Tự thiết kế toàn bộ lịch luyện theo nhịp sinh hoạt cá nhân: số ván, thời gian ván, ngày nghỉ, số buổi tầm nhìn, Woodpecker và Duolingo Chess.',
-    whoFor:
-      'Người đã quen tự sắp xếp lịch tập hoặc có khung thời gian đặc thù (chỉ rảnh cuối tuần, muốn tập trung riêng 1 mảng...).',
-    whyItWorks:
-      'Kế hoạch tốt nhất là kế hoạch khớp đúng lịch đời thực của bạn — vẫn giữ đủ công cụ đồng bộ Lichess/Chess.com, hậu kiểm và theo dõi tiến bộ.',
+    weeklyHoursLabel: 'Theo lịch cá nhân',
+    summary: 'Tự chỉnh ngày nghỉ, số ván, thời gian ván và từng hạng mục tập.',
+    whoFor: 'Người có lịch sinh hoạt đặc thù muốn tự kiểm soát mọi thông số.',
+    whyItWorks: 'Khớp đúng lịch thật để duy trì đều đặn lâu dài.',
     weeklyOutline: [
-      'Tự chọn ngày nghỉ cố định trong tuần và khung giờ luyện quen thuộc',
-      'Tự đặt mục tiêu số ván chậm/tuần và mốc thời gian tối thiểu (10+5, 15+10, 30+0...)',
-      'Tự bật/tắt từng hạng mục: Tầm nhìn, Woodpecker, Tàn cuộc, Ván mẫu, Duolingo Chess',
-      'Tự chọn ngưỡng Luật Dừng Lỗ chống cay cú (2 ván, 3 ván hoặc Tắt)',
+      'Tự chọn ngày nghỉ cố định & giờ học quen thuộc',
+      'Tự đặt số ván chậm/tuần & mốc giờ tối thiểu',
+      'Tự bật/tắt Tầm nhìn, Woodpecker, Cờ tàn, Ván mẫu',
     ],
-    coachTip:
-      'Nên luôn giữ tối thiểu 1 ngày nghỉ/tuần và dành ít nhất 1/3 thời gian cho chơi chậm + xem lại ván thua.',
+    coachTip: 'Giữ ít nhất 1 ngày nghỉ/tuần và dành 1/3 quỹ giờ cho chơi chậm + soi lỗi.',
     base: {
       preset: 'custom',
       dailyMinutes: 45,
@@ -251,13 +237,13 @@ export const FOCUS_AREAS: Record<FocusAreaId, FocusGuide> = {
   safety: {
     id: 'safety',
     name: 'Khóa lỗi biếu quân & Quét an toàn',
-    shortDesc: 'Cắt sạch các pha treo quân vô duyên và dính đòn 1–2 nước.',
+    shortDesc: 'Cắt sạch pha treo quân và dính đòn 1–2 nước.',
     whyPick:
-      'Hơn 60% ván thua ở mức phong trào đến từ 1 khoảnh khắc đi nhanh mà quên kiểm tra nước chiếu – ăn – dọa của đối thủ.',
+      'Phần lớn ván thua đến từ khoảnh khắc đi nhanh mà quên kiểm tra nước chiếu – ăn – dọa của đối thủ.',
     whatToDo: [
-      'Trước khi thả tay đi quân trong ván thật, luôn dừng 3 giây hỏi: "Đối thủ có nước chiếu, ăn quân hay đe dọa nào không?"',
-      'Ưu tiên hoàn thành học phần Hệ điều hành tư duy (CCT) trên ChessNoob.',
-      'Mỗi tuần dành 2 buổi giải Lichess chủ đề Quân treo (Hanging Piece) & Nước phòng thủ (Defensive Move).',
+      'Trước khi đi quân, dừng 3 giây quét Chiếu – Ăn – Dọa của cả hai bên.',
+      'Học tuần tự phần Tư duy thực chiến (CCT).',
+      'Tập thêm 2 buổi/tuần chủ đề Quân treo & Phòng thủ trên Lichess.',
     ],
     trackId: 'mental-os',
     lichessUrl: 'https://lichess.org/training/hangingPiece',
@@ -266,13 +252,13 @@ export const FOCUS_AREAS: Record<FocusAreaId, FocusGuide> = {
   tactics: {
     id: 'tactics',
     name: 'Sắc bén chiến thuật & Phản xạ đòn',
-    shortDesc: 'Nhìn nhanh chĩa đôi, ghim, xiên, chiếu bí và trừng phạt sai lầm.',
+    shortDesc: 'Nhìn nhanh chĩa đôi, ghim, xiên và chiếu bí.',
     whyPick:
-      'Ngay cả ở mức 1800–2000, hơn 70% ván đấu vẫn được định đoạt bằng chiến thuật. Mắt chiến thuật sắc giúp bạn lật ngược thế cờ chỉ trong 1 nước.',
+      'Hơn 70% ván dưới 2000 Elo định đoạt bởi chiến thuật.',
     whatToDo: [
-      'Giải Lichess Puzzle Streak chậm rãi, tính hết biến đáp trả rồi mới chạm quân (không đoán bừa).',
-      'Luyện 1–2 chu kỳ Woodpecker trên bộ bài quen để đẩy tốc độ nhận diện đòn xuống dưới 15 giây.',
-      'Học chắc học phần Chiến thuật trên ChessNoob để nắm đủ 15 mẫu chiếu bí & đòn phối hợp.',
+      'Giải Lichess Puzzle Streak chậm, tính hết biến đáp rồi mới đi.',
+      'Chạy 1–2 chu kỳ Woodpecker để tăng tốc nhận diện mẫu.',
+      'Học chắc 15 mẫu chiếu bí & đòn phối hợp trong phần Chiến thuật.',
     ],
     trackId: 'tactics',
     lichessUrl: 'https://lichess.org/streak',
@@ -281,58 +267,58 @@ export const FOCUS_AREAS: Record<FocusAreaId, FocusGuide> = {
   strategy: {
     id: 'strategy',
     name: 'Cấu trúc tốt & Lập kế hoạch trung cuộc',
-    shortDesc: 'Hết cảnh bí ý tưởng ở thế cờ yên tĩnh sau khi ra khỏi khai cuộc.',
+    shortDesc: 'Hết bí ý tưởng ở thế cờ yên tĩnh sau khai cuộc.',
     whyPick:
-      'Khi đối thủ không còn tự biếu quân nữa, ai hiểu khung tốt và biết đặt quân vào ô mạnh sẽ bóp nghẹt dần đối phương mà không cần đòn phức tạp.',
+      'Khi đối thủ ít biếu quân hơn, hiểu khung tốt giúp bạn biết đánh vào đâu thay vì đi nước thừa.',
     whatToDo: [
-      'Học tuần tự học phần Cấu trúc tốt & Chiến lược thế trận trong Lộ trình ChessNoob.',
-      'Trong ván thật, mỗi khi hết khai cuộc hãy tìm "quân đứng tệ nhất của mình" và lên kế hoạch điều động nó.',
-      'Xem 1 ván mẫu kinh điển mỗi tuần và tập đoán nước trước khi mở đáp án.',
+      'Học phần Cấu trúc tốt & Chiến lược thế trận.',
+      'Trong ván thật, mỗi khi hết khai cuộc hãy tìm quân đứng xấu nhất của mình để điều động.',
+      'Xem 1 ván kinh điển/tuần theo kiểu tự đoán nước.',
     ],
     trackId: 'pawn-structures',
     lichessUrl: 'https://lichess.org/training/middlegame',
-    lichessLabel: 'Lichess · Thế trận trung cuộc',
+    lichessLabel: 'Lichess · Trung cuộc',
   },
   endgame: {
     id: 'endgame',
     name: 'Tàn cuộc thực dụng & Chuyển hóa ưu thế',
-    shortDesc: 'Chốt hạ gọn ván đang thắng và cứu hòa lỳ lợm khi kém thế.',
+    shortDesc: 'Chốt gọn ván thắng và cứu hòa khi kém thế.',
     whyPick:
-      'Rất nhiều kỳ thủ đánh hay suốt 30 nước nhưng đánh rơi điểm ở tàn cuộc Tốt và tàn cuộc Xe. Nắm chắc vài kỹ thuật chuẩn giúp bạn gỡ lại hàng trăm điểm Elo.',
+      'Rất nhiều ván đánh hay 30 nước vẫn mất điểm vì rơi tàn Tốt hoặc tàn Xe.',
     whatToDo: [
-      'Học và đấu thử trực tiếp với Stockfish trong học phần Cờ tàn trên ChessNoob (Đối vua, Lucena, Philidor).',
-      'Mỗi tuần thực hành 2–3 thế tàn cuộc kinh điển trên Lichess Practice.',
-      'Khi đang hơn quân trong ván thật: ưu tiên đổi quân (không đổi hết tốt) và chặn phản công trước.',
+      'Học và đấu thử tàn cuộc (Đối vua, Lucena, Philidor) trong phần Cờ tàn.',
+      'Tập 2–3 thế tàn cơ bản/tuần trên Lichess Practice.',
+      'Khi đang hơn quân: đổi quân (giữ tốt) và chặn phản công trước.',
     ],
     trackId: 'endgames',
     lichessUrl: 'https://lichess.org/practice/checkmates/piece-checkmates-i/BJy6fEDf/dW7KIuoY',
-    lichessLabel: 'Lichess · Luyện thực hành cờ tàn',
+    lichessLabel: 'Lichess · Thực hành cờ tàn',
   },
   openings: {
     id: 'openings',
     name: 'Vá lỗ hổng khai cuộc thực chiến',
-    shortDesc: 'Ra quân vững vàng 10 nước đầu, tránh sập bẫy sớm cho cả hai bên.',
+    shortDesc: 'Vững 10 nước đầu, tránh sập bẫy sớm.',
     whyPick:
-      'Chỉ nên chọn trọng tâm này nếu Sổ Lỗi cho thấy bạn hay bị lép nặng ngay trong 12 nước đầu — và luôn tuân thủ luật "sửa đúng nước đầu tiên rời sách".',
+      'Chọn mảng này khi bạn hay lép nặng trước nước 12 — luôn sửa đúng nước đầu tiên rời sách.',
     whatToDo: [
-      'Giữ gọn 1 vũ khí bên Trắng và 2 vũ khí bên Đen (chống 1.e4 và 1.d4), không học lan man 5–6 khai cuộc cùng lúc.',
-      'Dùng Kho khai cuộc trực quan + FSRS trên ChessNoob mỗi ngày 10 phút để biến khai cuộc thành phản xạ.',
-      'Sau mỗi ván thua sớm, kiểm tra đúng nước đầu tiên bạn đi lệch sách rồi nạp biến đó vào ghi chú/PGN.',
+      'Giữ gọn 1 vũ khí Trắng và 2 vũ khí Đen (chống 1.e4 và 1.d4).',
+      'Ôn biến trong Kho khai cuộc 10 phút/ngày.',
+      'Sau mỗi ván thua sớm, chỉ sửa đúng nước đầu tiên đi lệch sách.',
     ],
     trackId: 'opening-principles',
     lichessUrl: 'https://lichess.org/analysis',
-    lichessLabel: 'Lichess · Bàn phân tích khai cuộc',
+    lichessLabel: 'Lichess · Bàn phân tích',
   },
   calculation: {
     id: 'calculation',
     name: 'Tính biến sâu & Phòng ngừa (Prophylaxis)',
-    shortDesc: 'Tính chính xác 3–5 nước trong đầu và chặn kế hoạch địch từ xa.',
+    shortDesc: 'Tính chắc 3–5 nước và chặn ý đồ địch từ xa.',
     whyPick:
-      'Đây là chìa khóa mở cánh cửa vượt 1800–2000+: thay vì đi theo cảm giác, bạn kiểm chứng trọn vẹn biến cưỡng bức và nhìn thấy nước xen giữa.',
+      'Kỹ năng then chốt để vượt mốc 1800–2000+: kiểm chứng biến rõ ràng thay vì đi theo cảm giác.',
     whatToDo: [
-      'Mỗi buổi chọn 3–5 thế cờ khó, dành 5–10 phút/thế để tính trọn nhánh trong đầu trước khi chạm quân.',
-      'Học học phần Tính biến (Nước ứng viên, Thứ tự nước đi, Tính mù) trên ChessNoob.',
-      'Chơi tối thiểu 1 ván dài (15+10 hoặc 30+0) để ép não rèn sức bền tính toán thật.',
+      'Mỗi buổi giải 3–5 thế khó, tính trọn nhánh trong đầu trước khi chạm quân.',
+      'Học phần Tính biến (Nước ứng viên, Thứ tự nước đi, Tính mù).',
+      'Chơi tối thiểu 1 ván dài (15+10 hoặc 30+0)/tuần.',
     ],
     trackId: 'calculation',
     lichessUrl: 'https://lichess.org/training/long',
@@ -365,64 +351,54 @@ export const TASK_GUIDES: Record<PlanTaskKind, TaskGuideSpec> = {
     kind: 'slow_games',
     title: 'Chơi ván cờ chậm tập trung',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự động từ Lichess / Chess.com',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự động',
     whatIsIt:
-      'Đánh ít nhất 1 ván cờ nghiêm túc có đủ thời gian suy nghĩ (từ 10+5, 15+10 hoặc 30+0 trở lên) trong không gian yên tĩnh, không vừa làm việc khác vừa bấm cờ.',
+      'Đánh ít nhất 1 ván nghiêm túc (≥ 10+5, 15+10 hoặc 30+0) khi đầu óc tỉnh táo, không xao nhãng.',
     whyItHelps:
-      'Chỉ ở ván chậm não bạn mới có thời gian áp dụng tư duy mới (quét an toàn, lập kế hoạch, tính biến). Đánh 20 ván Blitz nhanh chỉ lặp lại thói quen cũ chứ không tạo kỹ năng mới.',
+      'Ván chậm mới đủ thời gian áp dụng tư duy mới; đánh nhiều Blitz chỉ lặp lại thói quen cũ.',
     steps: [
-      'Đặt điện thoại ở chế độ im lặng, chỉ bấm ván khi đầu óc tỉnh táo.',
-      'Chọn đúng mức thời gian theo kế hoạch (khuyên dùng Rapid 15+10 hoặc Classical 30+0) trên Lichess / Chess.com.',
-      'Trước mỗi nước đi quan trọng, dừng ít nhất 15–30 giây kiểm tra nước chiếu – ăn – dọa của đối thủ.',
-      'Đánh xong bấm "Đồng bộ ngay" ở đầu Sổ Kế hoạch — hệ thống sẽ tự đọc kết quả, đồng hồ và đánh dấu hoàn thành.',
+      'Tắt thông báo, chỉ bấm ván khi đủ thời gian ngồi hết trận.',
+      'Chọn đúng mức giờ theo kế hoạch trên Lichess hoặc Chess.com.',
+      'Ở nước quan trọng, dừng 15–30 giây kiểm tra Chiếu – Ăn – Dọa của đối thủ.',
+      'Đánh xong bấm "Đồng bộ" để tự cập nhật kết quả và đồng hồ.',
     ],
-    avoid:
-      'Không "gỡ gạc" khi vừa thua 2 ván liên tiếp (kích hoạt Luật Dừng Lỗ) và không đánh Rapid kiểu vội vã để dư hơn nửa đồng hồ lúc thua.',
-    howCompleted:
-      'Tự động hoàn thành khi đồng bộ lịch sử Lichess / Chess.com thấy bạn đã chơi đủ số ván đạt chuẩn thời gian hôm nay (hoặc bạn có thể tự tick nếu chơi ngoại tuyến / trên bàn thật).',
+    avoid: 'Thua 2 ván liền thì dừng ngay; tránh đi quá vội để dư hơn nửa đồng hồ lúc thua.',
+    howCompleted: 'Tự động cập nhật khi đồng bộ tài khoản (hoặc tự tick nếu đánh ngoài).',
   },
   game_review: {
     kind: 'game_review',
-    title: 'Hậu kiểm ván thua trong 5 phút',
+    title: 'Hậu kiểm ván thua (5 phút)',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự tick qua Hậu kiểm 3 bước',
-    whatIsIt:
-      'Quy trình xem lại ngắn gọn 3 bước cho ván chậm bạn vừa thua (hoặc ván căng thẳng nhất trong ngày) để tìm đúng 1 bài học bỏ túi.',
-    whyItHelps:
-      'Chơi cờ là làm bài kiểm tra, còn hậu kiểm mới là lúc bạn thực sự lên trình. Nếu không soi lại ván thua, bạn sẽ lặp lại y hệt sai lầm đó thêm 50 lần nữa.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Soi lại nhanh ván chậm vừa thua theo 3 bước để rút đúng 1 bài học.',
+    whyItHelps: 'Không xem lại lỗi sai thì ván sau vẫn mắc y hệt.',
     steps: [
-      'Mở ván vừa thua trên Lichess/Chess.com và TẮT MÁY PHÂN TÍCH trước.',
-      'Tự lướt lại trong 2–3 phút, đánh dấu 2 khoảnh khắc bạn thấy lúng túng và tự nghĩ 1 nước đi khác.',
-      'Mới bật Engine kiểm tra: bỏ qua mấy sai số nhỏ 0.3–0.5, chỉ tìm ĐÚNG 1 bước ngoặt lớn nhất (và nước đầu tiên rời sách khai cuộc).',
-      'Quay lại ChessNoob chọn 1–2 nguyên nhân lỗi + viết 1 câu bài học ngắn → lưu lại để hệ thống gợi ý đúng bài tập vá lỗi.',
+      'Mở ván trên Lichess/Chess.com và TẮT máy phân tích trước.',
+      'Tự lướt 2–3 phút tìm 2 chỗ lúng túng và tự nghĩ nước khác.',
+      'Bật máy soi đúng 1 bước ngoặt lớn nhất (và nước đầu tiên rời sách).',
+      'Chọn 1–2 nhãn lỗi + ghi 1 câu bài học rồi lưu.',
     ],
-    avoid:
-      'Tránh bấm xem vội điểm % chính xác của máy rồi đóng ngay — làm vậy não không hề nhớ gì ở ván sau.',
-    howCompleted:
-      'Hoàn thành ngay khi bạn lưu xong 1 phiếu Hậu kiểm 3 bước trong Sổ Kế hoạch (hoặc tự tick nếu đã phân tích kỹ trên sổ tay riêng).',
+    avoid: 'Xem lướt % độ chính xác của máy rồi đóng ngay — não sẽ không nhớ gì.',
+    howCompleted: 'Tự hoàn thành sau khi lưu phiếu Hậu kiểm 3 bước.',
   },
   tactics_calc: {
     kind: 'tactics_calc',
-    title: 'Luyện chiến thuật & Tính biến sâu',
+    title: 'Chiến thuật & Tính biến sâu',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự tick + ghi kết quả',
-    whatIsIt:
-      'Giải bài tập chiến thuật có chiều sâu (ưu tiên Lichess Puzzle Streak hoặc Chess.com Puzzles không chạy đua đồng hồ) nhằm rèn khả năng tính hết biến trong đầu.',
-    whyItHelps:
-      'Hơn 70% ván cờ dưới 2000 Elo định đoạt bởi chiến thuật. Giải ít câu nhưng tính chắc chắn (độ khó vừa sức ~60–80% đúng) hiệu quả hơn hẳn bấm đoán mò 50 câu.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Giải puzzle không chạy đồng hồ (Lichess Puzzle Streak / Chess.com Puzzles).',
+    whyItHelps: 'Rèn khả năng tính hết nhánh đáp trả thay vì đi theo cảm tính.',
     steps: [
-      'Mở Lichess Puzzle Streak (miễn phí, độ khó tăng dần) hoặc Chess.com Puzzles.',
-      'Luật vàng: KHÔNG chạm quân khi chưa tính hết mọi nước chiếu, ăn và phản công của đối thủ.',
-      'Nếu giải sai một câu, dừng lại 20 giây xem kỹ vì sao mình bỏ sót (quên nước lùi? quên quân ghim? quên nước xen giữa?).',
-      'Hết giờ mục tiêu, quay lại tick hoàn thành và ghi nhanh chuỗi/số câu đúng + số phút đã luyện.',
+      'Mở Lichess Puzzle Streak hoặc Chess.com Puzzles.',
+      'Tính trọn biến đáp trả của đối thủ trong đầu rồi mới chạm quân.',
+      'Sai câu nào dừng 20 giây xem vì sao bỏ sót rồi mới qua câu mới.',
+      'Xong buổi ghi lại chuỗi / số câu đúng và thời gian.',
     ],
-    avoid:
-      'Tránh bấm thử "đi đại nước chiếu xem máy trả lời sao" — đó là thói quen giết chết khả năng tính biến trong ván thật.',
-    howCompleted:
-      'Mục này luyện trên Lichess/Chess.com nên bạn tự tick sau khi làm xong và ghi nhanh số câu / chuỗi đạt được.',
+    avoid: 'Đi đại nước chiếu đầu tiên xem máy đỡ thế nào rồi mới tính tiếp.',
+    howCompleted: 'Tự tick và nhập nhanh kết quả sau khi tập xong.',
     resultPrompt: {
       kind: 'tactics',
       scoreLabel: 'Chuỗi / Số câu đúng',
@@ -433,24 +409,19 @@ export const TASK_GUIDES: Record<PlanTaskKind, TaskGuideSpec> = {
   },
   woodpecker: {
     kind: 'woodpecker',
-    title: 'Luyện phản xạ Woodpecker (Gõ kiến)',
+    title: 'Phản xạ Woodpecker (Gõ kiến)',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự tick + cập nhật chu kỳ',
-    whatIsIt:
-      'Giải lặp lại MỘT bộ chiến thuật cố định (50–150 thế chất lượng trên Lichess Themes / ChessTempo / sách bài tập) qua nhiều chu kỳ, mỗi chu kỳ rút ngắn một nửa số ngày nhưng giữ đúng ≥ 90%.',
-    whyItHelps:
-      'Nghiên cứu thực chứng cho thấy việc lặp lại cùng một bộ đòn chuẩn giúp tăng tốc độ nhận diện mẫu gấp 2–2,7 lần — biến thế cờ từng phải tính 1 phút thành nhìn phát thấy ngay.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Giải lặp lại 1 bộ 50–150 thế cố định qua 3–4 chu kỳ, mỗi vòng rút nửa số ngày.',
+    whyItHelps: 'Biến đòn từng phải tính 1 phút thành phản xạ nhìn phát thấy ngay.',
     steps: [
-      'Chu kỳ 1 (chậm và chắc): Giải cẩn thận từng thế trong bộ đã chọn, đặt mục tiêu hiểu trọn vẹn ý tưởng.',
-      'Khi xong hết 1 vòng, nghỉ 1 ngày rồi bước sang Chu kỳ 2 với mục tiêu hoàn thành trong nửa thời gian.',
-      'Duy trì độ chính xác ≥ 90% — nếu thấy sai liên tiếp thì hãm tốc độ lại ngay.',
-      'Mỗi buổi giải xong, quay lại tick và nhập số bài vừa giải để ChessNoob tự theo dõi tiến độ chu kỳ.',
+      'Chu kỳ 1 giải thật kỹ để hiểu trọn đòn (giữ đúng ≥ 90%).',
+      'Xong hết bộ thì nghỉ 1 ngày rồi lặp lại Chu kỳ 2 nhanh gấp đôi.',
+      'Mỗi buổi nhập số thế vừa giải để cộng dồn tiến độ chu kỳ.',
     ],
-    avoid:
-      'Không dùng bộ quá khó khiến chu kỳ 1 đúng dưới 50%, và không cố lặp lại cùng 10 bài liên tục trong vài phút kiểu học vẹt.',
-    howCompleted:
-      'Tự tick sau khi hoàn thành phiên Woodpecker và nhập số thế vừa giải hôm nay để cộng dồn vào tiến độ chu kỳ.',
+    avoid: 'Chọn bộ quá khó (đúng dưới 50% ở vòng 1) hoặc lặp đi lặp lại 10 bài trong 5 phút.',
+    howCompleted: 'Tự tick và nhập số thế giải được phiên này.',
     resultPrompt: {
       kind: 'woodpecker',
       scoreLabel: 'Số thế đã giải phiên này',
@@ -463,22 +434,18 @@ export const TASK_GUIDES: Record<PlanTaskKind, TaskGuideSpec> = {
     kind: 'defensive_tactics',
     title: 'Chiến thuật phòng thủ & Chống biếu quân',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự tick + ghi kết quả',
-    whatIsIt:
-      'Luyện riêng dạng thế cờ bạn đang bị đe dọa (Lichess chủ đề Defensive Move & Hanging Piece) để tập tìm nước cứu nguy duy nhất thay vì chỉ quen tấn công.',
-    whyItHelps:
-      'Puzzle thông thường luôn cho bạn ở thế thắng, nên vào ván thật rất nhiều người không quen nhận diện đe dọa của đối phương và biếu quân lãng xẹt.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Giải riêng dạng thế cờ bị đe dọa (Defensive Move & Hanging Piece trên Lichess).',
+    whyItHelps: 'Khắc phục thói quen chỉ lo tấn công mà bỏ sót đòn của đối thủ.',
     steps: [
-      'Bấm nút mở thẳng Lichess chủ đề Phòng thủ (Defensive Move) hoặc Quân treo (Hanging Piece).',
-      'Trước khi tìm nước đi của mình, hãy chỉ rõ đối thủ ĐANG DỌA gì nếu đến lượt họ.',
-      'Tìm nước duy nhất hóa giải mối đe dọa mà vẫn giữ quân an toàn.',
-      'Quay lại tick hoàn thành và ghi nhanh số câu đúng + thời gian.',
+      'Mở chủ đề Phòng thủ hoặc Quân treo trên Lichess.',
+      'Chỉ rõ đối thủ ĐANG DỌA gì trước khi tìm nước đi của mình.',
+      'Chọn nước duy nhất hóa giải đe dọa mà không mất quân.',
+      'Xong buổi ghi nhanh số câu đúng và thời gian.',
     ],
-    avoid:
-      'Không hấp tấp phản công khi Vua hoặc quân lớn của mình đang bị chiếu/treo trước mặt.',
-    howCompleted:
-      'Tự tick thủ công sau khi giải xong phiên trên Lichess và ghi nhanh kết quả.',
+    avoid: 'Vội phản công khi Vua hoặc quân lớn của mình đang treo.',
+    howCompleted: 'Tự tick sau khi giải xong trên Lichess.',
     resultPrompt: {
       kind: 'tactics',
       scoreLabel: 'Số câu giải đúng',
@@ -491,25 +458,21 @@ export const TASK_GUIDES: Record<PlanTaskKind, TaskGuideSpec> = {
     kind: 'vision',
     title: 'Luyện tầm nhìn bàn cờ',
     category: 'steady',
-    categoryLabel: 'Giữ nhịp & phản xạ',
-    autoModeLabel: 'Tự tick + ghi điểm / thời gian',
-    whatIsIt:
-      'Rèn mắt đọc tọa độ, màu ô và đường đi quân cực nhanh không cần liếc viền bàn cờ (Cấp 1 trên Lichess Coordinates / Chess.com Vision; Cấp 2 hình học bàn cờ; Cấp 3 tính biến mù).',
-    whyItHelps:
-      'Khi não nhận diện ô c6, f7, đường chéo a1–h8 trong dưới 1 giây, bạn giải phóng toàn bộ sự tập trung để tính sâu hơn và không bỏ sót đòn chéo từ góc bàn.',
+    categoryLabel: 'Phản xạ',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Đọc nhanh tọa độ, màu ô và đường quân không cần nhìn viền bàn (mặc định 30 giây/vòng).',
+    whyItHelps: 'Giảm sót đường chéo dài, đọc biến trong đầu nhanh và đỡ tốn sức não.',
     steps: [
-      'Bấm nút mở thẳng Lichess Coordinates (30 giây/vòng) hoặc Chess.com Vision.',
-      'Chơi 2–3 vòng liên tiếp (nên bật luân phiên cả góc nhìn Trắng và Đen để không bị mù khi cầm Đen).',
-      'Ghi lại điểm cao nhất trong buổi (VD: 28 tọa độ trong 30 giây) vào hộp kết quả ngay khi tick.',
-      'Khi bạn đạt ổn định ≥ 25 tọa độ / 30 giây ở nhiều buổi, hệ thống sẽ gợi ý nâng lên Cấp 2–3 để không tốn thời gian cày mãi tọa độ cơ bản.',
+      'Mở Lichess Coordinates (30 giây) hoặc Chess.com Vision.',
+      'Tập 2–3 vòng, luân phiên cả góc nhìn Trắng và Đen.',
+      'Nhập điểm cao nhất và thời gian (giây/phút) để lưu kỷ lục.',
+      'Đạt ổn định ≥ 25 tọa độ / 30 giây thì nâng lên Cấp 2–3.',
     ],
-    avoid:
-      'Không cần cày 30 phút tọa độ một lúc — chỉ 3–5 phút mỗi buổi nhưng đều đặn nhiều ngày mới tạo phản xạ bền.',
-    howCompleted:
-      'Tự tick sau khi luyện xong bên Lichess / Chess.com, sau đó nhập số điểm đạt được và thời gian (giây hoặc phút) để lưu kỷ lục cá nhân & vẽ biểu đồ.',
+    avoid: 'Cày 30 phút liền một lúc — chỉ cần 3–5 phút đều nhiều buổi.',
+    howCompleted: 'Tự tick và nhập điểm / thời gian (giây hoặc phút).',
     resultPrompt: {
       kind: 'vision',
-      scoreLabel: 'Kết quả đạt được (tọa độ / điểm)',
+      scoreLabel: 'Điểm / số tọa độ',
       scorePlaceholder: 'VD: 26',
       defaultDuration: 30,
       defaultUnit: 'sec',
@@ -517,107 +480,85 @@ export const TASK_GUIDES: Record<PlanTaskKind, TaskGuideSpec> = {
   },
   chessnoob_lesson: {
     kind: 'chessnoob_lesson',
-    title: 'Học 1 bài tư duy trên ChessNoob',
+    title: 'Học 1 bài trong Lộ trình',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự động khi học xong bài',
-    whatIsIt:
-      'Hoàn thành 1 bài học có hệ thống trong Lộ trình ChessNoob — ưu tiên đúng học phần gắn với Trọng tâm chu kỳ hiện tại của bạn.',
-    whyItHelps:
-      'Học theo đúng giáo trình giúp bạn lấp kín lỗ hổng kiến thức (CCT, cấu trúc tốt, chiến lược, tính biến, tàn cuộc) thay vì xem video rời rạc rồi quên.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự động',
+    whatIsIt: 'Hoàn thành 1 bài mới trong Lộ trình theo đúng Trọng tâm chu kỳ hiện tại.',
+    whyItHelps: 'Bổ sung kiến thức có hệ thống (CCT, cấu trúc tốt, chiến lược, tính biến, tàn cuộc).',
     steps: [
-      'Bấm nút "Mở bài gợi ý" để vào thẳng bài tiếp theo phù hợp nhất với Trọng tâm hiện tại.',
-      'Đọc kỹ khung Nguyên tắc – Sai lầm hay gặp – Mẹo nhớ trước khi vào bài tập.',
-      'Tự suy nghĩ kỹ ở mỗi thế cờ thực hành; nếu làm sai, đọc giải thích rồi thử lại ngay cho hiểu bản chất.',
-      'Học xong bài, mục này trong Sổ Kế hoạch sẽ TỰ ĐỘNG chuyển xanh.',
+      'Bấm "Mở bài học" bên dưới để vào thẳng bài gợi ý.',
+      'Đọc nhanh phần Nguyên tắc & Sai lầm hay gặp rồi vào thực hành.',
+      'Làm sai thì xem giải thích rồi đi lại cho hiểu hẳn.',
     ],
-    avoid:
-      'Đừng học nhồi 6–7 bài mới trong một ngày — mỗi tuần 2–5 bài nhưng áp dụng được vào ván thật mới tạo ra Elo.',
-    howCompleted:
-      'Tự động đánh dấu hoàn thành ngay khi bạn học xong ít nhất 1 bài mới trong ChessNoob hôm nay.',
+    avoid: 'Học nhồi 5–6 bài mới một ngày rồi quên sạch khi vào ván thật.',
+    howCompleted: 'Tự động đánh dấu khi bạn học xong 1 bài mới hôm nay.',
   },
   opening_fsrs: {
     kind: 'opening_fsrs',
-    title: 'Ôn tập ngắt quãng (FSRS) & Khai cuộc',
+    title: 'Ôn tập FSRS & Khai cuộc',
     category: 'steady',
-    categoryLabel: 'Giữ nhịp nhẹ',
-    autoModeLabel: 'Tự động khi ôn trong ChessNoob',
-    whatIsIt:
-      'Dành 5–10 phút giải quyết hàng đợi Ôn tập FSRS hoặc học 1 nhánh mới trong Kho khai cuộc trực quan (có mũi tên & ô ảnh hưởng).',
-    whyItHelps:
-      'Thuật toán FSRS nhắc lại đúng lúc não sắp quên, giúp bạn thuộc chắc bẫy khai cuộc và nguyên lý cờ chỉ với 5 phút/ngày thay vì học đi học lại từ đầu.',
+    categoryLabel: 'Giữ nhịp',
+    autoModeLabel: 'Tự động',
+    whatIsIt: 'Xử lý nhanh bài đến hạn trong tab Ôn tập hoặc học 1 nhánh mới trong Kho khai cuộc.',
+    whyItHelps: 'Nhắc lại đúng lúc sắp quên để thuộc chắc ý đồ và bẫy khai cuộc chỉ với 5–10 phút/ngày.',
     steps: [
-      'Nếu mục Ôn tập đang có bài đến hạn, bấm mở thẳng tab Ôn tập để xử lý gọn trước.',
-      'Ở chế độ Khai cuộc, xem kỹ 4 màu mũi tên/ô nổi bật ở "Học từng nước" rồi chuyển sang "Luyện thuộc" để tự đánh lại từ trí nhớ.',
-      'Nếu vừa thua một biến khai cuộc mới trên Lichess/Chess.com, bạn có thể nhập nhanh PGN vào Kho khai cuộc để FSRS nhắc ôn.',
+      'Ưu tiên làm gọn bài đến hạn trong Ôn tập trước.',
+      'Ở Khai cuộc, xem ý đồ rồi chuyển sang Luyện thuộc từ trí nhớ.',
+      'Có biến mới hay gặp trong ván thua thì nhập thêm PGN để ôn.',
     ],
-    avoid:
-      'Tránh dành quá 15–20% tổng quỹ thời gian cho việc nhồi nhét biến khai cuộc sâu khi trung cuộc và chiến thuật còn hổng.',
-    howCompleted:
-      'Tự động hoàn thành khi bạn ôn xong bài trong tab Ôn tập (hoặc hoàn thành 1 bài khai cuộc trong ngày).',
+    avoid: 'Dành quá 20% thời gian nhồi biến khai cuộc khi chiến thuật và trung cuộc còn yếu.',
+    howCompleted: 'Tự động đánh dấu khi hoàn thành lượt ôn hoặc bài khai cuộc hôm nay.',
   },
   endgame_sparring: {
     kind: 'endgame_sparring',
-    title: 'Luyện tàn cuộc & Đấu tập chuyển hóa',
+    title: 'Thực chiến Cờ tàn / Sparring',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự động hoặc tự tick',
-    whatIsIt:
-      'Học và thực chiến các thế tàn cuộc bắt buộc (Vua + Tốt, đối vua, tàn Xe Lucena/Philidor, chuyển hóa ưu thế) bằng sparring với Stockfish trong ChessNoob hoặc Lichess Practice.',
-    whyItHelps:
-      '60% ván đấu cân sức được quyết định ở cờ tàn. Biết kỹ thuật tàn cuộc giúp bạn tự tin đổi quân về tàn thắng và cứu được nửa điểm ở những ván tưởng đã thua.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Tập đánh trực tiếp thế tàn Tốt, tàn Xe (Lucena, Philidor) với máy.',
+    whyItHelps: 'Chốt gọn ván thắng và cứu được nửa điểm ở những ván tưởng đã thua.',
     steps: [
-      'Mở bài tiếp theo trong học phần Cờ tàn trên ChessNoob (hoặc 1 thế trên Lichess Practice).',
-      'Nắm quy tắc cốt lõi rồi bấm đấu tập trực tiếp từ thế cờ đó cho đến khi thắng/hòa đúng kỹ thuật 2 lần liên tiếp.',
-      'Nếu đấu ngoài app trên Lichess Practice, quay lại tick hoàn thành thủ công.',
+      'Mở 1 bài trong Cờ tàn hoặc 1 thế trên Lichess Practice.',
+      'Đấu thử trực tiếp cho tới khi thắng/hòa đúng kỹ thuật 2 lần liền.',
+      'Quay lại tick hoàn thành.',
     ],
-    avoid:
-      'Đừng chỉ đọc lý thuyết tàn cuộc bằng mắt — phải tự cầm quân đi thử với máy mới phát hiện chỗ mình đi sai thứ tự.',
-    howCompleted:
-      'Tự động tick khi bạn hoàn thành 1 bài thuộc học phần Cờ tàn hôm nay, hoặc tự tick thủ công sau khi luyện trên Lichess Practice.',
+    avoid: 'Chỉ đọc lý thuyết bằng mắt mà không tự cầm quân đi thử.',
+    howCompleted: 'Tự tick sau khi tập xong.',
   },
   classic_game: {
     kind: 'classic_game',
-    title: 'Nghiên cứu 1 ván mẫu kinh điển',
+    title: 'Đoán nước 1 ván kinh điển',
     category: 'deep',
-    categoryLabel: 'Bài luyện sâu',
-    autoModeLabel: 'Tự động hoặc tự tick',
-    whatIsIt:
-      'Đi qua 1 ván cờ mẫu của Đại kiện tướng (Morphy, Capablanca, Rubinstein, Petrosian, Carlsen...) theo kiểu Tự đoán nước đi trước khi mở lời giải.',
-    whyItHelps:
-      'Ván mẫu giúp bạn kết nối toàn bộ khai cuộc – chiến thuật – thế trận – tàn cuộc thành một dòng chảy liền mạch và xây trực giác lập kế hoạch tự nhiên.',
+    categoryLabel: 'Luyện sâu',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: 'Đi qua 1 ván Đại kiện tướng theo kiểu tự đoán nước ở các bước ngoặt.',
+    whyItHelps: 'Xây trực giác lập kế hoạch và cách chuyển mượt từ khai cuộc sang tàn cuộc.',
     steps: [
-      'Mở một ván trong học phần Ván mẫu kinh điển trên ChessNoob (hoặc sách ván đấu chú giải của bạn).',
-      'Ở mỗi nước ngoặt, dừng lại 30–60 giây tự chọn nước mình sẽ đi rồi mới xem nước của Đại kiện tướng.',
-      'Ghi nhớ 1 ý tưởng chiến lược lớn của ván đấu để thử áp dụng vào ván Rapid tuần này.',
+      'Mở 1 bài trong phần Ván mẫu kinh điển (hoặc sách ván đấu).',
+      'Dừng 30–60 giây tự chọn nước trước khi mở lời giải.',
+      'Ghi nhớ 1 ý tưởng chiến lược chính để áp dụng tuần này.',
     ],
-    avoid:
-      'Đừng bấm lướt nhanh 40 nước trong 2 phút như xem phim — không tự đoán nước thì não sẽ không hấp thu được cách nghĩ.',
-    howCompleted:
-      'Tự động tick khi bạn hoàn thành 1 bài trong học phần Ván mẫu hôm nay, hoặc tự tick nếu bạn tự nghiên cứu ván kinh điển ngoài app.',
+    avoid: 'Bấm lướt hết ván trong 2 phút mà không tự nghĩ.',
+    howCompleted: 'Tự tick sau khi xem xong ván mẫu.',
   },
   duolingo: {
     kind: 'duolingo',
-    title: 'Duolingo Chess (Giữ nhịp nhẹ)',
+    title: 'Duolingo Chess',
     category: 'steady',
-    categoryLabel: 'Giữ nhịp nhẹ',
-    autoModeLabel: 'Tự tick thủ công',
-    whatIsIt:
-      'Hoàn thành 1–2 bài ngắn vui vẻ (5–10 phút) trên ứng dụng Duolingo Chess để giữ thói quen chạm vào cờ mỗi ngày một cách nhẹ nhàng.',
-    whyItHelps:
-      'Giúp duy trì phản xạ cơ bản và cảm hứng học cờ vào những lúc rảnh rỗi (trên xe, giờ nghỉ trưa) mà không gây áp lực não bộ.',
+    categoryLabel: 'Giữ nhịp',
+    autoModeLabel: 'Tự tick',
+    whatIsIt: '1–2 bài ngắn trên ứng dụng Duolingo để giữ thói quen mỗi ngày.',
+    whyItHelps: 'Khởi động nhẹ nhàng lúc rảnh, không thay thế ván chậm và bài luyện sâu.',
     steps: [
-      'Mở ứng dụng Duolingo trên điện thoại và hoàn thành 1–2 bài học cờ vua trong ngày.',
-      'Xem đây là bài khởi động vui hoặc bài giữ chuỗi ngày bận — không thay thế cho ván chậm & hậu kiểm.',
-      'Học xong quay lại đây tick hoàn thành thủ công (có thể ghi nhanh số bài hoặc số phút).',
+      'Hoàn thành 1–2 bài trên app Duolingo.',
+      'Quay lại tick hoàn thành thủ công.',
     ],
-    avoid:
-      'Không chỉ làm Duolingo rồi nghĩ mình đã luyện đủ — muốn bứt phá lên 2000+ vẫn cần các bài luyện sâu (ván chậm, hậu kiểm, chiến thuật khó).',
-    howCompleted:
-      'Duolingo không chia sẻ dữ liệu ra ngoài, nên bạn tự tick thủ công ngay sau khi học xong trên ứng dụng Duolingo.',
+    avoid: 'Chỉ học Duolingo mà bỏ qua ván chậm và hậu kiểm.',
+    howCompleted: 'Tự tick thủ công sau khi học xong trên Duolingo.',
     resultPrompt: {
       kind: 'simple',
-      scoreLabel: 'Số bài đã làm (tùy chọn)',
+      scoreLabel: 'Số bài (tùy chọn)',
       scorePlaceholder: 'VD: 2',
       defaultDuration: 10,
       defaultUnit: 'min',
@@ -639,7 +580,7 @@ export interface ReviewTagSpec {
 export const REVIEW_ERROR_TAGS: ReviewTagSpec[] = [
   {
     tag: 'Biếu quân',
-    shortHint: 'Bỏ quên quân treo, đi vào ô mất quân hoặc đếm nhầm ăn đổi',
+    shortHint: 'Treo quân, đi vào ô mất quân hoặc đếm nhầm ăn đổi',
     trackId: 'mental-os',
     unitId: 'mental-os-safety',
     focusArea: 'safety',
@@ -649,111 +590,108 @@ export const REVIEW_ERROR_TAGS: ReviewTagSpec[] = [
   },
   {
     tag: 'Dính đòn chiến thuật',
-    shortHint: 'Bỏ sót chĩa đôi, ghim, chiếu mở hoặc đòn chiếu bí của đối thủ',
+    shortHint: 'Sót chĩa đôi, ghim, chiếu mở hoặc chiếu bí',
     trackId: 'tactics',
     unitId: 'tactics-basic',
     focusArea: 'tactics',
     lichessUrl: 'https://lichess.org/training/defensiveMove',
-    lichessLabel: 'Lichess · Phòng thủ chiến thuật',
-    nextGameRule: 'Mỗi nước đối thủ vừa đi, hỏi ngay: "Nước đó vừa mở thêm đường tấn công nào?"',
+    lichessLabel: 'Lichess · Phòng thủ',
+    nextGameRule: 'Mỗi nước đối thủ đi, hỏi ngay: "Nước đó vừa đe dọa gì?"',
   },
   {
     tag: 'Rời sách khai cuộc',
-    shortHint: 'Đi sai hoặc lép nặng ngay trong 10–12 nước đầu tiên',
+    shortHint: 'Đi sai hoặc lép nặng trong 10–12 nước đầu',
     trackId: 'opening-principles',
     unitId: 'opening-principles-pillars',
     focusArea: 'openings',
     lichessUrl: 'https://lichess.org/analysis',
-    lichessLabel: 'Lichess · Soi nước rời sách',
-    nextGameRule: 'Chỉ sửa ĐÚNG nước đầu tiên rời sách của ván này và nhớ ý đồ của nó.',
+    lichessLabel: 'Lichess · Bàn phân tích',
+    nextGameRule: 'Chỉ sửa đúng nước đầu tiên rời sách của ván này.',
   },
   {
     tag: 'Bí kế hoạch',
-    shortHint: 'Không biết làm gì ở trung cuộc, đi nước thừa hoặc đổi quân bất lợi',
+    shortHint: 'Đi nước thừa hoặc đổi quân bất lợi ở trung cuộc',
     trackId: 'positional',
     unitId: 'positional-reroute',
     focusArea: 'strategy',
     lichessUrl: 'https://lichess.org/training/middlegame',
     lichessLabel: 'Lichess · Trung cuộc',
-    nextGameRule: 'Khi bí nước, tìm quân đứng xấu nhất của mình và đưa nó tới ô tích cực hơn.',
+    nextGameRule: 'Khi bí nước, tìm quân đứng xấu nhất của mình và điều đi chỗ tốt hơn.',
   },
   {
     tag: 'Rơi tàn cuộc',
-    shortHint: 'Đánh rơi ván đang thắng hoặc thua ván tàn lẽ ra thủ hòa được',
+    shortHint: 'Đánh rơi ván thắng hoặc thua thế tàn hòa được',
     trackId: 'endgames',
     unitId: 'endgames-king',
     focusArea: 'endgame',
     lichessUrl: 'https://lichess.org/training/endgame',
-    lichessLabel: 'Lichess · Chiến thuật tàn cuộc',
-    nextGameRule: 'Sang tàn cuộc là kích hoạt Vua lên trung tâm ngay và đẩy tốt thông.',
+    lichessLabel: 'Lichess · Tàn cuộc',
+    nextGameRule: 'Sang tàn cuộc là đưa Vua lên trung tâm ngay.',
   },
   {
     tag: 'Cháy giờ / Đi quá nhanh',
-    shortHint: 'Hết giờ sớm phải đi bừa, hoặc đi quá nhanh khi đồng hồ còn thừa nhiều',
+    shortHint: 'Hết giờ sớm hoặc thua khi đồng hồ còn thừa nhiều',
     trackId: 'mental-os',
     unitId: 'mental-os-clock',
     focusArea: 'calculation',
     lichessUrl: 'https://lichess.org/streak',
-    lichessLabel: 'Lichess · Tập tính chắc chắn',
-    nextGameRule: 'Đi nhanh ở nước dễ/bắt buộc và dành 1–2 phút cho các nước ngoặt quyết định.',
+    lichessLabel: 'Lichess · Tính chắc chắn',
+    nextGameRule: 'Đi nhanh ở nước dễ, dành 1–2 phút cho các nước ngoặt.',
   },
   {
     tag: 'Vội / Mất bình tĩnh',
-    shortHint: 'Cay cú sau nước sai hoặc thua liên tiếp nên bấm đi theo cảm xúc',
+    shortHint: 'Cay cú sau nước sai hoặc thua liên tiếp',
     trackId: 'mindset',
     unitId: 'mindset-tilt',
     focusArea: 'safety',
     lichessUrl: 'https://lichess.org/streak',
-    lichessLabel: 'Hạ nhiệt bằng Puzzle nhẹ',
-    nextGameRule: 'Thua 2 ván liền là đóng ván tính điểm ngay — bảo vệ Elo luôn thắng mọi cơn nóng.',
+    lichessLabel: 'Hạ nhiệt bằng Puzzle',
+    nextGameRule: 'Thua 2 ván liền là dừng đánh tính điểm ngay.',
   },
 ]
 
 export const CONCEPT_GUIDES = {
   elo_counter: {
-    title: 'Cách đọc Bộ đếm +X Elo cho đúng',
+    title: 'Cách đọc bộ đếm +X Elo',
     body: [
-      'Bộ đếm so sánh Elo hiện tại của bạn với Mốc Khởi Điểm được ghi lại khi bạn bắt đầu thiết lập kế hoạch trên ChessNoob.',
-      'Lưu ý quan trọng từ các Đại kiện tướng: Elo từng ngày luôn dao động tự nhiên ±30–50 điểm. Đặc biệt khi bạn bắt đầu đổi thói quen (tính kỹ hơn, bỏ đánh theo cảm tính), Elo có thể chững hoặc tụt nhẹ 2–5 tuần đầu rồi mới bật tăng mạnh.',
-      'Hãy đánh giá sự tiến bộ theo xu hướng từng tháng (hoặc cụm 30–50 ván), đồng thời bám sát 3 chỉ số kỷ luật hằng tuần ngay bên dưới.',
+      'So sánh Elo hiện tại với mốc ngày bạn bắt đầu kế hoạch.',
+      'Elo từng ngày luôn dao động ±30–50 điểm; khi đổi cách đánh có thể chững hoặc tụt nhẹ 2–5 tuần đầu rồi mới bật lên. Hãy nhìn xu hướng theo tháng.',
     ],
   },
   three_metrics: {
-    title: '3 Chỉ số kỷ luật quyết định việc tăng Elo',
+    title: '3 Chỉ số kỷ luật tuần',
     body: [
-      '1. Ngày đạt chuẩn (%): Tỷ lệ số buổi trong tuần bạn hoàn thành kế hoạch (trừ ngày nghỉ). Đạt ≥ 80% là rất tốt; nếu dưới 50%, hãy mạnh dạn giảm xuống gói nhẹ hơn cho bền.',
-      '2. Ván thua đã hậu kiểm (%): Mục tiêu ≥ 75%. Chơi ván chậm mà không xem lại lỗi giống như thi thử liên tục mà không bao giờ chấm bài.',
-      '3. Buổi luyện sâu ("đổ mồ hôi não"): Số buổi bạn làm ít nhất 1 việc đòi hỏi tập trung thật (chơi chậm, hậu kiểm, tính biến khó, học bài mới, sparring tàn cuộc). Chuẩn HLV là tối thiểu 3 buổi/tuần.',
+      '• Ngày đạt kế hoạch: ≥ 80% là tốt; dưới 50% nên giảm xuống gói nhẹ hơn.',
+      '• Ván thua đã hậu kiểm: mục tiêu ≥ 75%.',
+      '• Buổi luyện sâu: số buổi làm việc cần tập trung thật (ván chậm, hậu kiểm, tính biến, bài học) — mục tiêu ≥ 3 buổi/tuần.',
     ],
   },
   stop_loss: {
-    title: 'Quy tắc Dừng Lỗ chống mất bình tĩnh (Tilt)',
+    title: 'Luật Dừng Lỗ (Chống Tilt)',
     body: [
-      'Khi thua 2 ván tính điểm liên tiếp trong cùng một ngày, não bộ tiết hormone căng thẳng khiến bạn dễ đi vội, đánh liều và lao vào chuỗi thua 5–8 ván (mất 60–100 Elo chỉ trong một tối).',
-      'Khi cảnh báo này bật lên: hãy dừng bấm ván mới hôm nay, mở 1 ván vừa thua để hậu kiểm 5 phút rồi chuyển sang học bài nhẹ hoặc nghỉ ngơi.',
+      'Thua 2 ván tính điểm liên tiếp dễ kéo theo chuỗi thua dài vì mất bình tĩnh.',
+      'Khi cảnh báo bật lên: dừng bấm ván mới hôm nay, soi lại 1 ván thua rồi nghỉ.',
     ],
   },
   clock_audit: {
-    title: 'Kiểm tra Đồng hồ tự động từ lịch sử ván đấu',
+    title: 'Kiểm tra đồng hồ',
     body: [
-      'ChessNoob đọc trực tiếp dữ liệu đồng hồ từng nước từ Lichess và Chess.com để bắt 2 căn bệnh phổ biến nhất làm kẹt Elo:',
-      '• Đi quá nhanh: Thua ván chậm (≥ 10 phút) mà đồng hồ vẫn còn dư hơn 50% giờ — dấu hiệu bạn đang đánh Rapid bằng phản xạ Blitz và bỏ qua bước kiểm tra an toàn.',
-      '• Cháy giờ sớm: Tụt xuống dưới 10% thời gian trước nước 25 — dấu hiệu bạn đang mất quá nhiều phút cho các nước mở đầu hoặc do dự giữa 2 nước tương đương.',
+      '• Đi quá nhanh: thua ván chậm (≥ 10p) mà còn dư >50% giờ — đang đi vội thiếu kiểm tra an toàn.',
+      '• Cháy giờ sớm: tụt dưới 10% giờ trước nước 25 — mất quá nhiều giờ ở đầu ván.',
     ],
   },
   busy_day: {
-    title: 'Chế độ "Ngày bận (10 phút)" là gì?',
+    title: 'Chế độ Ngày bận (10 phút)',
     body: [
-      'Hôm nào bạn tăng ca, thi cử hay mệt mỏi không đủ sức làm trọn lịch 45–60 phút, hãy bật nút "Ngày bận".',
-      'Hệ thống tự rút gọn checklist hôm nay về đúng 2 việc nhẹ nhất (10–15 phút) để bạn giữ trọn chuỗi thói quen mà không bị áp lực hay bỏ dở giữa chừng.',
+      'Hôm nào bận không đủ sức làm trọn lịch, bật Ngày bận để rút checklist về 2 việc gọn (10–15p) giữ chuỗi không bị đứt.',
     ],
   },
   vision_levels: {
-    title: 'Lộ trình Tầm nhìn 3 cấp độ',
+    title: 'Tầm nhìn 3 cấp độ',
     body: [
-      '• Cấp 1 — Phản xạ tọa độ (Lichess Coordinates / Chess.com Vision · 30 giây): Mốc tham chiếu HLV: dưới 15 (mới quen) · 15–24 (ổn định) · 25–34 (nhanh) · 35+ (phản xạ rất sắc).',
-      '• Cấp 2 — Hình học bàn cờ (khi đã đạt ổn định ≥ 25/30s): Đọc màu ô (a1 đen), đường chéo Tượng và đường nhảy Mã ngay trong đầu.',
-      '• Cấp 3 — Tái hiện & Tính biến mù: Đọc chuỗi 3–5 nước trong đầu không chạm quân (kết hợp bài Tính mù trong học phần Tính biến).',
+      '• Cấp 1 (30 giây): <15 mới quen · 15–24 ổn định · 25–34 nhanh · 35+ rất sắc.',
+      '• Cấp 2 (sau khi đạt ổn định ≥ 25/30s): màu ô, đường chéo Tượng và đường nhảy Mã.',
+      '• Cấp 3: tính biến mù 3–5 nước trong đầu không chạm quân.',
     ],
   },
 } as const
@@ -768,47 +706,47 @@ export function getExternalLinks(
   switch (kind) {
     case 'slow_games':
       if (showLi)
-        links.push({ label: 'Chơi Rapid trên Lichess', url: 'https://lichess.org/' })
+        links.push({ label: 'Chơi trên Lichess', url: 'https://lichess.org/' })
       if (showCc)
-        links.push({ label: 'Chơi Rapid trên Chess.com', url: 'https://www.chess.com/play/online' })
+        links.push({ label: 'Chơi trên Chess.com', url: 'https://www.chess.com/play/online' })
       break
     case 'tactics_calc':
       if (showLi)
-        links.push({ label: 'Mở Lichess Puzzle Streak', url: 'https://lichess.org/streak' })
+        links.push({ label: 'Lichess Puzzle Streak', url: 'https://lichess.org/streak' })
       if (showCc)
-        links.push({ label: 'Mở Chess.com Puzzles', url: 'https://www.chess.com/puzzles' })
+        links.push({ label: 'Chess.com Puzzles', url: 'https://www.chess.com/puzzles' })
       break
     case 'woodpecker':
       if (showLi)
-        links.push({ label: 'Mở Lichess Puzzle Themes', url: 'https://lichess.org/training/themes' })
+        links.push({ label: 'Lichess Themes', url: 'https://lichess.org/training/themes' })
       if (showCc)
-        links.push({ label: 'Mở Chess.com Custom Puzzles', url: 'https://www.chess.com/puzzles/learning' })
+        links.push({ label: 'Chess.com Custom Puzzles', url: 'https://www.chess.com/puzzles/learning' })
       break
     case 'defensive_tactics':
       links.push({
-        label: 'Lichess · Phòng thủ (Defensive Move)',
+        label: 'Lichess · Phòng thủ',
         url: 'https://lichess.org/training/defensiveMove',
       })
       links.push({
-        label: 'Lichess · Quân treo (Hanging Piece)',
+        label: 'Lichess · Quân treo',
         url: 'https://lichess.org/training/hangingPiece',
       })
       break
     case 'vision':
       if (showLi)
         links.push({
-          label: 'Mở Lichess Coordinates (30s)',
+          label: 'Lichess Coordinates (30s)',
           url: 'https://lichess.org/training/coordinate',
         })
       if (showCc)
         links.push({
-          label: 'Mở Chess.com Vision',
+          label: 'Chess.com Vision',
           url: 'https://www.chess.com/vision',
         })
       break
     case 'endgame_sparring':
       links.push({
-        label: 'Mở Lichess Practice (Tàn cuộc)',
+        label: 'Lichess Practice',
         url: 'https://lichess.org/practice',
       })
       break

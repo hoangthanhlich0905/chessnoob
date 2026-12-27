@@ -344,31 +344,31 @@ export function PlanWizard({
               delay={50}
               text={
                 step === 1
-                  ? 'Thiết lập hồ sơ & liên kết tài khoản cờ'
+                  ? 'Hồ sơ & tài khoản cờ'
                   : step === 2
-                    ? 'Chọn mức độ kế hoạch tăng Elo'
+                    ? 'Chọn mức độ kế hoạch'
                     : step === 3
-                      ? 'Trọng tâm đầu tiên & Duolingo Chess'
-                      : 'Chốt kế hoạch & cách chấm tiến độ'
+                      ? 'Trọng tâm 2 tuần đầu'
+                      : 'Xác nhận kế hoạch'
               }
             />
           </h1>
         ) : (
           <h3 className="wizardSubhead">
             {step === 1
-              ? 'Tài khoản Lichess / Chess.com & mốc Elo'
+              ? 'Tài khoản Lichess / Chess.com'
               : step === 2
-                ? 'Mức độ kế hoạch & tùy chỉnh lịch tuần'
+                ? 'Mức độ kế hoạch & lịch tuần'
                 : step === 3
-                  ? 'Trọng tâm chu kỳ & công cụ bổ trợ'
-                  : 'Xác nhận thay đổi kế hoạch'}
+                  ? 'Trọng tâm & tùy chọn'
+                  : 'Xác nhận thay đổi'}
           </h3>
         )}
 
         {step === 1 && (
           <div className="stack wizardFields">
             <label className="stack field">
-              <b>Tên hiển thị của bạn</b>
+              <b>Tên hiển thị</b>
               <input
                 autoFocus={mode === 'onboarding'}
                 placeholder="Tên hoặc biệt danh"
@@ -381,27 +381,24 @@ export function PlanWizard({
             <div className="panel stack accountBox">
               <div className="row">
                 <b>
-                  <Link2 size={16} /> Liên kết Lichess & Chess.com
+                  <Link2 size={16} /> Lichess & Chess.com
                 </b>
-                <small>Có thể nhập cả 2</small>
+                <small>Tùy chọn · nhập được cả 2</small>
               </div>
-              <small>
-                ChessNoob tự kéo lịch sử ván đấu và theo dõi bạn đã tăng thêm bao
-                nhiêu Elo kể từ hôm nay. Không cần mật khẩu.
-              </small>
+              <small>Dùng để tự đếm ván chậm và tính +Elo (không cần mật khẩu).</small>
               <div className="twoCols">
                 <label className="stack field">
-                  <small>Username Lichess</small>
+                  <small>Lichess</small>
                   <input
-                    placeholder="VD: DrNykterstein"
+                    placeholder="Username Lichess"
                     value={lichess}
                     onChange={(e) => setLichess(e.target.value)}
                   />
                 </label>
                 <label className="stack field">
-                  <small>Username Chess.com</small>
+                  <small>Chess.com</small>
                   <input
-                    placeholder="VD: MagnusCarlsen"
+                    placeholder="Username Chess.com"
                     value={chesscom}
                     onChange={(e) => setChesscom(e.target.value)}
                   />
@@ -415,12 +412,11 @@ export function PlanWizard({
               >
                 {checking ? (
                   <>
-                    <Loader2 size={16} className="spin" /> Đang kiểm tra tài
-                    khoản…
+                    <Loader2 size={16} className="spin" /> Đang kiểm tra…
                   </>
                 ) : (
                   <>
-                    <RefreshCw size={16} /> Kiểm tra & lấy Elo hiện tại
+                    <RefreshCw size={16} /> Lấy Elo hiện tại
                   </>
                 )}
               </button>
@@ -431,7 +427,7 @@ export function PlanWizard({
 
               {availableRatingKeys.length > 0 && (
                 <div className="stack field">
-                  <small>Chọn thước đo Elo chính hiển thị ở bộ đếm +X Elo:</small>
+                  <small>Thước đo Elo chính:</small>
                   <div className="chipGrid">
                     {availableRatingKeys.map((k) => (
                       <button
@@ -450,10 +446,7 @@ export function PlanWizard({
             </div>
 
             <label className="stack field">
-              <small>
-                Chưa có tài khoản online hoặc muốn tự ghi? Nhập mốc Elo hiện tại
-                (tùy chọn):
-              </small>
+              <small>Hoặc nhập Elo hiện tại thủ công (tùy chọn):</small>
               <input
                 type="number"
                 inputMode="numeric"
@@ -469,10 +462,6 @@ export function PlanWizard({
 
         {step === 2 && (
           <div className="stack">
-            <small>
-              Chọn 1 gói thiết kế sẵn hoặc chọn <b>Tự tùy chỉnh (Custom)</b>. Bấm{' '}
-              <b>Giải thích</b> ở bất kỳ gói nào để xem rõ lịch tuần.
-            </small>
             <div className="presetGrid">
               {PLAN_PRESETS.map((preset) => {
                 const active = plan.preset === preset.id
@@ -500,13 +489,13 @@ export function PlanWizard({
                       <button
                         type="button"
                         className="bare infoBtn"
-                        title={'Xem giải thích gói ' + preset.name}
+                        title={'Chi tiết gói ' + preset.name}
                         onClick={(e) => {
                           e.stopPropagation()
                           setInspectPreset(preset)
                         }}
                       >
-                        <CircleHelp size={16} /> Giải thích
+                        <CircleHelp size={16} /> Chi tiết
                       </button>
                     </div>
                     <small className="presetMeta">
@@ -731,11 +720,7 @@ export function PlanWizard({
         {step === 3 && (
           <div className="stack">
             <div className="stack field">
-              <b>Chọn Trọng tâm cho 2 tuần đầu tiên</b>
-              <small>
-                Thay vì học dàn trải 5 mảng rồi quên, bạn chỉ dồn lực vào 1 điểm
-                yếu lớn nhất mỗi chu kỳ 2–3 tuần, rồi xoay sang mảng tiếp theo.
-              </small>
+              <b>Chọn 1 mảng yếu nhất để tập trung trước</b>
               <div className="focusGrid">
                 {(Object.keys(FOCUS_AREAS) as FocusAreaId[]).map((fid) => {
                   const f = FOCUS_AREAS[fid]
@@ -760,7 +745,7 @@ export function PlanWizard({
             </div>
 
             <div className="panel stack">
-              <b>Nền tảng ưu tiên cho nút mở nhanh</b>
+              <b>Nền tảng chơi & luyện</b>
               <div className="tabs split">
                 {(
                   [
@@ -782,12 +767,8 @@ export function PlanWizard({
 
               <label className="row duolingoCard">
                 <div className="grow">
-                  <b>Thêm Duolingo Chess vào kế hoạch của tôi</b>
-                  <small>
-                    Thêm 1 mục nhẹ (5–10 phút/ngày) để giữ nhịp vui vẻ mỗi ngày.
-                    Mục này cần tự tick thủ công sau khi học xong trên ứng dụng
-                    Duolingo.
-                  </small>
+                  <b>Thêm Duolingo Chess vào kế hoạch</b>
+                  <small>Tự tick sau khi học trên app Duolingo.</small>
                 </div>
                 <input
                   type="checkbox"
@@ -799,7 +780,7 @@ export function PlanWizard({
               </label>
 
               <label className="row">
-                <span>Khung giờ quen thuộc để tạo thói quen</span>
+                <span>Giờ luyện quen thuộc</span>
                 <input
                   type="time"
                   className="timeInput"
@@ -818,67 +799,54 @@ export function PlanWizard({
             <div className="panel stack summaryCard">
               <div className="row">
                 <b>
-                  <Sparkles size={17} /> Tóm tắt kế hoạch của bạn
+                  <Sparkles size={17} /> Tóm tắt
                 </b>
                 <span className="pill accent">{activePresetSpec.name}</span>
               </div>
               <ul className="plainList">
                 <li>
-                  Nhịp tuần: <b>{7 - plan.restDays.length} buổi học</b> · Nghỉ:{' '}
+                  <b>{7 - plan.restDays.length} buổi/tuần</b> · Nghỉ:{' '}
                   <b>
                     {plan.restDays.length
                       ? plan.restDays.map((d) => WEEKDAY_SHORT[d]).join(', ')
-                      : 'Không có'}
+                      : 'Không'}
                   </b>{' '}
-                  · Giờ quen thuộc: <b>{plan.anchorTime}</b>
+                  · {plan.anchorTime}
                 </li>
                 <li>
-                  Chơi chậm: <b>{plan.weeklySlowGames} ván/tuần</b> (≥{' '}
-                  {plan.minTimeControlLabel}) + Hậu kiểm ván thua 3 bước
+                  <b>{plan.weeklySlowGames} ván chậm/tuần</b> (≥{' '}
+                  {plan.minTimeControlLabel}) · Chiến thuật{' '}
+                  <b>{plan.tacticsMinutes}p</b> · Tầm nhìn{' '}
+                  <b>{plan.visionDaysPerWeek} buổi</b> · Học{' '}
+                  <b>{plan.weeklyLessons} bài</b>
+                  {plan.includeDuolingo ? ' · Duolingo Chess' : ''}
                 </li>
                 <li>
-                  Trọng tâm 2 tuần đầu:{' '}
-                  <b>{FOCUS_AREAS[plan.focusArea].name}</b>
-                </li>
-                <li>
-                  Chiến thuật <b>{plan.tacticsMinutes}p/buổi</b> · Tầm nhìn{' '}
-                  <b>{plan.visionDaysPerWeek} buổi/tuần</b> · Học ChessNoob{' '}
-                  <b>{plan.weeklyLessons} bài/tuần</b>
-                  {plan.includeDuolingo ? ' · Có Duolingo Chess' : ''}
+                  Trọng tâm: <b>{FOCUS_AREAS[plan.focusArea].name}</b>
                 </li>
               </ul>
             </div>
 
             <div className="panel stack honestyBox">
               <b>
-                <UserCheck size={17} /> Lưu ý quan trọng: Mục nào Tự động, mục
-                nào Tự tick?
+                <UserCheck size={17} /> Lưu ý cách tick tiến độ
               </b>
               <div className="twoCols">
                 <div className="modeBox auto">
-                  <span className="pill good">Tự động cập nhật</span>
+                  <span className="pill good">Tự động</span>
                   <small>
-                    • Số ván chậm, thắng/thua, đồng hồ & bộ đếm <b>+X Elo</b> từ{' '}
-                    <b>Lichess / Chess.com</b>.
-                    <br />• Bài học Lộ trình, Khai cuộc & lịch ôn <b>FSRS</b>{' '}
-                    trong ChessNoob.
+                    Ván đấu & Elo từ Lichess/Chess.com; bài học & FSRS trong
+                    ChessNoob.
                   </small>
                 </div>
                 <div className="modeBox manual">
-                  <span className="pill warn">Bạn tự tick thủ công</span>
+                  <span className="pill warn">Tự tick</span>
                   <small>
-                    • Luyện Tầm nhìn (<i>Lichess Coordinates / Chess.com Vision</i>
-                    ) — kèm ô nhập <b>số điểm & giây/phút</b>.
-                    <br />• Giải chiến thuật ngoài app, Hậu kiểm 3 bước
-                    {plan.includeDuolingo ? ' và Duolingo Chess' : ''}.
+                    Tầm nhìn, chiến thuật ngoài app, hậu kiểm
+                    {plan.includeDuolingo ? ', Duolingo Chess' : ''}.
                   </small>
                 </div>
               </div>
-              <p className="coachHint">
-                <b>Mẹo sử dụng:</b> Khi vào <b>Cuốn sổ Kế hoạch</b>, bạn chỉ cần{' '}
-                <b>nhấp vào bất kỳ mục nào</b> để mở hướng dẫn dễ hiểu và các
-                bước thực hiện chi tiết từng bước!
-              </p>
             </div>
           </div>
         )}
