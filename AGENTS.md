@@ -18,6 +18,8 @@
   - `kind: 'plan'` (xanh lam): kế hoạch tiếp theo, điều quân, mở cột/đường chéo (`badge: '1' | '2' | '3'`).
 - Mỗi `OpeningVisual` phải có `label` ngắn gọn để hiển thị chip chú giải tương tác (hover/chạm làm nổi bật đúng ô/mũi tên đó). `scripts/core.test.ts` đang kiểm tra 100% nước đi khai cuộc đều có `visuals` và `label`.
 - **Slide & hướng dẫn Khai cuộc viết khái quát**: trong `src/content/guides/stories.ts`, `src/content/guides/help.ts` và `src/features/openings/Lobby.tsx`, luôn viết chung cho kho khai cuộc (nhiều khai cuộc cả Trắng lẫn Đen), **không** viết bó hẹp vào riêng Khai cuộc Ý.
+- **Mở khóa khai cuộc tuần tự tự động**: không gắn điều kiện khóa chéo từ các học phần `Lộ trình` lên chương khai cuộc (`src/content/unlock-rules.ts`); hoàn thành chương khai cuộc trước sẽ tự mở ngay chương tiếp theo.
+- **Chỉ rõ điểm rẽ nhánh giữa các biến**: mọi biến khai cuộc và dropdown chọn biến đều phải cho thấy rõ sự khác biệt với biến/bài trước (Trắng/Đen đi nước nào khác thay cho nước nào qua `describeBranch` & `variantTag` trong `src/engine/opening-drill.engine.ts`).
 
 ## 4. Không tự chế lại tính năng nền tảng khác đã làm vượt trội
 - Không thêm lại các tính năng thừa đã loại bỏ: dạy luật vỡ lòng (`/basics`), khởi động chiếu bí 1 nước ngẫu nhiên, widget luyện tọa độ sơ sài (`vision-gym`), đấu Stockfish từ nước 1, hay phòng giải đề tách rời lộ trình.

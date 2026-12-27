@@ -95,7 +95,13 @@ export default function Path() {
               <span
                 className={'num ' + (done ? 'done' : locked ? 'locked' : '')}
               >
-                {locked ? <LockKeyhole size={19} /> : done ? <Check /> : i + 1}
+                {locked ? (
+                  <LockKeyhole size={19} />
+                ) : done ? (
+                  <Check size={20} strokeWidth={2.8} />
+                ) : (
+                  i + 1
+                )}
               </span>
               <div className="grow">
                 <b>{u.title}</b>

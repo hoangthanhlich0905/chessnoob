@@ -496,6 +496,37 @@ input[type='checkbox']:checked {
   background: var(--paper);
   border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
 }
+.branchContext {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tint) 58%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+  border-left: 3px solid var(--signal);
+}
+.branchContextHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.branchContextHead svg {
+  color: var(--signal);
+  flex: none;
+}
+.branchContext small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+.branchContext strong {
+  color: var(--ink);
+  font-weight: 760;
+}
 
 /* Huy hiệu Chính xác! không làm nhảy bố cục khi luyện khai cuộc */
 .drillMeta {

@@ -9,7 +9,7 @@ import { FlashcardView } from './FlashcardView'
 import { Exercise, shuffle } from './ExerciseHost'
 import { Drill } from './OpeningDrillView'
 import { Live } from './LiveStockfishView'
-import { finalFen } from '@engine/opening-drill.engine'
+import { finalFen, variantTag } from '@engine/opening-drill.engine'
 import { sound } from '@shared/components/ChessBoard'
 import { useMemo } from 'react'
 import { BookOpen, ArrowRight, Swords } from 'lucide-react'
@@ -116,6 +116,11 @@ export default function Lesson() {
               }
             : undefined
         }
+        nextVariantLabel={
+          l.lines && l.lines.length > 1
+            ? `Biến tiếp · ${variantTag(l.lines[(variant + 1) % l.lines.length], l.lines)}`
+            : undefined
+        }
         duel={
           v && l.challenge && l.challenge >= 10 && u === t.units.at(-1)
             ? () => play(true)
@@ -144,6 +149,29 @@ export default function Lesson() {
     } else set(index + 1)
   }
   const card = stage === 'card' || (review && !v && t.id === 'mindset')
+  const unitIdx = t.units.findIndex((x) => x.id === u.id)
+  const lessonIdx = u.lessons.findIndex((x) => x.id === l.id)
+  const priorPeers = v
+    ? [
+        ...t.units
+          .slice(0, Math.max(0, unitIdx))
+          .flatMap((unit) => unit.lessons.flatMap((les) => les.lines ?? [])),
+        ...u.lessons
+          .slice(0, Math.max(0, lessonIdx))
+          .flatMap((les) => les.lines ?? []),
+        ...(l.lines ?? []).slice(0, variant).map((line, j) => ({
+          ...line,
+          title: 'Biến ' + (j + 1),
+        })),
+      ]
+    : []
+  const drillPeers =
+    priorPeers.length > 0
+      ? priorPeers
+      : (l.lines ?? []).map((line, j) => ({
+          ...line,
+          title: 'Biến ' + (j + 1),
+        }))
   return (
     <div className="stack">
       {head}
@@ -159,7 +187,7 @@ export default function Lesson() {
               <select value={variant} onChange={(e) => select(+e.target.value)}>
                 {l.lines!.map((x, j) => (
                   <option key={x.id} value={j}>
-                    Biến {j + 1} · {x.moves.at(-1)!.san}
+                    Biến {j + 1} · {variantTag(x, l.lines!)}
                   </option>
                 ))}
               </select>
@@ -168,9 +196,7 @@ export default function Lesson() {
           <Drill
             key={v.id + chain}
             v={v}
-            peers={u.lessons
-              .slice(0, u.lessons.findIndex((x) => x.id === l.id) + 1)
-              .flatMap((x) => x.lines ?? [])}
+            peers={drillPeers}
             drill={drill}
             setDrill={mode}
             full={!!chain}

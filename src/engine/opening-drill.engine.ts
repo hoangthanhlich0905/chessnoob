@@ -1,6 +1,119 @@
 import type { OpeningVariation, OpeningMoveStep } from '@models/opening.types'
+import type { Side } from '@models/chess.types'
 import { turn, play } from './chess-core'
 import { Chess } from 'chess.js'
+
+export interface BranchInfo {
+  ply: number
+  moveNo: number
+  mover: Side
+  moveNotation: string
+  by: 'opponent' | 'user'
+  altNotation?: string
+  refTitle: string
+  isExtension: boolean
+  replyNotation?: string
+  divGoal: string
+  plan: string
+}
+
+export function formatMoveAt(
+  v: OpeningVariation,
+  ply: number,
+): { moveNo: number; mover: Side; notation: string } {
+  const startWhite = !v.startFen || turn(v.startFen) === 'white'
+  const mover: Side = startWhite
+    ? ply % 2 === 0
+      ? 'white'
+      : 'black'
+    : ply % 2 === 0
+      ? 'black'
+      : 'white'
+  const baseNo = v.startFen ? Number(v.startFen.split(' ')[5] || 1) : 1
+  const moveNo = baseNo + Math.floor((ply + (startWhite ? 0 : 1)) / 2)
+  const san = v.moves[ply]?.san ?? ''
+  return {
+    moveNo,
+    mover,
+    notation: mover === 'white' ? `${moveNo}. ${san}` : `${moveNo}...${san}`,
+  }
+}
+
+export function variantTag(
+  v: OpeningVariation,
+  siblings: OpeningVariation[],
+): string {
+  const others = siblings.filter((s) => s.id !== v.id)
+  if (!others.length || !v.moves.length) {
+    return v.moves.length
+      ? formatMoveAt(v, v.moves.length - 1).notation
+      : ''
+  }
+  let bestPly = -1
+  for (const other of others) {
+    let k = 0
+    const limit = Math.min(v.moves.length, other.moves.length)
+    while (k < limit && v.moves[k].san === other.moves[k].san) k++
+    if (k < v.moves.length) bestPly = Math.max(bestPly, k)
+  }
+  const ply = bestPly >= 0 ? bestPly : v.moves.length - 1
+  return formatMoveAt(v, ply).notation
+}
+
+export function describeBranch(
+  v: OpeningVariation,
+  peers: OpeningVariation[] = [],
+): BranchInfo | null {
+  let bestRef: OpeningVariation | null = null
+  let bestShared = 0
+  let bestIsExt = true
+
+  for (const peer of peers) {
+    if (peer.id === v.id) continue
+    if ((peer.startFen ?? '') !== (v.startFen ?? '')) continue
+    let k = 0
+    const limit = Math.min(v.moves.length, peer.moves.length)
+    while (k < limit && v.moves[k].san === peer.moves[k].san) k++
+    if (k === 0 || k >= v.moves.length) continue
+    const isExt = k === peer.moves.length
+    if (
+      k > bestShared ||
+      (k === bestShared && (!isExt || bestIsExt))
+    ) {
+      bestShared = k
+      bestRef = peer
+      bestIsExt = isExt
+    }
+  }
+
+  if (!bestRef || bestShared < 1) return null
+
+  const divStep = v.moves[bestShared]
+  const fmt = formatMoveAt(v, bestShared)
+  const altNotation =
+    !bestIsExt && bestRef.moves[bestShared]
+      ? formatMoveAt(bestRef, bestShared).notation
+      : undefined
+  const replyNotation =
+    divStep.actor === 'opponent' && v.moves[bestShared + 1]
+      ? formatMoveAt(v, bestShared + 1).notation
+      : undefined
+
+  return {
+    ply: bestShared,
+    moveNo: fmt.moveNo,
+    mover: fmt.mover,
+    moveNotation: fmt.notation,
+    by: divStep.actor,
+    altNotation,
+    refTitle: bestRef.title,
+    isExtension: bestIsExt,
+    replyNotation,
+    divGoal: divStep.goal,
+    plan: v.summaryPlan,
+  }
+}
+
 export function feedback(s: OpeningMoveStep, san: string) {
   if (san === s.san) return { kind: 'good', text: 'Chính xác!' }
   const other = s.acceptableAlternatives?.find((a) => a.san === san)

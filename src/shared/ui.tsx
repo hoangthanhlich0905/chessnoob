@@ -139,12 +139,14 @@ export function Finish({
   review = false,
   duel,
   nextVariant,
+  nextVariantLabel,
 }: {
   s: Source
   back?: string
   review?: boolean
   duel?: () => void
   nextVariant?: () => void
+  nextVariantLabel?: string
 }) {
   const p = useP(),
     ts = useTs(),
@@ -170,7 +172,9 @@ export function Finish({
         </b>
       )}
       {nextVariant && (
-        <button onClick={nextVariant}>Học biến khác trong bài</button>
+        <button onClick={nextVariant}>
+          {nextVariantLabel ?? 'Học biến khác trong bài'}
+        </button>
       )}
       {duel && (
         <button className="primary" onClick={duel}>
@@ -201,9 +205,11 @@ export function Locked({ t, u }: { t: Track; u?: UnitDefinition }) {
   return (
     <div className="stack">
       <p>
-        {list.some((x) => x.or)
-          ? 'Hoàn thành một trong các điều kiện sau.'
-          : 'Hoàn thành các điều kiện sau hoặc thi vượt cấp.'}
+        {t.side
+          ? 'Hoàn thành chương khai cuộc trước để tự động mở khóa.'
+          : list.some((x) => x.or)
+            ? 'Hoàn thành một trong các điều kiện sau.'
+            : 'Hoàn thành các điều kiện sau hoặc thi vượt cấp.'}
       </p>
       {list.map((x, i) => (
         <Link
@@ -221,10 +227,14 @@ export function Locked({ t, u }: { t: Track; u?: UnitDefinition }) {
           <ChevronRight />
         </Link>
       ))}
-      <Link className="btn primary" to={'/exam/bypass/' + (u?.id ?? t.id)}>
-        Thi vượt cấp · 8 câu
-      </Link>
-      <small>Cần đúng ít nhất 80% để mở khóa.</small>
+      {!t.side && (
+        <>
+          <Link className="btn primary" to={'/exam/bypass/' + (u?.id ?? t.id)}>
+            Thi vượt cấp · 8 câu
+          </Link>
+          <small>Cần đúng ít nhất 80% để mở khóa.</small>
+        </>
+      )}
     </div>
   )
 }

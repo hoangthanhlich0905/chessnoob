@@ -3,7 +3,12 @@ import { useState, useEffect, useMemo } from 'react'
 import { OpeningLearnView } from './OpeningLearnView'
 import { Board } from '@shared/components/ChessBoard'
 import { useP } from '@shared/ui'
-import { feedback, initial, branchStart } from '@engine/opening-drill.engine'
+import {
+  feedback,
+  initial,
+  branchStart,
+  describeBranch,
+} from '@engine/opening-drill.engine'
 import { play, arrow, pieceNames } from '@engine/chess-core'
 import { edit } from '@engine/storage.db'
 import { best, stop } from '@engine/stockfish.service'
@@ -11,7 +16,7 @@ import { inferOpeningVisuals } from '@content/openings/visuals'
 import { Chess } from 'chess.js'
 import type { OpeningVariation, OpeningVisual } from '@models/opening.types'
 import type { ArrowShape } from '@models/chess.types'
-import { Lightbulb, RotateCcw, FastForward } from 'lucide-react'
+import { Lightbulb, RotateCcw, FastForward, GitBranch } from 'lucide-react'
 
 function lastMoveFrom(
   startFen: string | undefined,
@@ -58,6 +63,7 @@ export function Drill({
 }) {
   const baseStart = initial(v)
   const smartStart = useMemo(() => branchStart(v, peers), [v.id, peers.length])
+  const branch = useMemo(() => describeBranch(v, peers), [v.id, peers.length])
   const canSkip = smartStart > baseStart
   const [fromBranch, setFromBranch] = useState(canSkip)
   const startAt = fromBranch && canSkip ? smartStart : baseStart
@@ -225,6 +231,62 @@ export function Drill({
             >
               {fromBranch ? 'Đánh từ nước 1' : 'Vào thẳng nhánh'}
             </button>
+          </div>
+        )}
+        {branch && (
+          <div className="branchContext">
+            <div className="branchContextHead">
+              <GitBranch size={15} />
+              <b>
+                {branch.by === 'opponent'
+                  ? `Khi ${branch.mover === 'white' ? 'Trắng' : 'Đen'} đi ${branch.moveNotation}`
+                  : drill
+                    ? `Phương án · ${v.title}`
+                    : `Phương án khác · ${branch.mover === 'white' ? 'Trắng' : 'Đen'} đi ${branch.moveNotation}`}
+              </b>
+            </div>
+            <small>
+              {branch.by === 'opponent' ? (
+                <>
+                  {branch.altNotation ? (
+                    <>
+                      Khác <strong>{branch.refTitle}</strong> (
+                      {branch.altNotation})
+                    </>
+                  ) : (
+                    <>
+                      Tiếp từ <strong>{branch.refTitle}</strong>
+                    </>
+                  )}
+                  {!drill && branch.replyNotation ? (
+                    <>
+                      {' '}
+                      → {v.side === 'white' ? 'Trắng' : 'Đen'} đáp{' '}
+                      <strong>{branch.replyNotation}</strong>.
+                    </>
+                  ) : (
+                    '.'
+                  )}
+                </>
+              ) : branch.altNotation ? (
+                drill ? (
+                  <>
+                    Khác <strong>{branch.refTitle}</strong> (thay cho{' '}
+                    {branch.altNotation}) từ nước {branch.moveNo}.
+                  </>
+                ) : (
+                  <>
+                    Thay vì <strong>{branch.altNotation}</strong> ở{' '}
+                    <strong>{branch.refTitle}</strong>.
+                  </>
+                )
+              ) : (
+                <>
+                  Nối tiếp từ <strong>{branch.refTitle}</strong> từ nước{' '}
+                  {branch.moveNo}.
+                </>
+              )}
+            </small>
           </div>
         )}
         <div className="row drillMeta">

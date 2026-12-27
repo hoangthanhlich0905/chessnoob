@@ -755,11 +755,15 @@ footer svg {
   background: #ffffff29;
   color: #fff;
 }
-.route .line svg:last-child {
+.route .line > svg:last-child {
   color: var(--secondary);
 }
 .route .num {
   font-size: 14px;
+}
+.route .num.done {
+  background: #1f7a53;
+  color: #fff;
 }
 .chapterNote {
   font-size: 14px;

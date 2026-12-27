@@ -9,7 +9,13 @@ import { fresh, migrate } from '@engine/storage.migrations'
 import { pack, unpack, merge } from '@engine/backup.service'
 import { imported } from '@engine/pgn-importer'
 import { missing, grandReady, percent } from '@engine/unlock.engine'
-import { feedback, branchStart, initial } from '@engine/opening-drill.engine'
+import {
+  feedback,
+  branchStart,
+  initial,
+  describeBranch,
+  variantTag,
+} from '@engine/opening-drill.engine'
 import { generate, bank } from '@engine/exam.engine'
 import {
   applyRatingsToProgress,
@@ -95,7 +101,7 @@ test('Tiến độ cũ, sao lưu và gộp giữ dấu đã xem giới thiệu',
 
 const t = (id: string) => ts.find((x) => x.id === id)!
 
-test('Hai cánh độc lập, đúng số chương và nút', () => {
+test('Hai cánh độc lập, đúng số chương và tự động mở khóa tuần tự không cần điều kiện chéo', () => {
   const p = fresh(),
     w = t('italian-white'),
     b = t('italian-black')
@@ -103,14 +109,28 @@ test('Hai cánh độc lập, đúng số chương và nút', () => {
     [w.units.length, sources([w]).length, b.units.length, sources([b]).length],
     [9, 44, 6, 24],
   )
-  for (const l of w.units[0].lessons) study(p, l.id, 3)
-  assert(percent(p, w) > 0)
+  for (let i = 0; i < w.units.length; i++) {
+    assert.equal(
+      missing(p, ts, w, w.units[i]).length,
+      0,
+      `Chương ${w.units[i].id} phải tự mở sau khi xong chương trước`,
+    )
+    for (const l of w.units[i].lessons) study(p, l.id, 3)
+  }
+  assert.equal(percent(p, w), 100)
   assert.equal(percent(p, b), 0)
-  assert(!missing(p, ts, w, w.units[1]).length)
-  assert(missing(p, ts, b, b.units[1]).length)
+  assert(missing(p, ts, b, b.units[1]).length > 0)
+  for (let i = 0; i < b.units.length; i++) {
+    assert.equal(
+      missing(p, ts, b, b.units[i]).length,
+      0,
+      `Chương ${b.units[i].id} phải tự mở sau khi xong chương trước`,
+    )
+    for (const l of b.units[i].lessons) study(p, l.id, 3)
+  }
 })
 
-test('Nước thay thế, bẫy khai cuộc và vào thẳng điểm rẽ nhánh', () => {
+test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh và giải thích sự khác biệt giữa các biến', () => {
   const m = t('italian-white').units[1].lessons[1].lines![0].moves
   assert.equal(feedback(m[12], 'Bb3').kind, 'soft')
   assert.equal(feedback(m[12], 'a4').kind, 'good')
@@ -126,12 +146,54 @@ test('Nước thay thế, bẫy khai cuộc và vào thẳng điểm rẽ nhánh
   assert.equal(branchStart(wTour, wTourPeers), 18) // 10. Nbd2
   assert.equal(wTour.moves[18].san, 'Nbd2')
 
+  // Kiểm tra variantTag phân biệt rõ các biến trong cùng 1 bài (không lặp Re1)
+  const spaceLines = wPianissimo.lessons[1].lines!
+  assert.deepEqual(
+    spaceLines.map((x) => variantTag(x, spaceLines)),
+    ['7...Ba7', '7...a5', '7...O-O'],
+  )
+
+  // Kiểm tra describeBranch chỉ rõ nước rẽ nhánh so với biến/bài trước
+  const spaceV2Branch = describeBranch(spaceLines[1], [
+    { ...spaceLines[0], title: 'Biến 1' },
+  ])
+  assert(spaceV2Branch)
+  assert.equal(spaceV2Branch.by, 'opponent')
+  assert.equal(spaceV2Branch.moveNotation, '7...a5')
+  assert.equal(spaceV2Branch.altNotation, '7...Ba7')
+  assert.equal(spaceV2Branch.refTitle, 'Biến 1')
+  assert.equal(spaceV2Branch.replyNotation, '8. Re1')
+
+  const sharpEarly = t('italian-white').units[2].lessons[0].lines![0]
+  const sharpBranch = describeBranch(
+    sharpEarly,
+    t('italian-white')
+      .units.slice(0, 2)
+      .flatMap((u) => u.lessons.flatMap((l) => l.lines ?? [])),
+  )
+  assert(sharpBranch)
+  assert.equal(sharpBranch.by, 'opponent')
+  assert.equal(sharpBranch.moveNotation, '5...d5')
+  assert.equal(sharpBranch.altNotation, '5...d6')
+  assert.equal(sharpBranch.replyNotation, '6. exd5')
+
+  const modernA3 = wPianissimo.lessons[3].lines![0]
+  const modernBranch = describeBranch(modernA3, wTourPeers)
+  assert(modernBranch)
+  assert.equal(modernBranch.by, 'user')
+  assert.equal(modernBranch.moveNotation, '10. Na3')
+  assert.equal(modernBranch.altNotation, '10. Nbd2')
+
   for (const track of [t('italian-white'), t('italian-black')]) {
-    for (const u of track.units) {
+    for (let ui = 0; ui < track.units.length; ui++) {
+      const u = track.units[ui]
       for (let li = 0; li < u.lessons.length; li++) {
-        const peers = u.lessons
-          .slice(0, li + 1)
-          .flatMap((l) => l.lines ?? [])
+        const peers = [
+          ...track.units
+            .slice(0, ui)
+            .flatMap((unit) => unit.lessons.flatMap((l) => l.lines ?? [])),
+          ...u.lessons.slice(0, li + 1).flatMap((l) => l.lines ?? []),
+        ]
         for (const v of u.lessons[li].lines ?? []) {
           const s = branchStart(v, peers)
           assert(s >= initial(v) && s < v.moves.length)

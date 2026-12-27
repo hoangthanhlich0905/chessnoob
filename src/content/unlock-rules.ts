@@ -53,10 +53,4 @@ chain(
   'foundation pianissimo sharp classical two-knights traps gambits sidelines mastery',
 )
 chain('italian-b', 'overview slow classical polerio gambits mastery')
-for (const id of ['italian-w-sharp', 'italian-b-classical'])
-  rules[id].all!.push(tac(40))
-for (const id of ['italian-w-gambits', 'italian-b-gambits'])
-  rules[id].all!.push(open(50))
-for (const id of ['italian-w-mastery', 'italian-b-mastery'])
-  rules[id].all!.push(pawn(40))
 export default rules
