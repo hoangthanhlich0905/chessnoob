@@ -17,9 +17,9 @@ import {
   useLocation,
 } from 'react-router-dom'
 import {
+  NotebookPen,
   Map,
   Castle,
-  Trophy,
   Layers,
   UserRound,
   Settings,
@@ -38,11 +38,11 @@ import { Welcome, ColorMode } from './features/welcome/Welcome'
 import { Tour } from './features/welcome/Tour'
 import { QuickLook } from './features/profile/Appearance'
 import { boards } from '@content/preferences'
+import PlanPage from './features/plan/PlanPage'
 import Home from './features/home/Home'
 import Path from './features/path/Path'
 const Lobby = lazy(() => import('./features/openings/Lobby')),
   Review = lazy(() => import('./features/review/Review')),
-  Basics = lazy(() => import('./features/exercises/Basics')),
   Lesson = lazy(() => import('./features/exercises/Lesson')),
   Exam = lazy(() =>
     import('./features/exam/Exam').then((m) => ({ default: m.Exam })),
@@ -54,31 +54,37 @@ const Lobby = lazy(() => import('./features/openings/Lobby')),
     })),
   ),
   Backup = lazy(() => import('./features/profile/Backup'))
+
 const links = [
-  ['/', 'Lộ trình', Map],
+  ['/', 'Kế hoạch', NotebookPen],
+  ['/path', 'Lộ trình', Map],
   ['/openings', 'Khai cuộc', Castle],
-  ['/exam', 'Giải đề', Trophy],
   ['/review', 'Ôn tập', Layers],
   ['/profile', 'Hồ sơ', UserRound],
 ] as const
+
 function tabIndex(pathname: string) {
   if (pathname === '/') return 0
-  if (pathname.startsWith('/openings')) return 1
-  if (pathname.startsWith('/exam')) return 2
+  if (
+    pathname.startsWith('/path') ||
+    pathname.startsWith('/track') ||
+    pathname.startsWith('/lesson') ||
+    pathname.startsWith('/exam')
+  )
+    return 1
+  if (pathname.startsWith('/openings')) return 2
   if (pathname.startsWith('/review')) return 3
   if (pathname.startsWith('/profile')) return 4
   return -1
 }
+
 export function App({ tracks }: { tracks: Track[] }) {
   const nav = useNavigate(),
     reduced = useReduced()
   const loc = useLocation(),
     p = useP(),
     url = loc.pathname,
-    special =
-      url === '/basics' ||
-      url.startsWith('/lesson/') ||
-      url.startsWith('/exam/run/'),
+    special = url.startsWith('/lesson/') || url.startsWith('/exam/run/'),
     [online, set] = useState(navigator.onLine)
   const navTrack = useRef({
     path: url,
@@ -93,9 +99,11 @@ export function App({ tracks }: { tracks: Track[] }) {
         ? nextTab > prevTab
           ? 'forward'
           : 'back'
-        : url === '/openings/black' && navTrack.current.path.startsWith('/openings')
+        : url === '/openings/black' &&
+            navTrack.current.path.startsWith('/openings')
           ? 'forward'
-          : url === '/openings/white' && navTrack.current.path === '/openings/black'
+          : url === '/openings/white' &&
+              navTrack.current.path === '/openings/black'
             ? 'back'
             : 'drill'
     navTrack.current = { path: url, tab: nextTab, dir }
@@ -179,20 +187,17 @@ export function App({ tracks }: { tracks: Track[] }) {
       (url.startsWith('/lesson/') &&
         t.units.some((u) => u.lessons.some((l) => url === '/lesson/' + l.id))),
   )
-  const course =
-    url === '/basics'
-      ? { id: 'basics', name: 'Làm quen bàn cờ' }
-      : track
-        ? {
-            id: guideKey(track),
-            name:
-              track.group === 'Cá nhân'
-                ? 'Biến cá nhân'
-                : track.side
-                  ? 'Kho khai cuộc'
-                  : track.name,
-          }
-        : null
+  const course = track
+    ? {
+        id: guideKey(track),
+        name:
+          track.group === 'Cá nhân'
+            ? 'Biến cá nhân'
+            : track.side
+              ? 'Kho khai cuộc'
+              : track.name,
+      }
+    : null
   const params = new URLSearchParams(loc.search)
   const lessonUnit = track?.units.find((u) =>
     u.lessons.some((l) => url === '/lesson/' + l.id),
@@ -222,9 +227,9 @@ export function App({ tracks }: { tracks: Track[] }) {
   const title =
     url === '/'
       ? p.settings.displayName.trim()
-        ? 'Chào, ' + p.settings.displayName.trim() + '!'
-        : 'Chào bạn!'
-      : url.startsWith('/track')
+        ? 'Kế hoạch · ' + p.settings.displayName.trim()
+        : 'Cuốn sổ Kế hoạch'
+      : url === '/path' || url.startsWith('/track')
         ? 'Lộ trình học'
         : url.startsWith('/openings')
           ? 'Kho khai cuộc'
@@ -232,10 +237,10 @@ export function App({ tracks }: { tracks: Track[] }) {
             ? 'Cài đặt'
             : url === '/profile/backup'
               ? 'Chuyển máy'
-              : url === '/basics'
-                ? 'Làm quen bàn cờ'
-                : url.startsWith('/lesson')
-                  ? 'Bài học'
+              : url.startsWith('/lesson')
+                ? 'Bài học'
+                : url.startsWith('/exam')
+                  ? 'Thi vượt cấp'
                   : links.find((x) => x[0] !== '/' && url.startsWith(x[0]))?.[1]
   return (
     <Catalog.Provider value={ts}>
@@ -255,7 +260,8 @@ export function App({ tracks }: { tracks: Track[] }) {
               key={n}
               end={to === '/'}
               className={({ isActive }) =>
-                isActive || (to === '/' && /^\/(track|lesson|basics)/.test(url))
+                isActive ||
+                (to === '/path' && /^\/(track|lesson|exam)/.test(url))
                   ? 'active'
                   : ''
               }
@@ -332,19 +338,18 @@ export function App({ tracks }: { tracks: Track[] }) {
                 data-nav-dir={navDir}
               >
                 <Routes location={loc} key={loc.pathname + loc.search}>
-                  <Route path="/" element={<Home />} />
+                  <Route path="/" element={<PlanPage />} />
+                  <Route path="/path" element={<Home />} />
                   <Route path="/track/:id" element={<Path />} />
-                  <Route path="/basics" element={<Basics />} />
                   <Route path="/lesson/:id" element={<Lesson />} />
                   <Route path="/openings/:side?" element={<Lobby />} />
                   <Route path="/review/:side?" element={<Review />} />
-                  <Route path="/exam" element={<Exam />} />
                   <Route path="/exam/bypass/:bypass" element={<Exam />} />
                   <Route path="/exam/run/:id/:question?" element={<Exam />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/profile/settings" element={<SettingsPage />} />
                   <Route path="/profile/backup" element={<Backup />} />
-                  <Route path="*" element={<Home />} />
+                  <Route path="*" element={<PlanPage />} />
                 </Routes>
               </div>
             </Suspense>

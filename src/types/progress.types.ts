@@ -1,6 +1,17 @@
 import type { Card } from 'ts-fsrs'
 import type { ExamAttempt } from './exam.types'
 import type { PersonalPack } from './opening.types'
+import type {
+  EloTracker,
+  GameReviewEntry,
+  LinkedAccounts,
+  PlanTaskLog,
+  SyncedGame,
+  TrainingPlan,
+  VisionLog,
+  WoodpeckerState,
+} from './plan.types'
+
 export type FS = { card: Card; lastReviewAt: number; misses: number }
 export type UserSettings = {
   limit: number
@@ -44,4 +55,12 @@ export interface Progress {
   combo: number
   backup: number
   created: number
+  accounts: LinkedAccounts
+  elo: EloTracker
+  plan: TrainingPlan
+  planLogs: Record<string, Record<string, PlanTaskLog>>
+  visionLogs: VisionLog[]
+  woodpecker: WoodpeckerState
+  gameReviews: GameReviewEntry[]
+  recentGames: SyncedGame[]
 }

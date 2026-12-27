@@ -3,9 +3,12 @@ import { ChevronLeft, ChevronRight, Check, ArrowRight, X } from 'lucide-react'
 import {
   createContext,
   useContext,
+  useEffect,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 import type { Track, Source, UnitDefinition } from '@models/track.types'
 import { subscribe, read } from '@engine/storage.db'
 import { missing } from '@engine/unlock.engine'
@@ -48,17 +51,35 @@ export function Pop({
   close: () => void
   children: ReactNode
 }) {
-  return (
-    <div className="overlay" onClick={close}>
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const overlays = document.querySelectorAll('body > .overlay')
+      if (overlays[overlays.length - 1] !== ref.current) return
+      e.stopPropagation()
+      close()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [close])
+  const node = (
+    <div ref={ref} className="overlay" onClick={close}>
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={title}
         className="dialog panel stack"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="row">
+        <div className="row dialogHead">
           <h2>{title}</h2>
-          <button className="icon" aria-label="Đóng" onClick={close}>
+          <button
+            type="button"
+            className="icon"
+            aria-label="Đóng"
+            onClick={close}
+          >
             <X />
           </button>
         </div>
@@ -66,6 +87,7 @@ export function Pop({
       </div>
     </div>
   )
+  return typeof document !== 'undefined' ? createPortal(node, document.body) : node
 }
 export const path = (s: Source) => '/lesson/' + s.lesson.id
 export function Finish({

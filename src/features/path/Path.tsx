@@ -32,7 +32,7 @@ export default function Path() {
   return (
     <div className="narrow stack">
       <Back
-        to={t.side ? '/openings/' + t.side : '/'}
+        to={t.side ? '/openings/' + t.side : '/path'}
         label={t.side ? colorName(t.side) : 'Lộ trình'}
       />
       <div className="panel stack trackCover">
@@ -86,12 +86,6 @@ export default function Path() {
           )}
         </div>
       </div>
-      {t.id === 'mental-os' && (
-        <Link to="/basics" className="line">
-          <b className="grow">Làm quen bàn cờ</b>
-          <ChevronRight size={18} />
-        </Link>
-      )}
       <div className="route">
         {t.units.map((u, i) => {
           const locked = missing(p, ts, t, u).length > 0,

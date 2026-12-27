@@ -52,12 +52,6 @@ const openingCounter = board(
   ['e4'],
   'black',
 )
-const mate = board(
-  '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
-  'Ra8#',
-  'Xe lên a8 · Chiếu bí',
-  ['g8'],
-)
 const center = board('', 'e4 e5 Nf3 Nc6', 'Mã c6 bảo vệ tốt e5', ['e5'])
 const defend = board(
   'e4 e5 Nf3 Nc6',
@@ -132,69 +126,54 @@ const scene = (
   body: string,
   art: Art,
 ): Frame => ({ kicker, title, body, art })
+
 export const welcomeStory: Frame[] = [
   scene(
-    'Chào mừng đến với',
-    'ChessNoob',
-    'Nền tảng luyện cờ vua miễn phí cho người đã biết chơi muốn bứt phá Elo — học có lộ trình từ tư duy thực chiến, khai cuộc đến cờ tàn.',
+    'Hãy bắt đầu thiết lập',
+    'Kế hoạch cải thiện Elo của bạn',
+    'ChessNoob là cuốn sổ huấn luyện cờ vua miễn phí cho người đã biết chơi muốn bứt phá lên 2000+ Elo: đồng bộ trực tiếp Lichess & Chess.com, đo mức tăng Elo thật và có hướng dẫn rõ từng bước.',
     'knight',
+  ),
+  scene(
+    'Cuốn sổ Kế hoạch',
+    'Biết chính xác hôm nay cần làm gì',
+    'Chọn nhịp luyện phù hợp (nhẹ, tiêu chuẩn, tăng tốc hoặc tự tùy chỉnh). Kết nối Lichess/Chess.com để tự đếm ván chậm, soi đồng hồ, hướng dẫn hậu kiểm ván thua và lưu kỷ lục luyện tầm nhìn.',
+    'clock',
   ),
   scene(
     'Lộ trình 9 học phần',
     'Học có hệ thống, hết đánh theo cảm tính',
-    'Bạn sẽ đi qua 9 học phần cốt lõi theo đúng thứ tự để sửa tận gốc lỗi biếu quân, nhìn ra ngay đòn chiến thuật như cú chĩa Mã f7 này và biết lập kế hoạch.',
+    '9 học phần cốt lõi đi từ tư duy quét an toàn (CCT), chiến thuật sắc bén như cú chĩa Mã f7 này, cấu trúc tốt, chiến lược, tính biến đến cờ tàn và ván mẫu kinh điển.',
     pair,
   ),
   scene(
-    'Kho khai cuộc',
+    'Kho khai cuộc trực quan',
     'Hiểu rõ từng nước cho cả Trắng và Đen',
-    'Không còn học vẹt thuộc lòng: mỗi nước đi đều trực quan hóa các ô ảnh hưởng, mối đe dọa và cạm bẫy kèm lời giải thích, sau đó bạn tự đánh lại toàn biến. Tiến độ bên Trắng và bên Đen tách riêng hoàn toàn.',
+    'Không còn học vẹt thuộc lòng: mỗi nước đi đều trực quan hóa các ô ảnh hưởng, mối đe dọa và kế hoạch bằng 4 màu rõ nét, sau đó bạn tự đánh lại toàn biến. Hỗ trợ nhập thêm PGN riêng.',
     bothSides,
   ),
   scene(
-    'Đấu trường giải đề',
-    'Test thực lực, sai đâu sửa tận gốc',
-    'Học xong mỗi phần sẽ mở đề chuyên đề và Đại đề tổng hợp hằng ngày. Nộp bài xong, hệ thống chấm từng câu và dẫn thẳng bạn về đúng chương bị hổng để vá ngay.',
-    mate,
-  ),
-  scene(
-    'Ôn tập thông minh',
+    'Ôn tập thông minh FSRS',
     'Nhắc đúng bài hay quên để nhớ thật lâu',
-    'Lịch ôn ngắt quãng tự theo dõi những biến khai cuộc và dạng bài bạn còn hay vấp để nhắc ôn lại đúng lúc sắp quên — chỉ vài phút mỗi ngày là thành phản xạ.',
+    'Lịch ôn ngắt quãng tự theo dõi những biến khai cuộc và dạng bài bạn còn hay vấp để nhắc ôn đúng lúc sắp quên — chỉ 5–10 phút mỗi ngày là thành phản xạ.',
     'review',
-  ),
-  scene(
-    'Hồ sơ & Sổ lỗi',
-    'Biết chính xác điểm nào đang kéo Elo xuống',
-    'Biểu đồ 8 kỹ năng kết hợp sổ ghi lỗi sau ván thua giúp bạn thấy rõ mình đang hổng ở mảng nào, từ đó tập trung luyện đúng chỗ thay vì cày lan man.',
-    'radar',
   ),
   scene(
     'Lưu ý trước khi bắt đầu',
     'Dành cho người đã biết chơi cờ',
-    'ChessNoob được thiết kế để nâng tầm trình độ cho người đã biết chơi nhưng đang chững Elo. Nếu bạn mới bắt đầu từ số 0 và chưa biết luật hay cách đi quân, hãy làm quen trước qua Duolingo hoặc YouTube rồi quay lại đây nhé.',
+    'ChessNoob tập trung nâng tầm sức cờ cho người đã biết luật và muốn vượt trần Elo. Bạn có thể bật thêm Duolingo Chess vào kế hoạch giữ nhịp nhẹ, hoặc vào thẳng bước thiết lập kế hoạch ngay bây giờ.',
     'path',
   ),
 ]
+
 type Intro = [string, string, Art, string, string, Art, string, string, Art]
 const courses: Record<string, Intro> = {
-  basics: [
-    'Ôn nhanh thao tác & luật cơ bản',
-    'Phần bổ trợ ngắn này giúp bạn làm quen cách chạm/kéo quân trên ChessNoob hoặc ôn lại nhanh luật cơ bản trước khi vào lộ trình nâng cao.',
-    'knight',
-    'Chạm chọn hoặc kéo thả trực tiếp',
-    'Bạn có thể chạm quân rồi chạm ô đích, hoặc kéo thả quân như trên bàn cờ thật. Ví dụ: đẩy tốt e2 lên e4 để mở màn ván cờ.',
-    board('', 'e4', 'Tốt tiến từ e2 lên e4'),
-    '12 bước ngắn, bỏ qua được ngay',
-    'Đi theo mũi tên ở vài bước đầu rồi tự thao tác ở các bước sau. Nếu đã rành luật và cách đi quân, bạn cứ quay về Lộ trình chính để học ngay các học phần nâng cao.',
-    'path',
-  ],
   mindset: [
     'Tâm lý vững mới giữ được Elo',
     'Rất nhiều người rớt Elo thê thảm không phải vì kém cờ, mà vì cay cú, đi ẩu và không biết rút kinh nghiệm sau ván thua. Học phần này giúp bạn xây thói quen học thông minh và giữ cái đầu lạnh.',
     'clock',
     'Mất quân oan chỉ vì vội vàng',
-    'Khi tâm lý nóng vội, ta rất dễ thấy tốt e5 là ăn ngay mà quên nhìn Mã c6 đang bảo vệ. Biết dừng lại rút ra đúng 2 bài học sau mỗi ván thua giúp bạn tiến bộ nhanh gấp nhiều lần đánh bừa.',
+    'Khi tâm lý nóng vội, ta rất dễ thấy tốt e5 là ăn ngay mà quên nhìn Mã c6 đang bảo vệ. Biết dừng lại rút ra đúng 1 bài học sau mỗi ván thua giúp bạn tiến bộ nhanh gấp nhiều lần đánh bừa.',
     defend,
     'Đọc tình huống & lật thẻ ghi nhớ',
     'Mỗi bài gói gọn một nguyên tắc thực chiến kèm câu hỏi xử lý tình huống. Cuối bài, bạn lật thẻ tự đánh giá mức độ nhớ để hệ thống hẹn lịch nhắc lại.',
@@ -229,8 +208,8 @@ const courses: Record<string, Intro> = {
     'Một nước Mã chĩa đôi cả Vua lẫn Hậu',
     'Mã nhảy f7 vừa chiếu Vua h8 vừa tấn công Hậu d8. Đen bắt buộc cứu Vua trước nên mất trắng Hậu ở nước sau — nhận diện nhanh mục tiêu hở sẽ giúp bạn kết liễu ván đấu gọn gàng.',
     pair,
-    'Tự đi đòn chiến thuật & bài tập tăng tốc',
-    'Bạn trực tiếp đi nước kết liễu trên bàn cờ, rèn phản xạ phân biệt thế có đòn hay không, cộng thêm bài "gõ kiến" lặp lại tăng tốc để nhìn phát thấy ngay đòn trong ván thật.',
+    'Tự đi đòn chiến thuật & bài mẫu Woodpecker',
+    'Bạn trực tiếp đi nước kết liễu trên bàn cờ, rèn phản xạ phân biệt thế có đòn hay không, và làm quen bộ mẫu Woodpecker để tự chạy chu kỳ nhiều ngày trong Cuốn sổ Kế hoạch.',
     twin,
   ],
   'pawn-structures': [
@@ -262,8 +241,8 @@ const courses: Record<string, Intro> = {
     'Hình dung trước vị trí quân sau khi di chuyển',
     'Mã b4 nhảy lên c6 sẽ đồng thời kiểm soát tiếp d8 và e7. Luyện nhìn trước đường quân như vậy giúp bạn kiểm tra biến trọn vẹn trước khi buông tay chạm quân.',
     fork,
-    'Rèn tầm nhìn 60 giây & tính mù theo từng lớp',
-    'Bạn sẽ luyện đọc tọa độ siêu tốc trong 60 giây, lọc nước ứng viên, đảo thứ tự nước đi và thử sức với bài tính mù (đọc dãy nước, ẩn biến rồi tự đánh lại từ trí nhớ).',
+    'Quét quân lỏng & tính mù theo từng lớp',
+    'Bạn sẽ rèn mắt quét quân lỏng toàn bàn cờ, phá điểm mù đường chéo dài và nước lùi, lọc nước ứng viên, đảo thứ tự nước đi và thử sức với bài tính mù không chạm quân.',
     calcLine,
   ],
   endgames: [

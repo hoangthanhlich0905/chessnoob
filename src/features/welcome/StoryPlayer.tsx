@@ -233,7 +233,7 @@ export function StoryPlayer({
                   ? 'Hoàn tất'
                   : course
                     ? 'Vào học'
-                    : 'Bắt đầu'
+                    : 'Thiết lập kế hoạch'
                 : i === 0 && !course
                   ? 'Khám phá'
                   : 'Tiếp theo'}
@@ -249,7 +249,7 @@ export function StoryPlayer({
                     <ArrowLeft size={16} /> Quay lại
                   </>
                 ) : (
-                  'Thiết lập ngay'
+                  'Thiết lập kế hoạch ngay'
                 )}
               </button>
             )}

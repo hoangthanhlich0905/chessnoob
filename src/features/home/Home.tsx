@@ -1,15 +1,13 @@
 import { Help } from '../welcome/Help'
 import {
   ArrowRight,
-  ArrowUpRight,
   ChevronRight,
   LockKeyhole,
   Check,
   Settings2,
   Clock3,
-  RotateCcw,
-  Lightbulb,
   Layers,
+  NotebookPen,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
@@ -19,93 +17,7 @@ import { sources } from '@engine/catalog'
 import type { Track } from '@models/track.types'
 import { daily, due, day } from '@engine/fsrs.engine'
 import { aims, chessmen } from '@content/preferences'
-import mates from '@content/tracks/tactics/unit-mates'
-import { Board } from '@shared/components/ChessBoard'
-import { arrow, turn, play, position } from '@engine/chess-core'
 
-function Warmup() {
-  const problems = mates.lessons[0].activities.flatMap((a) =>
-    a.type === 'tactical-puzzle' &&
-    a.line.length === 1 &&
-    a.line[0].endsWith('#')
-      ? [{ san: a.line[0], fen: a.fen!, why: a.explanation }]
-      : [],
-  )
-  const [i, set] = useState(Number(day().replaceAll('-', '')) % problems.length)
-  const [message, say] = useState(''),
-    [won, win] = useState(''),
-    [hint, reveal] = useState(false)
-  const q = problems[i],
-    fen = position(q.fen),
-    side = turn(fen)
-  return (
-    <div className="warmup stack panel">
-      <div className="row">
-        <h3 className="withHelp">
-          Khởi động <Help topic="warmup" />
-        </h3>
-        <button
-          className="bare"
-          onClick={() => {
-            set((i + 1) % problems.length)
-            say('')
-            win('')
-            reveal(false)
-          }}
-        >
-          <RotateCcw size={15} />
-          Đổi thế
-        </button>
-      </div>
-      <div className="row" data-guide="warmup">
-        <small aria-live="polite">
-          {message ||
-            (side === 'white' ? 'Trắng' : 'Đen') + ' chiếu bí trong 1 nước'}
-        </small>
-        {!won && (
-          <button
-            className="bare"
-            title="Gợi ý"
-            aria-label="Gợi ý"
-            aria-pressed={hint}
-            onClick={() => reveal(!hint)}
-          >
-            <Lightbulb size={18} />
-          </button>
-        )}
-      </div>
-      <Board
-        coords={false}
-        fen={won || fen}
-        side={side}
-        marks={hint && !won ? [arrow(fen, q.san)] : []}
-        move={
-          won
-            ? undefined
-            : (san) => {
-                const c = play([san], fen)
-                if (c.isCheckmate()) {
-                  win(c.fen())
-                  say('Chiếu bí! ' + san)
-                } else say('Vua vẫn thoát được. Thử lại nhé.')
-              }
-        }
-      />
-      {won && (
-        <>
-          <p>
-            {message.endsWith(q.san)
-              ? q.why
-              : 'Bạn đã tìm ra một phương án khác.'}
-          </p>
-          <Link to={'/lesson/' + mates.lessons[0].id} className="row">
-            Luyện thêm chiếu bí <ArrowUpRight size={17} />
-          </Link>
-        </>
-      )}
-    </div>
-  )
-}
 function Habit() {
   const p = useP(),
     { lessons, reviews } = daily(p),
@@ -128,7 +40,7 @@ function Habit() {
       <div className="row habitGoal" data-guide="habit">
         <Help topic="habit" />
         <span className="grow">
-          {n >= target ? 'Đã đạt mục tiêu' : 'Mục tiêu học'}
+          {n >= target ? 'Đã đạt mục tiêu bài học' : 'Mục tiêu lượt học'}
         </span>
         <b>
           {n}/{target} lượt
@@ -152,6 +64,7 @@ function Habit() {
     </section>
   )
 }
+
 export default function Home() {
   const ts = useTs(),
     p = useP(),
@@ -175,13 +88,13 @@ export default function Home() {
     current.track.side ? groups[0] : current.track.group,
   )
   const count = due(p).length,
-    attempt = p.attempts.find((a) => !a.end)
+    bypassAttempt = p.attempts.find((a) => !a.end && a.bypass)
   const tracks = normal.filter((t) => t.group === group)
   return (
     <div className="dashboard">
       <section className="todayLesson">
         <div className="overline">
-          Bài học hôm nay
+          Bài học tiếp theo
           <Help topic="today" />
         </div>
         <h1>{current.lesson.title}</h1>
@@ -190,8 +103,7 @@ export default function Home() {
           <Clock3 size={14} />5 phút
         </div>
         <Link data-guide="today" className="btn primary" to={path(current)}>
-          {p.last || p.basics.length ? 'Học tiếp' : 'Bắt đầu học'}{' '}
-          <ArrowRight size={19} />
+          {p.last ? 'Học tiếp' : 'Bắt đầu học'} <ArrowRight size={19} />
         </Link>
       </section>
       <Habit />
@@ -279,9 +191,18 @@ export default function Home() {
         </div>
       </section>
       <div className="sidePractice stack">
-        {attempt && (
-          <Link className="line" to={'/exam/run/' + attempt.id}>
-            Làm tiếp đề · {attempt.answers.length}/{attempt.questions.length}
+        <Link className="line" to="/">
+          <NotebookPen />
+          <div className="grow">
+            <b>Cuốn sổ Kế hoạch</b>
+            <small>Xem checklist tăng Elo & lịch sử ván đấu hôm nay</small>
+          </div>
+          <ChevronRight />
+        </Link>
+        {bypassAttempt && (
+          <Link className="line" to={'/exam/run/' + bypassAttempt.id}>
+            Làm tiếp bài thi vượt cấp · {bypassAttempt.answers.length}/
+            {bypassAttempt.questions.length}
             <ChevronRight />
           </Link>
         )}
@@ -291,7 +212,6 @@ export default function Home() {
             Ôn {count} bài đến hạn <ChevronRight />
           </Link>
         )}
-        <Warmup key={day()} />
       </div>
       {locked && (
         <Pop title={locked.name} close={() => set(undefined)}>

@@ -40,7 +40,6 @@ export default function Lesson() {
     }),
     [playing, play] = useState(false),
     [game, watch] = useState(-1),
-    [round, cycle] = useState(0),
     [chain, step] = useState(0),
     [missed, miss] = useState(false)
   const list = useMemo(() => {
@@ -140,10 +139,7 @@ export default function Lesson() {
   const next = () => {
     result(undefined)
     if (index === l.activities.length - 1) {
-      if ('wood' in a && a.wood && round < 3) {
-        cycle(round + 1)
-        set(l.activities.findIndex((x) => 'wood' in x && x.wood))
-      } else if (t.id === 'mindset') change('card')
+      if (t.id === 'mindset') change('card')
       else finish()
     } else set(index + 1)
   }
@@ -234,7 +230,6 @@ export default function Lesson() {
           <div className="row">
             <b>{l.title}</b>
             <small>
-              {'wood' in a && a.wood ? 'Vòng ' + (round + 1) + '/4 · ' : ''}
               {index + 1}/{l.activities.length}
             </small>
           </div>
@@ -281,9 +276,8 @@ export default function Lesson() {
             </div>
           ) : (
             <Exercise
-              key={index + '-' + round}
+              key={index}
               item={a}
-              seconds={'wood' in a && a.wood ? 32 / 2 ** round : undefined}
               done={(r) => {
                 sound(r.ok)
                 if (!r.ok) {

@@ -1,4 +1,3 @@
-import { basics } from '@content/basics'
 import { boardPractice } from '@engine/board-practice'
 import { writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
@@ -33,16 +32,9 @@ function check(fen: string, san: string) {
   moves++
   return c.fen()
 }
-for (const b of basics) {
-  context = b.id
-  unique(b.id)
-  assert(validateFen(b.fen).ok)
-  check(b.fen, b.san)
-  exercises++
-}
 const ts = await Promise.all(defs.map(load))
 const introductions = [
-  ...new Set([...ts.map(guideKey), 'basics', 'personal']),
+  ...new Set([...ts.map(guideKey), 'personal']),
 ].flatMap((id) => {
   const frames = guideStory(id)
   assert.equal(frames.length, 3, 'Thiếu giới thiệu ' + id)

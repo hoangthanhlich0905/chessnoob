@@ -7,10 +7,10 @@ export default {
       id: 'tactics-wood-lesson',
       title: 'Bốn vòng gõ kiến',
       body: [
-        'Nguyên tắc: Phương pháp Woodpecker (Gõ kiến) của GM Axel Smith & Hans Tikkanen giúp bạn đẩy phản xạ chiến thuật lên mức bản năng 2000+: giải LẶP LẠI cùng một bộ thế cờ chất lượng cao qua nhiều vòng, mỗi vòng cắt ngắn một nửa thời gian cho đến khi nhìn thoáng qua là thấy ngay mẫu đòn.',
-        'Cách thực hiện: Vòng 1 giải thật kỹ để hiểu trọn vẹn ý tưởng đòn (không đoán bừa); Vòng 2 giải lại bộ thế này trong nửa thời gian; Vòng 3 và 4 đẩy tốc độ nhận diện dưới 10–15 giây mỗi thế nhưng vẫn giữ độ chính xác trên 90%.',
-        'Sai lầm hay gặp: Cố giải nhanh ngay từ vòng 1 dẫn tới đi ẩu, không kiểm tra ô thoát hay nước phản công của đối thủ, vô tình khắc sâu thói quen đoán bừa vào tiềm thức.',
-        'Mẹo nhớ: Chậm để chính xác trước — tốc độ là phần thưởng tự nhiên của việc lặp đúng mẫu.',
+        'Nguyên tắc: Phương pháp Woodpecker (Gõ kiến) của GM Axel Smith & Hans Tikkanen giúp biến các đòn chiến thuật phức tạp thành phản xạ tức thì: giải LẶP LẠI cùng một bộ 50–200 thế cờ chất lượng qua 3–4 chu kỳ cách nhau nhiều ngày, mỗi chu kỳ giảm một nửa tổng thời gian nhưng vẫn giữ độ chính xác ≥ 90%.',
+        'Cách thực hiện: Trong bài này bạn sẽ giải trọn 1 vòng mẫu gồm 10 đòn kinh điển thật cẩn thận để nắm chuẩn quy trình (tính trọn biến đáp trả trước khi chạm quân). Sau đó, bật theo dõi chu kỳ Woodpecker thật trong Cuốn sổ Kế hoạch kết hợp Lichess Themes / ChessTempo để lặp lại theo chu kỳ nhiều ngày.',
+        'Sai lầm hay gặp: Cố lặp 4 vòng liên tiếp trong 5 phút biến thành học vẹt đáp án thay vì rèn nhận diện mẫu, hoặc đi ẩu ngay từ vòng 1 mà không kiểm tra nước phản công của đối thủ.',
+        'Mẹo nhớ: Chậm và chính xác trên 90% ở Chu kỳ 1 — tốc độ sẽ tự đến ở Chu kỳ 2 và 3.',
       ].join('\n'),
       activities: [
         {

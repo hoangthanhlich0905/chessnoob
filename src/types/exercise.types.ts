@@ -30,7 +30,6 @@ export type ExerciseItem = {
       correct?: number
     }
   | { type: 'priority-sort'; items: string[] }
-  | { type: 'vision-gym'; mode: 'coords' | 'color' | 'lpdo' | 'knight' }
   | {
       type: 'guess-move' | 'tactical-puzzle'
       line: string[]

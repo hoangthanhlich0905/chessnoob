@@ -1,9 +1,76 @@
 import { boards, sets, aims, goals, accents } from '@content/preferences'
 import type { Progress, FS } from '@models/progress.types'
+import type {
+  EloTracker,
+  LinkedAccounts,
+  TrainingPlan,
+  WoodpeckerState,
+} from '@models/plan.types'
 import { ID_REDIRECT_MAP as redirects } from '@content/id-migrations'
-export function fresh(): Progress {
+import { day } from './fsrs.engine'
+
+export function defaultAccounts(): LinkedAccounts {
   return {
-    schemaVersion: 3,
+    lichess: '',
+    chesscom: '',
+    primarySource: 'lichess_rapid',
+    preferredTrainer: 'lichess',
+  }
+}
+
+export function defaultElo(): EloTracker {
+  return {
+    baselineBySource: {},
+    currentBySource: {},
+    snapshots: [],
+  }
+}
+
+export function defaultPlan(today = day()): TrainingPlan {
+  return {
+    configured: false,
+    preset: 'standard',
+    startedAt: today,
+    dailyMinutes: 50,
+    daysPerWeek: 6,
+    restDays: [6], // Chủ nhật nghỉ mặc định
+    anchorTime: '20:30',
+    minTimeControlSec: 900,
+    minTimeControlLabel: '15+10',
+    weeklySlowGames: 5,
+    dailySlowGames: 1,
+    weeklyLessons: 3,
+    tacticsMinutes: 15,
+    visionDaysPerWeek: 3,
+    visionLevel: 1,
+    includeWoodpecker: true,
+    includeEndgame: true,
+    includeClassics: true,
+    includeDuolingo: false,
+    stopLossLimit: 2,
+    focusArea: 'safety',
+    focusStartedAt: today,
+    focusWeeks: 2,
+    busyDays: [],
+  }
+}
+
+export function defaultWoodpecker(today = day()): WoodpeckerState {
+  return {
+    active: false,
+    setName: 'Bộ chiến thuật nền (Lichess Themes)',
+    totalPuzzles: 100,
+    cycle: 1,
+    solvedInCycle: 0,
+    cycleStartedAt: today,
+    history: [],
+  }
+}
+
+export function fresh(): Progress {
+  const today = day()
+  return {
+    schemaVersion: 4,
     mastery: {},
     seenGuides: [],
     basics: [],
@@ -41,22 +108,62 @@ export function fresh(): Progress {
     combo: 0,
     backup: 0,
     created: Date.now(),
+    accounts: defaultAccounts(),
+    elo: defaultElo(),
+    plan: defaultPlan(today),
+    planLogs: {},
+    visionLogs: [],
+    woodpecker: defaultWoodpecker(today),
+    gameReviews: [],
+    recentGames: [],
   }
 }
+
 export function migrate(data: Progress) {
-  if (![1, 2, 3].includes(data.schemaVersion))
+  if (![1, 2, 3, 4].includes(data.schemaVersion))
     throw Error('Phiên bản sao lưu không tương thích.')
-  const p = {
-    ...fresh(),
-    ...structuredClone(data),
-    settings: { ...fresh().settings, ...data.settings },
-    schemaVersion: 3,
+  const base = fresh()
+  const raw = structuredClone(data)
+  const p: Progress = {
+    ...base,
+    ...raw,
+    settings: { ...base.settings, ...raw.settings },
+    accounts: { ...base.accounts, ...(raw.accounts ?? {}) },
+    elo: {
+      baselineBySource: { ...(raw.elo?.baselineBySource ?? {}) },
+      currentBySource: { ...(raw.elo?.currentBySource ?? {}) },
+      snapshots: Array.isArray(raw.elo?.snapshots) ? raw.elo.snapshots : [],
+    },
+    plan: { ...base.plan, ...(raw.plan ?? {}) },
+    planLogs:
+      raw.planLogs && typeof raw.planLogs === 'object' ? raw.planLogs : {},
+    visionLogs: Array.isArray(raw.visionLogs) ? raw.visionLogs : [],
+    woodpecker: {
+      ...base.woodpecker,
+      ...(raw.woodpecker ?? {}),
+      history: Array.isArray(raw.woodpecker?.history)
+        ? raw.woodpecker.history
+        : [],
+    },
+    gameReviews: Array.isArray(raw.gameReviews) ? raw.gameReviews : [],
+    recentGames: Array.isArray(raw.recentGames) ? raw.recentGames : [],
+    schemaVersion: 4,
   }
   p.seenGuides = Array.isArray(p.seenGuides)
     ? [...new Set(p.seenGuides.filter((id) => typeof id === 'string'))]
     : []
+  p.plan.restDays = Array.isArray(p.plan.restDays)
+    ? [...new Set(p.plan.restDays.filter((n) => n >= 0 && n <= 6))]
+    : base.plan.restDays
+  p.plan.busyDays = Array.isArray(p.plan.busyDays)
+    ? [...new Set(p.plan.busyDays.filter((d) => typeof d === 'string'))]
+    : []
+  p.accounts.lichess =
+    typeof p.accounts.lichess === 'string' ? p.accounts.lichess.trim() : ''
+  p.accounts.chesscom =
+    typeof p.accounts.chesscom === 'string' ? p.accounts.chesscom.trim() : ''
   const s = p.settings,
-    defaults = fresh().settings
+    defaults = base.settings
   if (typeof s.lowMotion !== 'boolean') s.lowMotion = false
   if (!boards.some((b) => b[0] === s.board)) s.board = defaults.board
   if (!sets.some((x) => x[0] === s.set)) s.set = defaults.set

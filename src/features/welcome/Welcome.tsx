@@ -1,14 +1,14 @@
-import { FlowText } from './FlowText'
-import { Help } from './Help'
 import { StoryPlayer } from './StoryPlayer'
 import { welcomeStory } from '@content/guides/stories'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Sun, Moon } from 'lucide-react'
+import { Sun, Moon } from 'lucide-react'
 import { useP } from '@shared/ui'
 import { edit } from '@engine/storage.db'
-import { aims, goals } from '@content/preferences'
+import { goals } from '@content/preferences'
 import type { UserSettings } from '@models/progress.types'
+import { PlanWizard } from '../plan/PlanWizard'
+
 export function ColorMode() {
   const s = useP().settings
   return (
@@ -29,10 +29,10 @@ export function ColorMode() {
     </button>
   )
 }
+
 export function DailyChoice({
   s,
   set,
-  inSettings = false,
 }: {
   inSettings?: boolean
   s: UserSettings
@@ -40,7 +40,7 @@ export function DailyChoice({
 }) {
   return (
     <div className="stack pace">
-      <b>Bạn muốn học bao nhiêu lượt mỗi ngày?</b>
+      <b>Bạn muốn học bao nhiêu lượt trên ChessNoob mỗi ngày?</b>
       <div className="aimRow">
         {goals.map((n) => (
           <button
@@ -54,73 +54,40 @@ export function DailyChoice({
         ))}
       </div>
       <small>
-        1 lượt = hoàn thành 1 bài học mới hoặc 1 bài ôn tập (khoảng{' '}
+        1 lượt = hoàn thành 1 bài học mới hoặc 1 lượt ôn tập FSRS (khoảng{' '}
         {s.target * 5} phút/ngày).
       </small>
-      <b className="withHelp">
-        Bạn muốn giải tối đa bao nhiêu đề mỗi ngày?
-        {inSettings && <Help topic="daily" />}
-      </b>
-      <div className="aimRow" data-guide="daily">
-        {[1, 2, 3, 0].map((n) => (
-          <button
-            type="button"
-            key={n}
-            aria-pressed={n === s.exams}
-            onClick={() => set({ exams: n })}
-          >
-            {n ? n + ' đề' : 'Tùy sức'}
-          </button>
-        ))}
-      </div>
-      <small>Áp dụng cho cả đề chuyên đề và Đại đề tổng hợp.</small>
     </div>
   )
 }
+
 export function Welcome() {
   const p = useP(),
-    [step, setStep] = useState(0),
-    [stepDir, setStepDir] = useState<1 | -1>(1),
-    [draft, update] = useState(p.settings),
+    [showSetup, setShowSetup] = useState(false),
     nav = useNavigate()
-  function go(next: number) {
-    setStepDir(next >= step ? 1 : -1)
-    setStep(next)
-  }
-  const patch = (fields: Partial<UserSettings>) =>
-    update({ ...draft, ...fields })
-  function enter(tour: boolean, restore = false) {
+
+  function skip(restore = false) {
     edit((d) => {
-      d.settings = {
-        ...draft,
-        displayName: draft.displayName.trim(),
-        dark: d.settings.dark,
-        lowMotion: d.settings.lowMotion,
-        allowMotion: d.settings.allowMotion,
-        introduced: true,
-        tour: tour ? 0 : -1,
-      }
+      d.settings.introduced = true
+      d.settings.tour = -1
     })
     if (restore) nav('/profile/backup', { replace: true })
-    else if (
-      tour ||
-      location.hash.includes('/profile/settings') ||
-      location.hash.includes('/gioi-thieu')
-    )
-      nav('/', { replace: true })
+    else nav('/', { replace: true })
   }
-  if (step === 0) {
-    const resume = !!(Object.keys(p.mastery).length || p.basics.length)
+
+  if (!showSetup) {
+    const resume = !!(Object.keys(p.mastery).length || p.plan.configured)
     return (
       <StoryPlayer
         slides={welcomeStory}
-        onSkip={() => enter(false)}
-        onDone={() => go(1)}
-        recover={() => enter(false, !resume)}
+        onSkip={() => skip(false)}
+        onDone={() => setShowSetup(true)}
+        recover={() => skip(!resume)}
         resume={resume}
       />
     )
   }
+
   return (
     <div className="welcome setup">
       <div className="print">
@@ -137,96 +104,17 @@ export function Welcome() {
           </div>
           <div className="inline">
             <ColorMode />
-            <button className="bare" onClick={() => enter(false)}>
+            <button className="bare" onClick={() => skip(false)}>
               Bỏ qua
             </button>
           </div>
         </div>
-        <form
-          key={step}
-          className={'setupBody popIn ' + (stepDir > 0 ? 'fromNext' : 'fromPrev')}
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (step === 3) enter(true)
-            else go(step + 1)
-          }}
-        >
-          <div className="stepCount">
-            <span>{step} / 3</span>
-            {[1, 2, 3].map((k) => (
-              <i className={k <= step ? 'passed' : ''} key={k} />
-            ))}
-          </div>
-          <h1>
-            <FlowText
-              heading
-              pace="setup"
-              delay={60}
-              text={
-                step === 1
-                  ? 'Bạn tên là gì?'
-                  : step === 2
-                    ? 'Bạn muốn cải thiện điểm nào trước?'
-                    : 'Nhịp học của bạn'
-              }
-            />
-          </h1>
-          {step === 1 ? (
-            <>
-              <input
-                autoFocus
-                aria-label="Tên của bạn"
-                autoComplete="given-name"
-                placeholder="Tên hoặc biệt danh"
-                value={draft.displayName}
-                maxLength={28}
-                onChange={(e) => patch({ displayName: e.target.value })}
-              />
-              <small>Bạn có thể đổi tên trong Hồ sơ → Cài đặt.</small>
-            </>
-          ) : step === 2 ? (
-            <div className="goals">
-              {aims.map((v, i) => (
-                <button
-                  type="button"
-                  aria-pressed={draft.goal === v.key}
-                  onClick={() => patch({ goal: v.key })}
-                  key={v.key}
-                >
-                  <img
-                    alt=""
-                    src={
-                      import.meta.env.BASE_URL +
-                      'pieces/porcelain/white-' +
-                      ['pawn', 'knight', 'rook', 'king'][i] +
-                      '.svg'
-                    }
-                  />
-                  <div className="grow">
-                    <b>{v.title}</b>
-                    <small>{v.detail}</small>
-                  </div>
-                  {draft.goal === v.key && (
-                    <span className="choiceCheck">
-                      <Check size={17} />
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <DailyChoice s={draft} set={patch} />
-          )}
-          <div className="row actions">
-            <button type="button" className="bare" onClick={() => go(step - 1)}>
-              <ArrowLeft size={17} />
-              Quay lại
-            </button>
-            <button className="primary">
-              {step === 3 ? 'Vào học' : 'Tiếp tục'} <ArrowRight size={17} />
-            </button>
-          </div>
-        </form>
+        <PlanWizard
+          initial={p}
+          mode="onboarding"
+          onBackFromStep1={() => setShowSetup(false)}
+          onFinish={() => nav('/', { replace: true })}
+        />
         <div className="credit">
           Được làm bởi <strong>Hoàng The Elegant</strong>.
         </div>

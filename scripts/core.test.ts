@@ -11,11 +11,29 @@ import { imported } from '@engine/pgn-importer'
 import { missing, grandReady, percent } from '@engine/unlock.engine'
 import { feedback, branchStart, initial } from '@engine/opening-drill.engine'
 import { generate, bank } from '@engine/exam.engine'
+import {
+  applyRatingsToProgress,
+  getEloSummary,
+  parseChesscomGames,
+  parseLichessNdjson,
+} from '@engine/platforms.service'
+import {
+  buildPlanFromPreset,
+  getDailyChecklist,
+  getWeeklyCoachReport,
+} from '@engine/plan.engine'
+import { PLAN_PRESETS, TASK_GUIDES } from '@content/plan/guides'
 import { Chess } from 'chess.js'
+
 const ts = await Promise.all(defs.map(load))
+
 test('Mỗi học phần đều có đủ mục tiêu, ví dụ và cách luyện; hướng dẫn khai cuộc viết chung', () => {
-  assert.equal(welcomeStory.length, 7)
-  const keys = [...new Set([...ts.map(guideKey), 'basics', 'personal'])]
+  assert.equal(welcomeStory.length, 6)
+  assert(
+    welcomeStory[0].title.includes('Kế hoạch cải thiện Elo'),
+    'Slide mở đầu phải giới thiệu thiết lập kế hoạch cải thiện Elo',
+  )
+  const keys = [...new Set([...ts.map(guideKey), 'personal'])]
   for (const id of keys) {
     const scenes = guideStory(id)
     assert.deepEqual(
@@ -41,7 +59,10 @@ test('Mỗi học phần đều có đủ mục tiêu, ví dụ và cách luyệ
     )
   }
   assert.equal(tourStops.length, new Set(tourStops.map((s) => s.topic)).size)
+  assert.equal(tourStops[0].route, '/')
+  assert.equal(tourStops[0].name, 'Kế hoạch')
 })
+
 test('Tiến độ cũ, sao lưu và gộp giữ dấu đã xem giới thiệu', async () => {
   const p = fresh()
   Reflect.deleteProperty(p, 'seenGuides')
@@ -51,22 +72,23 @@ test('Tiến độ cũ, sao lưu và gộp giữ dấu đã xem giới thiệu',
   assert.deepEqual(old.seenGuides, [])
   assert.equal(old.settings.lowMotion, false)
   assert.equal(old.settings.introduced, true)
-  old.seenGuides = ['basics', 'italian-white']
+  old.seenGuides = ['italian-white']
   old.settings.lowMotion = true
   const other = fresh()
-  other.seenGuides = ['basics', 'italian-black']
+  other.seenGuides = ['italian-black']
   for (const compact of [false, true]) {
     const copy = await unpack(await pack(old, compact))
     assert.deepEqual(copy.seenGuides, old.seenGuides)
     assert.equal(copy.settings.lowMotion, true)
     assert.deepEqual(merge(copy, other).seenGuides, [
-      'basics',
       'italian-white',
       'italian-black',
     ])
   }
 })
+
 const t = (id: string) => ts.find((x) => x.id === id)!
+
 test('Hai cánh độc lập, đúng số chương và nút', () => {
   const p = fresh(),
     w = t('italian-white'),
@@ -81,26 +103,29 @@ test('Hai cánh độc lập, đúng số chương và nút', () => {
   assert(!missing(p, ts, w, w.units[1]).length)
   assert(missing(p, ts, b, b.units[1]).length)
 })
+
 test('Nước thay thế, bẫy khai cuộc và vào thẳng điểm rẽ nhánh', () => {
   const m = t('italian-white').units[1].lessons[1].lines![0].moves
   assert.equal(feedback(m[12], 'Bb3').kind, 'soft')
   assert.equal(feedback(m[12], 'a4').kind, 'good')
   assert.equal(feedback(m[4], 'Nxe5').line?.[0], 'Nxe5')
 
-  // First intro lesson stays on move 1; deeper branch lessons jump past repeated setup moves
   const wIntro = t('italian-white').units[0].lessons[0].lines![0]
   assert.equal(branchStart(wIntro, []), 0)
   const wPianissimo = t('italian-white').units[1]
   const wTour = wPianissimo.lessons[2].lines![0]
-  const wTourPeers = wPianissimo.lessons.slice(0, 3).flatMap((l) => l.lines ?? [])
+  const wTourPeers = wPianissimo.lessons
+    .slice(0, 3)
+    .flatMap((l) => l.lines ?? [])
   assert.equal(branchStart(wTour, wTourPeers), 18) // 10. Nbd2
   assert.equal(wTour.moves[18].san, 'Nbd2')
 
-  // Every variation across both wings yields a valid in-bounds user move
   for (const track of [t('italian-white'), t('italian-black')]) {
     for (const u of track.units) {
       for (let li = 0; li < u.lessons.length; li++) {
-        const peers = u.lessons.slice(0, li + 1).flatMap((l) => l.lines ?? [])
+        const peers = u.lessons
+          .slice(0, li + 1)
+          .flatMap((l) => l.lines ?? [])
         for (const v of u.lessons[li].lines ?? []) {
           const s = branchStart(v, peers)
           assert(s >= initial(v) && s < v.moves.length)
@@ -110,6 +135,7 @@ test('Nước thay thế, bẫy khai cuộc và vào thẳng điểm rẽ nhánh
     }
   }
 })
+
 test('Đọc RAV lồng nhau và chú thích', () => {
   const s = imported({
     id: 'x',
@@ -120,6 +146,7 @@ test('Đọc RAV lồng nhau và chú thích', () => {
   assert.equal(sources([s]).length, 3)
   assert.equal(s.units[0].lessons[1].lines![0].moves[1].goal, 'Sicilia')
 })
+
 test('Nửa đêm dùng ngày của máy', () => {
   assert.equal(day(new Date(2026, 0, 1, 0, 5)), '2026-01-01')
   assert.equal(day(new Date(2026, 0, 1, 0, 5), -1), '2025-12-31')
@@ -133,6 +160,7 @@ test('Nửa đêm dùng ngày của máy', () => {
   freeze(p)
   assert(+p.cards.lesson.card.due >= before)
 })
+
 test('Kiểm tra mã, tệp, ngày FSRS và giới hạn 3.500', async () => {
   const p = fresh()
   study(p, 'sample', 3)
@@ -148,11 +176,13 @@ test('Kiểm tra mã, tệp, ngày FSRS và giới hạn 3.500', async () => {
   for (let k = 0; k < 250; k++) study(p, crypto.randomUUID(), 3)
   await assert.rejects(pack(p, true), /3.500/)
 })
-test('Gộp, chống trùng UUID, đổi ID khi nâng cấp', () => {
+
+test('Gộp, chống trùng UUID, đổi ID khi nâng cấp v1 → v4', () => {
   const a = fresh()
   study(a, 'italian-w-u3-moller', 3)
   a.schemaVersion = 1
   const b = migrate(a)
+  assert.equal(b.schemaVersion, 4)
   const id = 'italian-w-moller'
   assert.equal(b.mastery[id], 1)
   assert(b.cards[id])
@@ -165,7 +195,8 @@ test('Gộp, chống trùng UUID, đổi ID khi nâng cấp', () => {
   assert.equal(d.mastery[id], 3)
   assert.equal(d.cards[id].lastReviewAt, b.cards[id].lastReviewAt)
 })
-test('Điều kiện chéo, miễn thi, khám phá tự do và Đại đề', () => {
+
+test('Điều kiện chéo, miễn thi vượt cấp và khám phá tự do', () => {
   const p = fresh()
   assert(!grandReady(p, ts))
   const pawn = t('pawn-structures')
@@ -181,26 +212,13 @@ test('Điều kiện chéo, miễn thi, khám phá tự do và Đại đề', ()
   assert(!missing(p, ts, t('calculation'), u).length)
   p.settings.free = true
   assert(grandReady(p, ts))
-  p.settings.free = false
-  for (const s of sources(ts)) p.mastery[s.lesson.id] = 1
-  assert(grandReady(p, ts))
 })
-test('Đề có nguồn, đủ độ dài và thay máy khi chưa có mạng', () => {
+
+test('Thi vượt cấp 8 câu có nguồn hợp lệ và thay máy khi ngoại tuyến', () => {
   const p = fresh()
-  for (const n of [8, 15, 25])
-    for (const off of [true, false]) {
-      p.settings.length = n
-      const a = generate(p, ts, 'all', undefined, off)
-      assert.equal(a.questions.length, n)
-      assert.equal(
-        a.questions.at(-1)!.item.type,
-        off ? 'tactical-puzzle' : 'live-stockfish',
-      )
-      if (off)
-        assert(!a.questions.some((x) => x.item.type === 'live-stockfish'))
-    }
   const q = generate(p, ts, 'all', 'pawn-structures', true)
   assert.equal(q.questions.length, 8)
+  assert(!q.questions.some((x) => x.item.type === 'live-stockfish'))
   for (const x of bank(sources(ts))) {
     const s = x.origin
     assert(
@@ -214,7 +232,8 @@ test('Đề có nguồn, đủ độ dài và thay máy khi chưa có mạng', (
     }
   }
 })
-test('Thực hành giữ đủ các dạng bài tập giàu tương tác và đúng thứ tự sư phạm', () => {
+
+test('Thực hành giữ đủ các dạng bài tập giàu tương tác (đã bỏ vision-gym tự chế)', () => {
   const seen = new Set<string>()
   for (const s of sources(ts)) {
     const a = boardPractice(s.lesson)
@@ -243,81 +262,191 @@ test('Thực hành giữ đủ các dạng bài tập giàu tương tác và đ�
     'blind-calc',
     'board-spotter',
     'tactical-puzzle',
-    'vision-gym',
     'live-stockfish',
     'guess-move',
     'priority-sort',
   ])
     assert(seen.has(kind), 'Thiếu dạng bài tập ' + kind)
-  for (const q of bank(sources(ts.filter((t) => t.side))))
-    assert.equal(q.item.type, 'tactical-puzzle')
+  assert(!seen.has('vision-gym'), 'Không còn widget vision-gym tự chế')
 })
-test('Nâng cấp v2 và mang hồ sơ, giao diện, lịch ôn qua hai kiểu sao lưu', async () => {
+
+test('Nâng cấp v2/v3 → v4 và mang toàn bộ Kế hoạch, mốc Elo, Tầm nhìn qua sao lưu', async () => {
   const p = fresh()
   const id = 'italian-w-first'
   study(p, id, 3)
   const old = JSON.parse(JSON.stringify(p))
-  old.schemaVersion = 2
-  old.settings = { board: 'wood', dark: true, limit: 40 }
+  old.schemaVersion = 3
+  delete old.plan
+  delete old.accounts
+  delete old.elo
   const a = migrate(old)
-  assert.equal(a.schemaVersion, 3)
-  assert.equal(a.settings.dark, true)
-  assert.equal(a.settings.set, 'porcelain')
-  assert.equal(a.settings.board, 'wood')
-  assert.equal(a.mastery[id], 1)
-  assert.equal(+a.cards[id].card.due, +p.cards[id].card.due)
-  Object.assign(a.settings, {
-    displayName: 'Hoàng',
-    goal: 'openings',
-    introduced: true,
-    target: 5,
-    exams: 2,
-    coordinates: 'off',
-    set: 'ink',
+  assert.equal(a.schemaVersion, 4)
+  assert.equal(a.plan.configured, false)
+  a.accounts.lichess = 'hoang_li'
+  a.accounts.chesscom = 'hoang_cc'
+  a.plan = buildPlanFromPreset('standard', 'intermediate', '2026-12-01', true)
+  applyRatingsToProgress(a, { lichess_rapid: 1500, chesscom_rapid: 1320 }, '2026-12-01')
+  applyRatingsToProgress(a, { lichess_rapid: 1565, chesscom_rapid: 1350 }, '2026-12-26')
+  a.visionLogs.push({
+    id: 'v1',
+    date: '2026-12-26',
+    level: 1,
+    score: 28,
+    durationSec: 30,
+    platform: 'lichess',
   })
+  const summary = getEloSummary(a)
+  assert.equal(summary.delta, 65)
+  assert.equal(summary.allSources.length, 2)
   for (const compact of [true, false]) {
     const printed = await pack(a, compact)
     const b = await unpack(printed)
-    assert.deepEqual(b.settings, a.settings)
-    assert.equal(b.mastery[id], 1)
+    assert.equal(b.accounts.lichess, 'hoang_li')
+    assert.equal(b.accounts.chesscom, 'hoang_cc')
+    assert.equal(b.plan.includeDuolingo, true)
+    assert.equal(getEloSummary(b).delta, 65)
+    assert.equal(b.visionLogs.length, 1)
+    assert.equal(b.visionLogs[0].score, 28)
   }
 })
-test('Đề 15 câu bao gồm 11 dạng, 40% dành cho nhóm điểm yếu', () => {
-  const p = fresh()
-  p.mistakes.push({
-    id: crypto.randomUUID(),
-    day: day(),
-    tag: 'Dính đòn chiến thuật',
+
+test('Đồng bộ parser Lichess NDJSON & Chess.com PGN phát hiện đi vội, cháy giờ và khai cuộc', () => {
+  const now = Date.now()
+  // Lichess Rapid 15+10 loss after 15 moves with 600s/900s (67%) left => too_fast!
+  const liLine = JSON.stringify({
+    id: 'abc12345',
+    rated: true,
+    speed: 'rapid',
+    perf: 'rapid',
+    createdAt: now - 3600_000,
+    lastMoveAt: now - 3000_000,
+    winner: 'black',
+    players: {
+      white: { user: { name: 'Hero' }, rating: 1550, ratingDiff: -8 },
+      black: { user: { name: 'Rival' }, rating: 1560 },
+    },
+    clock: { initial: 900, increment: 10 },
+    opening: { eco: 'B20', name: 'Sicilian Defense: Bowdler Attack' },
+    moves: Array(30).fill('e4').join(' '),
+    clocks: Array(30).fill(60000), // 600s in centiseconds
   })
-  const a = generate(p, ts, 'all', undefined, false)
-  assert(a.questions[0].origin.side)
-  assert.equal(
-    a.questions.filter((q) => q.origin.trackId === 'tactics').length,
-    6,
+  const liGames = parseLichessNdjson(liLine + '\n', 'hero')
+  assert.equal(liGames.length, 1)
+  assert.equal(liGames[0].result, 'loss')
+  assert.equal(liGames[0].clockFlag, 'too_fast')
+  assert.equal(liGames[0].opening, 'Sicilian Defense: Bowdler Attack')
+  assert.equal(liGames[0].timeControl, '15+10')
+
+  // Chess.com Rapid 15+10 loss with early time trouble (<45s before move 25)
+  const ccGames = parseChesscomGames(
+    [
+      {
+        url: 'https://www.chess.com/game/live/999999',
+        end_time: Math.floor(now / 1000) - 1800,
+        rated: true,
+        rules: 'chess',
+        time_control: '900+10',
+        time_class: 'rapid',
+        eco: 'https://www.chess.com/openings/Italian-Game-Giuoco-Piano',
+        white: { username: 'Rival', rating: 1400, result: 'win' },
+        black: { username: 'Hero', rating: 1390, result: 'resigned' },
+        pgn:
+          '[ECO "C50"]\n1. e4 {[%clk 0:15:00]} 1... e5 {[%clk 0:14:50]} ' +
+          Array.from(
+            { length: 12 },
+            (_, i) =>
+              `${i + 2}. Nf3 {[%clk 0:14:00]} ${i + 2}... Nc6 {[%clk 0:00:30]}`,
+          ).join(' '),
+      },
+    ],
+    'hero',
+    0,
   )
-  const kinds = new Set(
-    a.questions.map(({ origin, item }) =>
-      origin.side
-        ? 'opening'
-        : item.type === 'live-stockfish'
-          ? item.type + item.plies
-          : item.type,
-    ),
-  )
-  assert.equal(kinds.size, 11)
-  const gm = bank(sources([t('master-games')])).filter(
-    (q) => q.item.type === 'tactical-puzzle',
-  )
-  assert.equal(gm.length, 45)
+  assert.equal(ccGames.length, 1)
+  assert.equal(ccGames[0].result, 'loss')
+  assert.equal(ccGames[0].clockFlag, 'time_trouble')
+  assert.equal(ccGames[0].opening, 'Italian Game Giuoco Piano')
 })
-test('Các bước làm quen đồng bộ bằng mã ổn định', async () => {
-  const p = fresh(),
-    q = fresh()
-  p.basics.push('basics-pawn')
-  q.basics.push('basics-pawn', 'basics-rook')
-  const r = merge(p, await unpack(await pack(q)))
-  assert.deepEqual(r.basics, q.basics)
+
+test('Chế độ Kế hoạch: mọi gói & mục checklist đều có hướng dẫn từng bước, hỗ trợ Ngày bận, Duolingo và Stop-Loss', () => {
+  assert.equal(PLAN_PRESETS.length, 5)
+  for (const [k, g] of Object.entries(TASK_GUIDES)) {
+    assert(g.whatIsIt.length > 20, k + ' thiếu giải thích')
+    assert(g.steps.length >= 3, k + ' cần ít nhất 3 bước thực hiện')
+  }
+  const p = fresh()
+  const today = '2026-12-23' // Wednesday (T4, non-rest for standard)
+  p.plan = buildPlanFromPreset('standard', 'intermediate', today, true)
+  const normalDay = getDailyChecklist(p, ts, today)
+  assert(!normalDay.isRestDay)
+  assert(normalDay.items.some((x) => x.kind === 'duolingo'))
+  assert(normalDay.items.some((x) => x.kind === 'tactics_calc' || x.kind === 'woodpecker'))
+
+  // Busy day condenses checklist cleanly
+  p.plan.busyDays.push(today)
+  const busy = getDailyChecklist(p, ts, today)
+  assert.equal(busy.isBusyDay, true)
+  assert(busy.items.length <= 3)
+
+  // Stop-Loss triggers on 2 consecutive rated losses today
+  p.recentGames = [
+    {
+      id: 'li:1',
+      platform: 'lichess',
+      url: 'https://lichess.org/1',
+      playedAt: Date.now() - 1000,
+      day: today,
+      perf: 'rapid',
+      rated: true,
+      initialSec: 900,
+      incrementSec: 10,
+      timeControl: '15+10',
+      side: 'white',
+      opponent: 'a',
+      result: 'loss',
+      movesCount: 25,
+      clockFlag: 'too_fast',
+    },
+    {
+      id: 'li:2',
+      platform: 'lichess',
+      url: 'https://lichess.org/2',
+      playedAt: Date.now() - 2000,
+      day: today,
+      perf: 'rapid',
+      rated: true,
+      initialSec: 900,
+      incrementSec: 10,
+      timeControl: '15+10',
+      side: 'black',
+      opponent: 'b',
+      result: 'loss',
+      movesCount: 28,
+      clockFlag: 'too_fast',
+    },
+  ]
+  // Ensure review-linked rev: mistakes are not double-counted in topLeaks
+  p.gameReviews.push({
+    id: 'r1',
+    gameId: 'li:1',
+    date: today,
+    platform: 'lichess',
+    opponent: 'a',
+    timeControl: '15+10',
+    result: 'loss',
+    selfChecked: true,
+    engineChecked: true,
+    tags: ['Biếu quân'],
+    lesson: 'Quét CCT trước khi đi',
+  })
+  p.mistakes.push({ id: 'rev:r1:Biếu quân', day: today, tag: 'Biếu quân' })
+  const rep = getWeeklyCoachReport(p, ts, today)
+  assert.equal(rep.stopLossTriggered, true)
+  assert.equal(rep.clockAlert?.kind, 'too_fast')
+  assert.equal(rep.unreviewedLosses.length, 1)
+  assert.equal(rep.topLeaks[0]?.count, 1)
 })
+
 test('Không còn bài tập trùng lặp, lý thuyết đủ cấu trúc 2000+, khai cuộc Ý hết lời giải thích mẫu và 3 chặng cân bằng 4-3-2', () => {
   const seenPuzzles = new Map<string, string>()
   for (const s of sources(ts)) {
@@ -344,9 +473,12 @@ test('Không còn bài tập trùng lặp, lý thuyết đủ cấu trúc 2000+,
     )
     for (const a of s.lesson.activities) {
       if (
-        ['tactical-puzzle', 'real-intuition', 'blunder-timer', 'compare-moves'].includes(
-          a.type,
-        )
+        [
+          'tactical-puzzle',
+          'real-intuition',
+          'blunder-timer',
+          'compare-moves',
+        ].includes(a.type)
       ) {
         const key =
           (a.fen ?? '') +
@@ -370,6 +502,7 @@ test('Không còn bài tập trùng lặp, lý thuyết đủ cấu trúc 2000+,
     [4, 3, 2],
   )
 })
+
 test('100% nước đi trong khai cuộc và PGN cá nhân đều có minh họa trực quan hợp lệ', () => {
   for (const s of sources(ts.filter((x) => x.side))) {
     for (const v of s.lesson.lines ?? []) {

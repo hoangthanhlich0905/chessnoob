@@ -23,6 +23,16 @@ db.version(3)
       await profiles.put(migrate(old), 'active')
     }
   })
+db.version(4)
+  .stores({ profiles: '', snapshots: '' })
+  .upgrade(async (tx) => {
+    const profiles = tx.table('profiles')
+    const old = await profiles.get('active')
+    if (old) {
+      await tx.table('snapshots').put(old, 'preMigrationBackupV4')
+      await profiles.put(migrate(old), 'active')
+    }
+  })
 const profiles = db.table<Progress, string>('profiles'),
   snaps = db.table<Progress, string>('snapshots')
 let current = fresh()

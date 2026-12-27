@@ -61,7 +61,7 @@ export function bank(ss: Source[]): Question[] {
       return exercises
     }
     return s.lesson.activities
-      .filter((a) => !['vision-gym', 'priority-sort'].includes(a.type))
+      .filter((a) => a.type !== 'priority-sort')
       .flatMap(gameQuestions)
       .map((item) => ({ origin: o, item }))
   })

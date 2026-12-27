@@ -5,10 +5,20 @@ const tip = (title: string, meaning: string, action: string): Tip => ({
   action,
 })
 export const help = {
+  elo: tip(
+    'Bộ đếm tiến bộ +X Elo & Đồng bộ tài khoản',
+    'Hiển thị trực tiếp số Elo bạn đã tăng kể từ ngày bắt đầu kế hoạch trên ChessNoob, kết nối với tài khoản Lichess và/hoặc Chess.com của bạn.',
+    'Bấm "Đồng bộ ngay" sau khi chơi cờ để cập nhật Elo mới nhất, danh sách ván chậm và cảnh báo đồng hồ. Bấm vào thẻ Elo để xem biểu đồ tiến bộ.',
+  ),
+  checklist: tip(
+    'Checklist hôm nay — Nhấp từng mục để xem hướng dẫn',
+    'Mỗi mục được dán nhãn rõ "Tự động" (tự cập nhật từ Lichess/Chess.com hoặc khi học trong app) hay "Tự tick" (bạn tự đánh dấu sau khi luyện ngoài app).',
+    'Chưa hiểu mục nào? Chỉ cần bấm thẳng vào dòng đó để đọc giải thích dễ hiểu, các bước thực hiện chi tiết và ghi kết quả (VD: điểm Tầm nhìn / 30 giây).',
+  ),
   today: tip(
-    'Học tiếp ngay tại đây',
-    'Nút này tự chọn sẵn bài học kế tiếp đúng theo mục tiêu và tiến độ của bạn — mở web lên là bấm học luôn, không cần tự tìm lại.',
-    'Mỗi lần quay lại ChessNoob, cứ bấm thẳng nút này để nối tiếp mạch học.',
+    'Bài học kế tiếp theo đúng lộ trình',
+    'Nút này tự chọn sẵn bài học kế tiếp đúng theo tiến độ của bạn trong 9 học phần cốt lõi — mở lên là bấm học luôn, không cần tự tìm lại.',
+    'Hoàn thành bài học ở đây cũng tự động tích xanh mục "Học bài ChessNoob" trong Cuốn sổ Kế hoạch.',
   ),
   habit: tip(
     'Mục tiêu lượt học mỗi ngày',
@@ -18,12 +28,7 @@ export const help = {
   phases: tip(
     'Ba chặng lộ trình từ Nền tảng đến Nâng cao',
     'Toàn bộ 9 học phần được xếp thành 3 chặng theo đúng thứ tự giúp bạn lên trình bền vững. Bấm từng chặng để mở danh sách học phần bên dưới.',
-    'Học phần có ổ khóa cần học xong phần nền trước — hoặc bấm vào để thi vượt cấp (đúng từ 80% là mở ngay).',
-  ),
-  warmup: tip(
-    'Khởi động bằng thế chiếu bí nhanh',
-    'Mỗi ngày có một thế chiếu bí trong 1 nước để làm nóng mắt nhìn bàn cờ trước khi vào bài chính.',
-    'Xem bên nào đến lượt đi rồi kéo quân chiếu bí. Bí quá thì bấm bóng đèn xem gợi ý, hoặc bấm Đổi thế để thử câu khác.',
+    'Học phần có ổ khóa cần học xong phần nền trước — hoặc bấm vào để thi vượt cấp 8 câu (đúng từ 80% là mở ngay).',
   ),
   wings: tip(
     'Tách riêng khai cuộc bên Trắng và bên Đen',
@@ -35,16 +40,6 @@ export const help = {
     'Nếu muốn luyện thêm khai cuộc ngoài kho có sẵn, bạn chỉ cần dán biên bản PGN hoặc tải tệp .pgn lên — web sẽ tự tách thành bài luyện có mũi tên.',
     'Nhớ chọn đúng Bên Trắng hoặc Bên Đen trước khi bấm nhập, rồi đặt tên và dán biên bản vào.',
   ),
-  exam: tip(
-    'Giải đề kiểm tra thực lực',
-    'Học xong học phần nào sẽ mở đề chuyên đề của phần đó. Học xong lộ trình sẽ mở Đại đề tổng hợp trộn kiến thức từ mọi kỹ năng.',
-    'Nộp bài xong, hệ thống chấm từng câu và cho bạn nhảy thẳng về đúng bài gốc của những câu bị sai để ôn lại.',
-  ),
-  testLength: tip(
-    'Chọn độ dài mỗi đề',
-    'Bạn có thể chọn đề nhanh 8 câu, tiêu chuẩn 15 câu hoặc dài 25 câu tùy quỹ thời gian. Kết quả từng câu được tự động lưu lại.',
-    'Nếu bận thoát giữa chừng, lần sau quay lại vẫn làm tiếp được ngay mà không mất câu đã trả lời.',
-  ),
   review: tip(
     'Ôn tập ngắt quãng để nhớ lâu',
     'Hệ thống tự ghi nhớ những bài học và biến khai cuộc bạn hay sai để nhắc ôn lại sớm hơn, còn bài đã nhớ chắc sẽ giãn ngày dần.',
@@ -53,27 +48,22 @@ export const help = {
   radar: tip(
     'Biểu đồ 8 kỹ năng cờ vua',
     '8 trục tương ứng với 8 mảng kỹ năng chính. Trục nào vươn càng xa tâm thì mảng đó càng vững, trục nào ngắn là chỗ đang kéo Elo xuống.',
-    'Nhìn trục ngắn nhất để biết nên ưu tiên cày lại học phần và đề chuyên đề nào.',
+    'Nhìn trục ngắn nhất để chọn Trọng tâm tuần tới trong Cuốn sổ Kế hoạch.',
   ),
   log: tip(
     'Sổ hậu kiểm lỗi sau ván thực chiến',
-    'Sau khi xem lại ván vừa đánh trên Chess.com hoặc Lichess, vào đây chọn 1–2 lỗi khiến bạn thua (biếu quân, dính chiến thuật, cạn giờ...).',
-    'Bấm Lưu lỗi — cuối tuần hệ thống sẽ thống kê lỗi lặp lại nhiều nhất và ưu tiên đưa dạng bài đó vào đề luyện.',
+    'Ghi nhanh 1–2 nguyên nhân khiến bạn thua ván vừa rồi (biếu quân, dính chiến thuật, cháy giờ...). Dữ liệu gộp chung với Hậu kiểm 3 bước trong Cuốn sổ Kế hoạch.',
+    'Bấm Lưu lỗi — cuối tuần hệ thống tự thống kê điểm hổng lặp lại nhiều nhất và gợi ý đúng bài tập vá lỗi.',
   ),
   backup: tip(
     'Sao lưu & chuyển tiến độ sang máy khác',
-    'Tiến độ học được lưu trực tiếp trên máy bạn mà không cần đăng ký tài khoản. Hãy sao lưu trước khi xóa dữ liệu trình duyệt hoặc đổi điện thoại.',
+    'Toàn bộ tiến độ học, Cuốn sổ Kế hoạch, mốc Elo và lịch sử luyện tập được lưu trực tiếp trên máy bạn. Hãy sao lưu trước khi xóa trình duyệt hoặc đổi điện thoại.',
     'Xuất tệp JSON (hoặc mã chuyển nhanh) sang máy mới — có thể gộp tiến độ giữa hai máy mà không mất bài đã học.',
   ),
   settings: tip(
     'Tùy chỉnh giao diện & chế độ học',
-    'Nơi thay đổi tên hiển thị, mục tiêu ngày, giao diện bàn cờ, âm thanh, giảm chuyển động và quyền mở khóa học phần.',
-    'Muốn xem lại slide mở đầu hoặc chuỗi hướng dẫn 17 bước này bất cứ lúc nào, hãy vào mục Hướng dẫn trong Cài đặt.',
-  ),
-  daily: tip(
-    'Giới hạn số đề mỗi ngày',
-    'Khác với số lượt học bài, mục này đặt nhịp giải đề tối đa mỗi ngày (1, 2, 3 đề hoặc Tùy sức không giới hạn) để học đều mà không bị ngợp.',
-    'Nên chọn 1 đề/ngày để giữ phong độ ổn định, hoặc chọn Tùy sức nếu muốn cày đề thoải mái.',
+    'Nơi thay đổi tên hiển thị, tài khoản Lichess/Chess.com, giao diện bàn cờ, âm thanh, giảm chuyển động và quyền mở khóa học phần.',
+    'Muốn xem lại slide mở đầu hoặc chuỗi hướng dẫn này bất cứ lúc nào, hãy vào mục Hướng dẫn trong Cài đặt.',
   ),
   board: tip(
     'Tùy biến bàn cờ & bộ quân dễ nhìn',
@@ -101,26 +91,19 @@ export const help = {
     'Nếu đi sai vào bẫy, bàn cờ sẽ chiếu ngay đòn phản công để bạn hiểu bản chất và không mắc lại nữa.',
   ),
   report: tip(
-    'Xem báo cáo & sửa tận gốc câu sai',
-    'Màu xanh đánh dấu câu bạn giải chuẩn, màu đỏ chỉ những câu vừa bị vấp trong đề.',
-    'Bấm mở từng câu màu đỏ để xem lời giải chi tiết, rồi bấm Học lại để quay thẳng về đúng bài gốc vá lỗ hổng.',
+    'Xem báo cáo thi vượt cấp',
+    'Màu xanh đánh dấu câu bạn giải chuẩn, màu đỏ chỉ những câu vừa bị vấp. Đúng từ 80% sẽ tự động mở khóa học phần.',
+    'Bấm mở từng câu màu đỏ để xem lời giải chi tiết, rồi bấm học lại đúng bài gốc vá lỗ hổng.',
   ),
 } as const
 export type Topic = keyof typeof help
 const section = (route: string, name: string, ...topics: Topic[]) =>
   topics.map((topic) => ({ route, name, topic }))
 export const tourStops = [
-  ...section('/', 'Lộ trình', 'today', 'habit', 'phases', 'warmup'),
+  ...section('/', 'Kế hoạch', 'elo', 'checklist'),
+  ...section('/path', 'Lộ trình', 'today', 'habit', 'phases'),
   ...section('/openings', 'Khai cuộc', 'wings', 'pgn'),
-  ...section('/exam', 'Giải đề', 'exam', 'testLength'),
   ...section('/review', 'Ôn tập', 'review'),
   ...section('/profile', 'Hồ sơ', 'radar', 'log', 'backup', 'settings'),
-  ...section(
-    '/profile/settings',
-    'Cài đặt',
-    'daily',
-    'board',
-    'free',
-    'offline',
-  ),
+  ...section('/profile/settings', 'Cài đặt', 'board', 'free', 'offline'),
 ]

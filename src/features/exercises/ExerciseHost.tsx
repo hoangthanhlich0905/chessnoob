@@ -5,7 +5,6 @@ import type { ArrowShape } from '@models/chess.types'
 import { Board } from '@shared/components/ChessBoard'
 import { play, turn, arrow, start } from '@engine/chess-core'
 import { Live } from './LiveStockfishView'
-import { Vision } from './VisionGymView'
 import { PrioritySortView } from './PrioritySortView'
 import { BoardQuizView } from './BoardQuizView'
 import { BoardSpotterView } from './BoardSpotterView'
@@ -51,7 +50,6 @@ export function Exercise({
   if (a.type === 'guess-move') return <GuessMoveView a={a} done={done} />
   if (a.type === 'tactical-puzzle')
     return <TacticalPuzzleView a={a} done={done} seconds={seconds} />
-  if (a.type === 'vision-gym') return <Vision mode={a.mode} done={done} />
   if (a.type === 'live-stockfish')
     return <Live fen={a.fen!} plies={a.plies} done={done} skip={skip} />
   const spot = a.type === 'board-spotter',

@@ -1,0 +1,855 @@
+/* Cuốn sổ Kế hoạch & Trình thiết lập Kế hoạch tăng Elo */
+.planLayout {
+  gap: 20px;
+}
+.planSetupBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+}
+.planSetupBanner h2 {
+  font-size: 22px;
+  margin: 4px 0 6px;
+}
+.planHeroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.eloCard {
+  gap: 14px;
+}
+.eloHeroMain {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  gap: 14px;
+}
+.eloHeadline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.eloDeltaBig {
+  font-family: var(--title);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.eloDeltaBig.up,
+.eloDelta.up {
+  color: #16794b;
+}
+.eloDeltaBig.down,
+.eloDelta.down {
+  color: var(--signal);
+}
+.eloDeltaBig.flat,
+.eloDelta.flat {
+  color: var(--primary);
+}
+:root[data-theme='dark'] .eloDeltaBig.up,
+:root[data-theme='dark'] .eloDelta.up {
+  color: #7ee3b0;
+}
+.eloNowPill {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--primary);
+}
+.eloIcon {
+  color: var(--primary);
+  opacity: 0.78;
+}
+.eloBadges {
+  gap: 7px;
+}
+.syncTime {
+  font-size: 12px;
+  margin-left: auto;
+}
+.syncBtn {
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--primary);
+  background: var(--tint);
+}
+.metricsCard {
+  gap: 12px;
+}
+.metricRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.metricRow b {
+  font-size: 13.5px;
+}
+
+.planBodyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.checklistCard {
+  gap: 14px;
+}
+.stack.tight {
+  gap: 3px;
+}
+.compactBtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  gap: 6px;
+}
+.activeBtn {
+  background: var(--tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.focusBanner {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+.focusBanner small {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.tapTip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.tapTip svg {
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.checklistList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.taskItem {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+.taskItem:hover {
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+}
+.taskItem.isDone {
+  background: color-mix(in srgb, var(--tint) 42%, var(--paper));
+  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+}
+.taskCheck {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  color: var(--on);
+  align-self: center;
+  flex: none;
+}
+.taskCheck.checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.taskMain {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  gap: 3px;
+}
+.taskMain:hover {
+  background: transparent !important;
+}
+.taskTopRow {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.taskTitle {
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.taskItem.isDone .taskTitle {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+.taskTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.taskSub {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.taskTags {
+  margin-top: 4px;
+  gap: 5px;
+}
+.miniTag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--track);
+  color: var(--secondary);
+}
+.miniTag.auto {
+  background: #e3f4ee;
+  color: #0b5a4b;
+}
+.miniTag.manual {
+  background: #fff3de;
+  color: #8f5600;
+}
+.miniTag.doneNote {
+  background: var(--tint);
+  color: var(--primary);
+}
+:root[data-theme='dark'] .miniTag.auto {
+  background: #14362d;
+  color: #96e5ca;
+}
+:root[data-theme='dark'] .miniTag.manual {
+  background: #3d2d14;
+  color: #ffd58f;
+}
+.taskGuideTrigger {
+  align-self: center;
+  font-size: 12px;
+  padding: 4px 6px;
+  gap: 2px;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.restDayBox {
+  text-align: center;
+  align-items: center;
+  padding: 22px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+}
+
+/* Alerts & Games */
+.alertCard {
+  gap: 10px;
+}
+.alertCard.danger {
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--border));
+  background: color-mix(in srgb, var(--signal) 8%, var(--paper));
+}
+.alertCard.warn {
+  border-color: #e6a83a88;
+  background: color-mix(in srgb, #f5b942 9%, var(--paper));
+}
+.alertCard.info {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+.lossPromptCard {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  gap: 8px;
+}
+.recentGamesList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.resDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex: none;
+}
+.resDot.win {
+  background: #e3f4ee;
+  color: #0b5a4b;
+}
+.resDot.loss {
+  background: #ffece9;
+  color: #a62a1f;
+}
+.resDot.draw {
+  background: var(--track);
+  color: var(--secondary);
+}
+:root[data-theme='dark'] .resDot.win {
+  background: #14362d;
+  color: #96e5ca;
+}
+:root[data-theme='dark'] .resDot.loss {
+  background: #401c1f;
+  color: #ffb4ab;
+}
+.reviewTinyBtn {
+  color: var(--signal);
+  font-size: 12.5px;
+  padding: 4px 8px;
+}
+
+/* 7-day strip */
+.weekStrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.weekCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+.weekCell.isToday {
+  background: var(--tint);
+  color: var(--primary);
+  font-weight: 800;
+}
+.weekCell i {
+  font-style: normal;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 750;
+  background: var(--track);
+  color: var(--secondary);
+}
+.weekCell.done i,
+.weekCell.busy i {
+  background: var(--primary);
+  color: var(--on);
+}
+.weekCell.rest i {
+  font-size: 10px;
+  background: transparent;
+  border: 1px dashed var(--border);
+}
+.weekCell.partial i {
+  background: var(--tint);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.weekCell.missed i {
+  background: color-mix(in srgb, var(--signal) 14%, var(--track));
+  color: var(--signal);
+}
+.visionSummaryBtn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.leakBox {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* Pills & shared helpers */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--track);
+  color: var(--ink);
+}
+.pill.accent {
+  background: var(--tint);
+  color: var(--primary);
+}
+.pill.good {
+  background: #e3f4ee;
+  color: #0b5a4b;
+}
+.pill.warn {
+  background: #fff3de;
+  color: #8f5600;
+}
+:root[data-theme='dark'] .pill.good {
+  background: #14362d;
+  color: #96e5ca;
+}
+:root[data-theme='dark'] .pill.warn {
+  background: #3d2d14;
+  color: #ffd58f;
+}
+.syncHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.syncHint.ok {
+  background: #e3f4ee;
+  color: #0b5a4b;
+}
+.syncHint.warn {
+  background: #fff4df;
+  color: #845000;
+}
+:root[data-theme='dark'] .syncHint.ok {
+  background: #14362d;
+  color: #96e5ca;
+}
+:root[data-theme='dark'] .syncHint.warn {
+  background: #3d2d14;
+  color: #ffd58f;
+}
+.spin {
+  animation: planSpin 0.9s linear infinite;
+}
+@keyframes planSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Wizard & Modals */
+.planWizard {
+  max-width: 560px;
+}
+.planWizard input,
+.planWizardModal input,
+.planWizard select,
+.planWizardModal select {
+  font-size: 15px;
+  padding: 11px 13px;
+}
+.field {
+  gap: 5px;
+}
+.twoCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.span2 {
+  grid-column: 1 / -1;
+}
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.chipBtn {
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.chipBtn[aria-pressed='true'],
+.focusChoice[aria-pressed='true'],
+.tagChoiceBtn[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--tint);
+  color: var(--primary);
+}
+.presetGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.presetCard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  cursor: pointer;
+  position: relative;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+.presetCard:hover {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+.presetCard.selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
+}
+.presetMeta {
+  color: var(--primary);
+  font-weight: 700;
+}
+.presetDesc {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+.presetSelectedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--primary);
+  margin-top: 2px;
+}
+.infoBtn {
+  font-size: 12.5px;
+  color: var(--primary);
+  padding: 2px 6px;
+  min-height: 28px;
+}
+.weekPick {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.weekPick button {
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 2px;
+  min-height: 48px;
+  font-size: 12.5px;
+}
+.weekPick button span {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.weekPick button.restPicked {
+  background: var(--track);
+  border-style: dashed;
+  color: var(--secondary);
+}
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.checkRow {
+  font-size: 14px;
+  cursor: pointer;
+}
+.focusGrid,
+.tagChoices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.focusChoice,
+.tagChoiceBtn {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px 13px;
+}
+.focusChoice small,
+.tagChoiceBtn small {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+.duolingoCard {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.timeInput {
+  width: auto;
+  min-width: 118px;
+}
+.plainList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.modeBox {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.coachHint {
+  font-size: 13.5px;
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+/* Task Guide Modal & Record Form */
+.guideBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.guideBlock p {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.stepList {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.stepList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.stepNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+.warnCallout {
+  border-left-color: var(--signal);
+}
+.goodCallout {
+  background: #e3f4ee;
+  border-color: #b7dfd1;
+  color: #0b5a4b;
+}
+:root[data-theme='dark'] .goodCallout {
+  background: #14362d;
+  border-color: #256453;
+  color: #96e5ca;
+}
+.recordBox {
+  background: var(--bg);
+  gap: 11px;
+}
+.recordGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.durGroup {
+  gap: 6px;
+}
+.durGroup input {
+  width: 84px;
+  flex: 1;
+}
+.durGroup select {
+  width: auto;
+  flex: none;
+}
+.visionBench {
+  font-size: 12px;
+}
+.checkCard {
+  align-items: flex-start;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.trendSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.eloBig {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.eloDelta {
+  font-size: 16px;
+  font-weight: 750;
+}
+.visionRow {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.eloNowPill,
+.syncBtn,
+.compactBtn,
+.pill,
+.miniTag,
+.reviewTinyBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.syncHint {
+  flex-wrap: wrap;
+}
+.syncHint button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Portaled modal sizing & clean viewport containment on desktop & mobile */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.dialog {
+  max-width: 600px;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: auto;
+}
+.dialogHead {
+  align-items: flex-start;
+  gap: 12px;
+}
+.dialogHead h2 {
+  font-size: clamp(19px, 2.2vw, 23px);
+  line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+}
+.dialogHead .icon {
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .planHeroGrid,
+  .planBodyGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .overlay {
+    padding: 10px;
+  }
+  .dialog {
+    max-height: calc(100dvh - 20px);
+    padding: 16px;
+  }
+  .twoCols,
+  .recordGrid {
+    grid-template-columns: 1fr;
+  }
+  .taskGuideTrigger span {
+    display: none;
+  }
+  .eloHeroMain {
+    padding: 12px;
+  }
+  .planWizard {
+    max-width: 100%;
+  }
+}

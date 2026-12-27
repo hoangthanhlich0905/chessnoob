@@ -3,41 +3,37 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Back, useP, useTs, Bar } from '@shared/ui'
 import { edit, read } from '@engine/storage.db'
-import { day, enqueue, award } from '@engine/fsrs.engine'
+import { enqueue, award } from '@engine/fsrs.engine'
 import { generate, bank } from '@engine/exam.engine'
 import { sources } from '@engine/catalog'
-import { grandReady, percent } from '@engine/unlock.engine'
 import { cached } from '@engine/stockfish.service'
 import type { Answer } from '@models/exam.types'
 import { Radar } from '@shared/components/RadarChart'
 import { Exercise } from '../exercises/ExerciseHost'
 import { Replay } from './Replay'
-import { ChevronRight, Trophy, LockKeyhole } from 'lucide-react'
+import { ChevronRight, Trophy } from 'lucide-react'
 export function Exam() {
   const ts = useTs(),
     p = useP(),
     { id, bypass } = useParams(),
     nav = useNavigate(),
-    [topic, set] = useState('all'),
     [preview, show] = useState<number>(),
     [err, msg] = useState(''),
     [busy, wait] = useState(false)
   const a = p.attempts.find((x) => x.id === id),
-    active = p.attempts.filter((x) => !x.end),
-    settings = p.settings,
-    all = grandReady(p, ts)
-  const left =
-    settings.exams -
-    p.attempts.filter((x) => !x.bypass && x.day === day()).length
-  const permitted =
-    bypass || ((!settings.exams || left > 0) && (topic !== 'all' || all))
+    active = p.attempts.filter((x) => !x.end && x.bypass)
+  const target = ts.find(
+    (t) => t.id === bypass || t.units.some((u) => u.id === bypass),
+  )
+  const unit = target?.units.find((u) => u.id === bypass)
   async function begin() {
+    if (!bypass) return
     wait(true)
     try {
       const attempt = generate(
         p,
         ts,
-        topic,
+        'all',
         bypass,
         !navigator.onLine && !(await cached()),
       )
@@ -46,7 +42,7 @@ export function Exam() {
       })
       nav('/exam/run/' + attempt.id)
     } catch {
-      msg('Không thể tạo đề từ các bài đã chọn.')
+      msg('Không thể tạo bài thi vượt cấp từ các bài nền tảng.')
     } finally {
       wait(false)
     }
@@ -54,14 +50,11 @@ export function Exam() {
   if (!a)
     return (
       <div className="narrow stack">
-        <Back
-          to={bypass ? '/' : '/profile/settings'}
-          label={bypass ? 'Lộ trình' : 'Cài đặt đề'}
-        />
+        <Back to="/path" label="Lộ trình" />
         {active.map((x) => (
           <Link key={x.id} to={'/exam/run/' + x.id} className="line good">
             <div className="grow">
-              <b>Tiếp tục đề đang làm</b>
+              <b>Tiếp tục bài thi vượt cấp đang làm</b>
               <small>
                 {x.title} · {x.answers.length}/{x.questions.length}
               </small>
@@ -69,89 +62,36 @@ export function Exam() {
             <ChevronRight />
           </Link>
         ))}
-        <div className="panel stack examIntro">
-          <Trophy size={34} color="var(--signal)" />
-          <h2 className="withHelp">
-            {bypass ? 'Thi vượt cấp' : 'Đấu trường giải đề'}
-            {!bypass && <Help topic="exam" />}
-          </h2>
-          {bypass ? (
-            <p>8 câu về kiến thức nền. Đúng ít nhất 80% để mở khóa.</p>
-          ) : (
-            <>
-              <select
-                data-guide="exam"
-                value={topic}
-                onChange={(e) => set(e.target.value)}
-              >
-                <option value="all">Đại đề tổng hợp</option>
-                {ts.map((t) => (
-                  <option
-                    key={t.id}
-                    value={t.id}
-                    disabled={percent(p, t) < 100 && !settings.free}
-                  >
-                    {t.name} · {percent(p, t)}%
-                  </option>
-                ))}
-              </select>
-              {!all && topic === 'all' && (
-                <p>
-                  Hoàn thành tám học phần chính và một khai cuộc mỗi bên để mở
-                  Đại đề. Bạn cũng có thể mở sớm trong{' '}
-                  <Link to="/profile/settings">Cài đặt</Link>.
-                </p>
-              )}
-              <div className="inline">
-                <div data-guide="testLength" className="tabs split grow">
-                  {[8, 15, 25].map((n) => (
-                    <button
-                      className={n === settings.length ? 'active' : ''}
-                      key={n}
-                      onClick={() =>
-                        edit((d) => {
-                          d.settings.length = n
-                        })
-                      }
-                    >
-                      {n} câu
-                    </button>
-                  ))}
-                </div>
-                <Help topic="testLength" />
-              </div>
-              <small>
-                {settings.casual ? 'Chấm từng câu' : 'Chấm cuối đề'} ·{' '}
-                {settings.exams
-                  ? 'Còn ' + Math.max(left, 0) + ' lượt hôm nay'
-                  : 'Không giới hạn'}
-              </small>
-            </>
-          )}
-          <button
-            className="primary"
-            disabled={!permitted || busy}
-            onClick={begin}
-          >
-            {!permitted && <LockKeyhole size={17} />} Bắt đầu làm đề
-          </button>
-          {err}
-        </div>
-        {p.attempts.some((x) => x.end) && <h2>Lịch sử làm đề</h2>}
-        {p.attempts
-          .filter((x) => x.end)
-          .map((x) => (
-            <Link key={x.id} to={'/exam/run/' + x.id} className="line">
-              <div className="grow">
-                {x.title}
-                <small>{x.day}</small>
-              </div>
-              <b>
-                {x.answers.filter((y) => y.ok).length}/{x.answers.length}
-              </b>
-              <ChevronRight />
+        {bypass ? (
+          <div className="panel stack examIntro">
+            <Trophy size={34} color="var(--signal)" />
+            <h2>Thi vượt cấp</h2>
+            <p>
+              {unit ? `${target?.name} › ${unit.title}` : target?.name} · 8 câu
+              kiểm tra kiến thức nền. Đúng ít nhất 80% (7/8 câu) để mở khóa ngay.
+            </p>
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={begin}
+            >
+              Bắt đầu thi vượt cấp
+            </button>
+            {err && <small className="bad">{err}</small>}
+          </div>
+        ) : (
+          <div className="panel stack examIntro">
+            <Trophy size={34} color="var(--signal)" />
+            <h2>Thi vượt cấp trong Lộ trình</h2>
+            <p>
+              Muốn nhảy cóc mở khóa nhanh một học phần nâng cao, hãy bấm vào
+              học phần có ổ khóa trong Lộ trình để làm bài kiểm tra 8 câu.
+            </p>
+            <Link className="btn primary" to="/path">
+              Mở Lộ trình học
             </Link>
-          ))}
+          </div>
+        )}
       </div>
     )
   if (a.end) return <Report />
@@ -183,7 +123,7 @@ export function Exam() {
   }
   return (
     <div className="stack">
-      <Back to="/exam" label="Lưu và rời đề" />
+      <Back to="/path" label="Lưu và về Lộ trình" />
       <div className="row">
         <b>{a.title}</b>
         <b>
@@ -321,7 +261,7 @@ function Report() {
   }
   return (
     <div className="narrow stack">
-      <Back to="/exam" label="Đấu trường" />
+      <Back to="/path" label="Về Lộ trình" />
       <div className="panel stack">
         <small>{a.title}</small>
         <h2 className="withHelp">

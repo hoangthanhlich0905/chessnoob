@@ -5,30 +5,31 @@ import { useReduced } from '../welcome/StoryPlayer'
 import { DailyChoice } from '../welcome/Welcome'
 import { aims } from '@content/preferences'
 import { Link, useNavigate } from 'react-router-dom'
-import { useP, useTs, Back } from '@shared/ui'
+import { useP, useTs, Back, Pop } from '@shared/ui'
 import { edit } from '@engine/storage.db'
 import { day, streak } from '@engine/fsrs.engine'
 import { cached, download } from '@engine/stockfish.service'
 import { mistakes } from '@content/exams/exam-blueprints'
 import { week } from '@engine/exam.engine'
 import { Radar } from '@shared/components/RadarChart'
-import { Live } from '../exercises/LiveStockfishView'
-import { start } from '@engine/chess-core'
+import { PlanWizard } from '../plan/PlanWizard'
 import {
   Settings,
   Database,
-  Swords,
   ChevronRight,
   Download,
+  NotebookPen,
 } from 'lucide-react'
 import { install } from '../../pwa'
+
 export function SettingsView() {
   const reduced = useReduced()
   const nav = useNavigate(),
     p = useP(),
     s = p.settings,
     [ready, set] = useState(false),
-    [status, msg] = useState('')
+    [status, msg] = useState(''),
+    [editPlan, setEditPlan] = useState(false)
   useEffect(() => {
     cached()
       .then(set)
@@ -49,7 +50,7 @@ export function SettingsView() {
           />
         </label>
         <label className="row">
-          Mục tiêu
+          Ưu tiên gợi ý bài học
           <select
             value={s.goal}
             onChange={(e) => setting('goal', e.target.value)}
@@ -70,6 +71,13 @@ export function SettingsView() {
             })
           }
         />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setEditPlan(true)}
+        >
+          <NotebookPen size={17} /> Chỉnh Kế hoạch & Tài khoản Lichess / Chess.com
+        </button>
       </div>
       <div className="panel">
         <Appearance />
@@ -81,9 +89,8 @@ export function SettingsView() {
         </h3>
         {(
           [
-            ['free', 'Khám phá tự do'],
-            ['early', 'Mở Đại đề sớm'],
-            ['casual', 'Chấm sau mỗi câu'],
+            ['free', 'Khám phá tự do (mở khóa mọi học phần)'],
+            ['casual', 'Chấm từng câu khi thi vượt cấp'],
             ['sound', 'Âm thanh'],
             ['lowMotion', 'Giảm chuyển động'],
           ] as const
@@ -108,7 +115,7 @@ export function SettingsView() {
             />
           </label>
         ))}
-        {([['limit', 'Trần ôn mỗi ngày', [15, 25, 40]]] as const).map(
+        {([['limit', 'Trần ôn FSRS mỗi ngày', [15, 25, 40]]] as const).map(
           ([k, n, values]) => (
             <label className="row" key={k}>
               {n}
@@ -135,15 +142,13 @@ export function SettingsView() {
           Hướng dẫn
           <Help topic="settings" />
         </h3>
-        <Link className="btn" to="/basics">
-          Tập đi từng quân
-        </Link>
         <button
           onClick={() => {
             setting('tour', 0)
+            nav('/')
           }}
         >
-          Xem lại hướng dẫn
+          Xem lại hướng dẫn sử dụng
         </button>
         <button
           onClick={() => {
@@ -159,7 +164,7 @@ export function SettingsView() {
           <Help topic="offline" />
         </h3>
         {ready ? (
-          'Đã sẵn sàng'
+          'Đã sẵn sàng (dùng cho đấu tập tàn cuộc ngoại tuyến)'
         ) : (
           <button
             data-guide="offline"
@@ -185,7 +190,7 @@ export function SettingsView() {
         <button onClick={install}>Cài đặt ứng dụng</button>
         <p>
           Trên Chrome Android, mở menu ba chấm rồi chọn Cài đặt ứng dụng. Mở khi
-          có mạng lần đầu và tải máy cờ để đấu tập ngoại tuyến.
+          có mạng lần đầu và tải máy cờ để đấu tập tàn cuộc ngoại tuyến.
         </p>
       </div>
       <small>
@@ -205,23 +210,29 @@ export function SettingsView() {
           Mã nguồn & giấy phép
         </a>
       )}
+      {editPlan && (
+        <Pop
+          title="Chỉnh Kế hoạch & Tài khoản"
+          close={() => setEditPlan(false)}
+        >
+          <PlanWizard
+            initial={p}
+            mode="edit"
+            onFinish={() => setEditPlan(false)}
+          />
+        </Pop>
+      )}
     </div>
   )
 }
+
 export default function Profile() {
   const p = useP(),
     ts = useTs(),
     [selected, set] = useState<string[]>([]),
-    [playing, go] = useState(false),
     [saved, show] = useState(false),
     top = week(p).slice(0, 2)
-  if (playing)
-    return (
-      <div className="stack">
-        <button onClick={() => go(false)}>Rời phòng đấu</button>
-        <Live fen={start} />
-      </div>
-    )
+
   return (
     <div className="two">
       <div className="stack">
@@ -236,6 +247,11 @@ export default function Profile() {
             <b>{Object.keys(p.mastery).length} bài đã học</b>
           </div>
         </div>
+        <Link className="line" to="/">
+          <NotebookPen />
+          <b className="grow">Cuốn sổ Kế hoạch tăng Elo</b>
+          <ChevronRight />
+        </Link>
         <Link
           className="line backupLink"
           data-guide="backup"
@@ -303,7 +319,9 @@ export default function Profile() {
           <div className="panel stack">
             <h3>Điểm cần ôn tuần này</h3>
             {top.map(([k, v]) => {
-              const [t, u] = mistakes[k]
+              const target = mistakes[k]
+              if (!target) return null
+              const [t, u] = target
               return (
                 <Link
                   className="weeklyTopic"
@@ -323,10 +341,6 @@ export default function Profile() {
             })}
           </div>
         )}
-        <button onClick={() => go(true)}>
-          <Swords />
-          Phòng đấu tập nhanh
-        </button>
       </div>
     </div>
   )
