@@ -397,9 +397,19 @@ input[type='checkbox']:checked {
 
 /* Bài học: đọc -> thực hành -> đúng/sai -> lật thẻ 3D -> huy chương hoàn thành */
 .reading,
-.arena:not(.feedbackArena),
 .feedbackStage {
   animation: stageReveal 0.36s cubic-bezier(0.16, 0.88, 0.24, 1) both;
+}
+.arena:not(.feedbackArena) {
+  animation: arenaFadeIn 0.24s ease-out both;
+}
+@keyframes arenaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .arena.feedbackArena {
   animation: none;

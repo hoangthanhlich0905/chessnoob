@@ -89,7 +89,11 @@ export function Replay({ a, answer: r }: { a: ExerciseItem; answer: Answer }) {
     <div className="replay stack">
       <Board
         fen={displayFen}
-        side={a.side ?? turn(base)}
+        side={
+          a.type === 'blunder-timer' && r.fen
+            ? turn(base)
+            : (a.side ?? turn(base))
+        }
         lastMove={lastMove}
         marks={marks}
       />

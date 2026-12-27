@@ -150,6 +150,50 @@ export function sound(ok = true) {
     o.stop(ctx.currentTime + 0.11)
   } catch {}
 }
+function expandFenBoard(fen: string): string {
+  return fen
+    .split(' ')[0]
+    .replace(/\//g, '')
+    .replace(/[1-8]/g, (n) => '.'.repeat(Number(n)))
+}
+
+function diffSquares(a: string, b: string): number {
+  const x = expandFenBoard(a),
+    y = expandFenBoard(b)
+  if (x.length !== 64 || y.length !== 64) return 64
+  let n = 0
+  for (let i = 0; i < 64; i++) if (x[i] !== y[i]) n++
+  return n
+}
+
+const BRUSHES = {
+  green: { key: 'g', color: '#087864', opacity: 0.96, lineWidth: 9 },
+  red: { key: 'r', color: '#c43222', opacity: 0.96, lineWidth: 8 },
+  blue: { key: 'b', color: '#1754ad', opacity: 0.96, lineWidth: 8 },
+  yellow: { key: 'y', color: '#d88500', opacity: 0.96, lineWidth: 8 },
+  threat: { key: 't', color: '#cf3325', opacity: 0.88, lineWidth: 5.5 },
+  control: { key: 'c', color: '#1b5ec2', opacity: 0.86, lineWidth: 5.5 },
+  plan: { key: 'p', color: '#d47f00', opacity: 0.88, lineWidth: 5.5 },
+  threatDim: {
+    key: 'td',
+    color: '#cf3325',
+    opacity: 0.25,
+    lineWidth: 4.5,
+  },
+  controlDim: {
+    key: 'cd',
+    color: '#1b5ec2',
+    opacity: 0.25,
+    lineWidth: 4.5,
+  },
+  planDim: {
+    key: 'pd',
+    color: '#d47f00',
+    opacity: 0.25,
+    lineWidth: 4.5,
+  },
+}
+
 export function Board({
   fen,
   side = turn(fen),
@@ -180,116 +224,214 @@ export function Board({
   const [revision, refresh] = useState(0)
   const latest = useRef(move)
   latest.current = move
+  const fenRef = useRef(fen)
+  fenRef.current = fen
+  const prevFen = useRef(fen)
+  const prevSide = useRef(side)
+  const prevRev = useRef(revision)
+  const skipFirstPos = useRef(true)
+  const skipFirstShapes = useRef(true)
+
   function apply(from: string, to: string, promotion?: string) {
-    const c = new Chess(fen)
-    const m = c.move({ from, to, promotion })
-    sound()
-    latest.current?.(m.san)
+    try {
+      const c = new Chess(fenRef.current)
+      const m = c.move({ from, to, promotion })
+      sound()
+      latest.current?.(m.san)
+    } catch {}
     // Chessground clears destinations and flips the turn after every drop.
     // Restore both even when a retry or alternative leaves the FEN unchanged.
     refresh((n) => n + 1)
   }
-  useLayoutEffect(() => {
-    api.current = Chessground(ref.current!, {
+
+  function handleAfter(a: Key, b: Key) {
+    try {
+      const c = new Chess(fenRef.current)
+      if (
+        c.get(a as import('chess.js').Square)?.type === 'p' &&
+        /[18]/.test(b)
+      ) {
+        set([a, b])
+        api.current?.set({ fen: fenRef.current, animation: { enabled: false } })
+        api.current?.set({ animation: { enabled: true, duration: 210 } })
+        return
+      }
+    } catch {}
+    apply(a, b)
+  }
+
+  function buildPositionConfig(
+    fenVal: string,
+    sideVal: Side,
+    hasMove: boolean,
+    isPick: boolean,
+    showMoves: boolean,
+    lastMoveVal?: [string, string],
+  ) {
+    const c = new Chess(fenVal, { skipValidation: isPick }),
+      dests = new Map<Key, Key[]>()
+    if (hasMove)
+      for (const m of c.moves({ verbose: true }))
+        dests.set(m.from, [...(dests.get(m.from) ?? []), m.to])
+    return {
+      fen: fenVal,
+      orientation: sideVal,
+      turnColor: turn(fenVal),
       coordinates: false,
+      check: !isPick && c.inCheck(),
+      lastMove: lastMoveVal as Key[] | undefined,
+      movable: {
+        free: false,
+        showDests: showMoves,
+        color: hasMove ? turn(fenVal) : undefined,
+        dests,
+        events: { after: handleAfter },
+      },
+    }
+  }
+
+  function buildAllShapes(
+    marksVal: ArrowShape[],
+    visualsVal: OpeningVisual[],
+    activeVal: number | null,
+  ): DrawShape[] {
+    const primaryShapes: DrawShape[] = marksVal.map(([a, b, brush]) => ({
+      orig: a as Key,
+      dest: (b || undefined) as Key,
+      brush: brush || 'green',
+    }))
+    const overlayShapes = buildVisualShapes(visualsVal, activeVal)
+    return [...overlayShapes, ...primaryShapes]
+  }
+
+  useLayoutEffect(() => {
+    const el = ref.current!
+    const coarse =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(pointer: coarse)').matches
+    const initPos = buildPositionConfig(
+      fen,
+      side,
+      !!move,
+      !!pick,
+      settings.showMoves,
+      lastMove,
+    )
+    api.current = Chessground(el, {
+      ...initPos,
       viewOnly: !!pick,
+      blockTouchScroll: true,
       animation: { enabled: true, duration: 210 },
       premovable: { enabled: false },
       drawable: {
         enabled: false,
         visible: true,
-        brushes: {
-          green: { key: 'g', color: '#087864', opacity: 0.96, lineWidth: 9 },
-          red: { key: 'r', color: '#c43222', opacity: 0.96, lineWidth: 8 },
-          blue: { key: 'b', color: '#1754ad', opacity: 0.96, lineWidth: 8 },
-          yellow: { key: 'y', color: '#d88500', opacity: 0.96, lineWidth: 8 },
-          threat: { key: 't', color: '#cf3325', opacity: 0.88, lineWidth: 5.5 },
-          control: { key: 'c', color: '#1b5ec2', opacity: 0.86, lineWidth: 5.5 },
-          plan: { key: 'p', color: '#d47f00', opacity: 0.88, lineWidth: 5.5 },
-          threatDim: {
-            key: 'td',
-            color: '#cf3325',
-            opacity: 0.25,
-            lineWidth: 4.5,
-          },
-          controlDim: {
-            key: 'cd',
-            color: '#1b5ec2',
-            opacity: 0.25,
-            lineWidth: 4.5,
-          },
-          planDim: {
-            key: 'pd',
-            color: '#d47f00',
-            opacity: 0.25,
-            lineWidth: 4.5,
-          },
-        },
+        autoShapes: buildAllShapes(marks, visuals, activeVisual),
+        brushes: BRUSHES,
       },
-      draggable: { showGhost: true, autoDistance: false, distance: 3 },
+      draggable: {
+        showGhost: true,
+        autoDistance: false,
+        distance: coarse ? 12 : 4,
+      },
       selectable: { enabled: true },
     })
-    const ro = new ResizeObserver(() => {
-      api.current?.redrawAll()
+    prevFen.current = fen
+    prevSide.current = side
+    prevRev.current = revision
+    skipFirstPos.current = true
+    skipFirstShapes.current = true
+
+    const clearBounds = () => {
+      api.current?.state.dom.bounds.clear()
+    }
+    const cancelStuckDrag = () => {
+      if (api.current?.state.draggable.current) {
+        api.current.cancelMove()
+      }
+    }
+    el.addEventListener('touchstart', clearBounds, {
+      capture: true,
+      passive: true,
     })
-    ro.observe(ref.current!)
+    el.addEventListener('mousedown', clearBounds, {
+      capture: true,
+      passive: true,
+    })
+    const stage = el.closest('.arena, .routeStage')
+    stage?.addEventListener('animationend', clearBounds)
+    document.addEventListener('touchcancel', cancelStuckDrag, { passive: true })
+    window.addEventListener('blur', cancelStuckDrag)
+
     return () => {
-      ro.disconnect()
+      el.removeEventListener('touchstart', clearBounds, true)
+      el.removeEventListener('mousedown', clearBounds, true)
+      stage?.removeEventListener('animationend', clearBounds)
+      document.removeEventListener('touchcancel', cancelStuckDrag)
+      window.removeEventListener('blur', cancelStuckDrag)
       api.current?.destroy()
       api.current = null
     }
   }, [])
+
   useLayoutEffect(() => {
-    const c = new Chess(fen, { skipValidation: !!pick }),
-      dests = new Map<Key, Key[]>()
-    if (move)
-      for (const m of c.moves({ verbose: true }))
-        dests.set(m.from, [...(dests.get(m.from) ?? []), m.to])
-    api.current?.set({
+    if (!api.current) return
+    if (skipFirstPos.current) {
+      skipFirstPos.current = false
+      return
+    }
+    const fenChanged = prevFen.current !== fen
+    const sideChanged = prevSide.current !== side
+    const revChanged = prevRev.current !== revision
+    const prevF = prevFen.current
+    prevFen.current = fen
+    prevSide.current = side
+    prevRev.current = revision
+
+    const pos = buildPositionConfig(
       fen,
-      orientation: side,
-      turnColor: turn(fen),
-      coordinates: false,
-      check: !pick && c.inCheck(),
-      lastMove: lastMove as Key[] | undefined,
-      movable: {
-        free: false,
-        showDests: settings.showMoves,
-        color: move ? turn(fen) : undefined,
-        dests,
-        events: {
-          after: (a, b) => {
-            if (
-              c.get(a as import('chess.js').Square)?.type === 'p' &&
-              /[18]/.test(b)
-            ) {
-              set([a, b])
-              api.current?.set({ fen })
-            } else apply(a, b)
-          },
-        },
-      },
-    })
-    const primaryShapes: DrawShape[] = marks.map(([a, b, brush]) => ({
-      orig: a as Key,
-      dest: (b || undefined) as Key,
-      brush: brush || 'green',
-    }))
-    const overlayShapes = buildVisualShapes(visuals, activeVisual)
-    api.current?.setAutoShapes([...overlayShapes, ...primaryShapes])
+      side,
+      !!move,
+      !!pick,
+      settings.showMoves,
+      lastMove,
+    )
+    const bigJump = fenChanged && diffSquares(prevF, fen) > 4
+    if (bigJump || sideChanged) {
+      api.current.set({
+        ...pos,
+        animation: { enabled: false },
+      })
+      api.current.set({ animation: { enabled: true, duration: 210 } })
+    } else if (fenChanged || revChanged) {
+      api.current.set(pos)
+    } else {
+      const { fen: _omit, ...rest } = pos
+      api.current.set(rest)
+    }
+    if (sideChanged) api.current.state.dom.bounds.clear()
   }, [
     fen,
     side,
     !!move,
-    coords,
+    !!pick,
     revision,
     settings.showMoves,
     lastMove?.[0],
     lastMove?.[1],
-    activeVisual,
-    JSON.stringify(marks),
-    JSON.stringify(visuals),
   ])
+
+  const marksKey = JSON.stringify(marks)
+  const visualsKey = JSON.stringify(visuals)
+  useLayoutEffect(() => {
+    if (!api.current) return
+    if (skipFirstShapes.current) {
+      skipFirstShapes.current = false
+      return
+    }
+    api.current.setAutoShapes(buildAllShapes(marks, visuals, activeVisual))
+  }, [activeVisual, marksKey, visualsKey])
+
   return (
     <div
       data-set={settings.set}
@@ -298,6 +440,7 @@ export function Board({
       className={'board ' + (skeleton ? 'bones' : '')}
       onClick={(e) => {
         if (pick) {
+          api.current?.state.dom.bounds.clear()
           const key = api.current?.getKeyAtDomPos([e.clientX, e.clientY])
           if (key) pick(key)
         }
