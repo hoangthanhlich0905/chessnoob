@@ -8,6 +8,7 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Pause,
   Play,
   X,
@@ -32,6 +33,22 @@ type StoryProps = {
   resume?: boolean
   replay?: boolean
 }
+// Printed covers replace only the welcome artwork. Courses retain their live diagrams.
+const covers = ['knight', null, 'fork', null] as const
+
+function WelcomeTitle({ frame }: { frame: Frame }) {
+  const words = frame.title.split(' ')
+  const split = frame.title.includes(',')
+    ? words.findIndex((word) => word.endsWith(',')) + 1
+    : 4
+  return (
+    <h1>
+      {words.slice(0, split).join(' ')}{' '}
+      <span className="storyAccent">{words.slice(split).join(' ')}.</span>
+    </h1>
+  )
+}
+
 export function StoryPlayer({
   slides,
   course,
@@ -65,9 +82,7 @@ export function StoryPlayer({
       if (!reduced) {
         exitTimer.current = window.setTimeout(() => depart(undefined), 620)
       }
-      stage.current
-        ?.closest('dialog')
-        ?.scrollTo({ top: 0, behavior: 'smooth' })
+      stage.current?.closest('dialog')?.scrollTo({ top: 0, behavior: 'smooth' })
       if (!stage.current?.closest('dialog'))
         window.scrollTo({ top: 0, behavior: 'smooth' })
     }
@@ -135,7 +150,7 @@ export function StoryPlayer({
           change(i + (dx < 0 ? 1 : -1))
       }}
     >
-      <Landscape />
+      {course ? <Landscape /> : <div className="inkSky" aria-hidden="true" />}
       <div className="filmTop">
         <div className="filmLogo">
           <img src={import.meta.env.BASE_URL + 'seal.svg'} alt="" />
@@ -164,11 +179,24 @@ export function StoryPlayer({
                   }
                 }}
               >
-                <Artwork
-                  art={slides[index].art}
-                  run={run && index === i}
-                  reduced={reduced}
-                />
+                {!course && covers[index] ? (
+                  <img
+                    className="storyPrint"
+                    alt=""
+                    src={
+                      import.meta.env.BASE_URL +
+                      'prints/' +
+                      covers[index] +
+                      '.webp'
+                    }
+                  />
+                ) : (
+                  <Artwork
+                    art={slides[index].art}
+                    run={run && index === i}
+                    reduced={reduced}
+                  />
+                )}
               </div>
             ),
           )}
@@ -188,10 +216,14 @@ export function StoryPlayer({
                 {course && (
                   <div className="chapterKicker">{prevFrame.kicker}</div>
                 )}
-                <h1>
-                  {prevFrame.title}
-                  {!/[?!.]$/.test(prevFrame.title) && <em>.</em>}
-                </h1>
+                {course ? (
+                  <h1>
+                    {prevFrame.title}
+                    {!/[?!.]$/.test(prevFrame.title) && <em>.</em>}
+                  </h1>
+                ) : (
+                  <WelcomeTitle frame={prevFrame} />
+                )}
                 <p>{prevFrame.body}</p>
               </div>
             )}
@@ -206,20 +238,28 @@ export function StoryPlayer({
                 <span>{course || frame.kicker}</span>
               </div>
               {course && <div className="chapterKicker">{frame.kicker}</div>}
-              <h1>
-                <FlowText text={frame.title} delay={170} heading />
-                {!/[?!.]$/.test(frame.title) && (
-                  <em
-                    key="dot"
-                    className="titleDot"
-                    style={{ animationDelay: dotDelay + 'ms' }}
-                  >
-                    .
-                  </em>
-                )}
-              </h1>
+              {course ? (
+                <h1>
+                  <FlowText text={frame.title} delay={170} heading />
+                  {!/[?!.]$/.test(frame.title) && (
+                    <em
+                      key="dot"
+                      className="titleDot"
+                      style={{ animationDelay: dotDelay + 'ms' }}
+                    >
+                      .
+                    </em>
+                  )}
+                </h1>
+              ) : (
+                <WelcomeTitle frame={frame} />
+              )}
               <p>
-                <FlowText text={frame.body} delay={bodyDelay} />
+                {course ? (
+                  <FlowText text={frame.body} delay={bodyDelay} />
+                ) : (
+                  frame.body
+                )}
               </p>
             </div>
           </div>
@@ -249,7 +289,9 @@ export function StoryPlayer({
                     <ArrowLeft size={16} /> Quay lại
                   </>
                 ) : (
-                  'Thiết lập kế hoạch ngay'
+                  <>
+                    Thiết lập kế hoạch ngay <ArrowUpRight size={17} />
+                  </>
                 )}
               </button>
             )}

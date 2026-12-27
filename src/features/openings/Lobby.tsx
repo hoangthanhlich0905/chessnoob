@@ -43,12 +43,13 @@ export default function Lobby() {
     }
   }
   return (
-    <div className="narrow stack">
+    <div className="narrow stack openingsPage">
       <div className="inline wingPicker">
         <div data-guide="wings" className="tabs split grow wingTabs">
           {['white', 'black'].map((s, i) => (
             <Link
               key={s}
+              aria-current={side === s ? 'page' : undefined}
               className={side === s ? 'active' : ''}
               to={'/openings/' + s}
             >
@@ -71,17 +72,16 @@ export default function Lobby() {
         </div>
         <Help topic="wings" />
       </div>
-      <div className="line">
-        <div className="grow">
-          <b className="withHelp">
-            {ss.filter((x) => p.mastery[x.lesson.id] >= 3).length}/{ss.length}{' '}
-            bài tinh thông
-            <Help topic="mastery" />
-          </b>
-          <small>{n} bài đến hạn ôn</small>
-        </div>
-        <Link className="btn" to={'/review/' + side}>
-          Ôn tập
+      <div className="illustratedBanner openingIntro">
+        <div className="overline">{colorName(side)}</div>
+        <h2 className="withHelp">
+          {ss.filter((x) => p.mastery[x.lesson.id] >= 3).length}/{ss.length} bài
+          tinh thông
+          <Help topic="mastery" />
+        </h2>
+        <small>{n} bài đến hạn ôn</small>
+        <Link className="btn bannerAction" to={'/review/' + side}>
+          Ôn tập <ArrowRight size={16} />
         </Link>
       </div>
       {list.map((t) => {

@@ -591,40 +591,59 @@ function ChessScene({
   )
 }
 function Dial() {
+  // A single local origin for the face, hands and hour marks, at the centre of the sun.
   return (
-    <g className="dial">
-      <circle
-        cx="320"
-        cy="293"
-        r="182"
-        fill="#0b263e"
-        stroke="#ffe4ad"
-        strokeWidth="7"
-      />
-      <circle cx="320" cy="293" r="173" stroke="#e8b87a" fill="none" />
-      {range(60).map((i) => (
+    <g transform="translate(320 265)">
+      <g className="dial">
+        <circle r="181" fill="#0c243b" stroke="#ffdda1" strokeWidth="6" />
+        <circle r="172" fill="none" stroke="#b99565" />
+        <circle r="138" fill="none" stroke="#b99565" opacity=".45" />
+        {range(60).map((i) => (
+          <path
+            key={i}
+            d={i % 5 ? 'M0 -163v7' : 'M0 -165L4 -154L0 -142L-4 -154Z'}
+            fill="#ffdda1"
+            stroke={i % 5 ? '#a9bbca' : '#ffdda1'}
+            strokeWidth={i % 5 ? 2 : 1}
+            transform={'rotate(' + 6 * i + ')'}
+          />
+        ))}
+        <g
+          fill="#ffe5b6"
+          fontFamily="var(--title)"
+          fontSize="25"
+          textAnchor="middle"
+        >
+          <text y="-106">XII</text>
+          <text x="114" y="9">
+            III
+          </text>
+          <text y="123">VI</text>
+          <text x="-114" y="9">
+            IX
+          </text>
+        </g>
+        <g stroke="#b99565" fill="none" opacity=".44">
+          <circle r="64" />
+          <circle r="70" strokeDasharray="1 5" strokeWidth="3" />
+        </g>
         <path
-          key={i}
-          d={'M320 129v' + (i % 5 ? 8 : 23)}
-          stroke={i % 5 ? '#92aabc' : '#ffe4b1'}
-          strokeWidth={i % 5 ? 2 : 5}
-          transform={'rotate(' + 6 * i + ' 320 293)'}
+          d="M0 9L-8 -68L0 -91L8 -68Z"
+          fill="#ffe6b8"
+          transform="rotate(-54)"
         />
-      ))}
-      <path
-        d="M258 238L320 293L378 203"
-        fill="none"
-        stroke="#fff0ce"
-        strokeWidth="12"
-        strokeLinecap="round"
-      />
-      <path
-        className="dialHand"
-        d="M320 330V143"
-        stroke="#ff7946"
-        strokeWidth="5"
-      />
-      <circle cx="320" cy="293" r="12" fill="#ffd69e" />
+        <path
+          d="M0 9L-6 -103L0 -132L6 -103Z"
+          fill="#ffe6b8"
+          transform="rotate(42)"
+        />
+        <g className="dialHand" fill="#ff8952">
+          <path d="M-2 42V-147L2 -147V42Z" />
+          <circle cy="43" r="6" />
+        </g>
+        <circle r="11" fill="#ffdda1" stroke="#0c243b" strokeWidth="3" />
+        <circle r="4" fill="#b83920" />
+      </g>
     </g>
   )
 }
@@ -852,7 +871,7 @@ export function Artwork({
     <svg
       className={'storyArt ' + (typeof art === 'string' ? art : 'diagram')}
       aria-hidden="true"
-      viewBox="0 0 640 600"
+      viewBox={art === 'clock' ? '0 -35 640 600' : '0 0 640 600'}
     >
       <defs>
         <linearGradient id={u + 'sun'} x1="0" y1="0" x2="0" y2="1">

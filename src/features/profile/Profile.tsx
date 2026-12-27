@@ -19,6 +19,9 @@ import {
   ChevronRight,
   Download,
   NotebookPen,
+  Flame,
+  BookOpen,
+  Check,
 } from 'lucide-react'
 import { install } from '../../pwa'
 
@@ -71,12 +74,9 @@ export function SettingsView() {
             })
           }
         />
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setEditPlan(true)}
-        >
-          <NotebookPen size={17} /> Chỉnh Kế hoạch & Tài khoản Lichess / Chess.com
+        <button type="button" className="btn" onClick={() => setEditPlan(true)}>
+          <NotebookPen size={17} /> Chỉnh Kế hoạch & Tài khoản Lichess /
+          Chess.com
         </button>
       </div>
       <div className="panel">
@@ -234,7 +234,7 @@ export default function Profile() {
     top = week(p).slice(0, 2)
 
   return (
-    <div className="two">
+    <div className="two profilePage">
       <div className="stack">
         <div className="panel stack skillCard">
           <h2 className="withHelp">
@@ -242,9 +242,17 @@ export default function Profile() {
             <Help topic="radar" />
           </h2>
           <Radar />
-          <div className="row">
-            <b>{streak(p)} ngày liên tiếp</b>
-            <b>{Object.keys(p.mastery).length} bài đã học</b>
+          <div className="profileStats">
+            <div>
+              <Flame size={20} />
+              <b>{streak(p)}</b>
+              <small>ngày liên tiếp</small>
+            </div>
+            <div>
+              <BookOpen size={20} />
+              <b>{Object.keys(p.mastery).length}</b>
+              <small>bài đã học</small>
+            </div>
           </div>
         </div>
         <Link className="line" to="/">
@@ -277,15 +285,18 @@ export default function Profile() {
       </div>
       <div className="stack">
         <div className="panel stack logCard">
-          <h2 className="withHelp">
-            Sổ hậu kiểm nhanh
-            <Help topic="log" />
-          </h2>
-          <p>Ván vừa rồi, bạn vấp ở đâu?</p>
+          <div className="illustratedBanner logIntro">
+            <h2 className="withHelp">
+              Sổ hậu kiểm <Help topic="log" />
+            </h2>
+            <small>Ván vừa rồi, bạn vấp ở đâu?</small>
+          </div>
+          <small>Chọn tối đa 2 lỗi để ghi vào sổ.</small>
           <div className="inline wrap" data-guide="log">
             {Object.keys(mistakes).map((x) => (
               <button
                 key={x}
+                aria-pressed={selected.includes(x)}
                 className={selected.includes(x) ? 'active' : ''}
                 onClick={() => {
                   show(false)
@@ -296,7 +307,7 @@ export default function Profile() {
                   )
                 }}
               >
-                {x}
+                {selected.includes(x) && <Check size={15} />} {x}
               </button>
             ))}
           </div>

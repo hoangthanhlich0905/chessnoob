@@ -4,7 +4,7 @@ import { useP, useTs, path, Bar } from '@shared/ui'
 import { sources } from '@engine/catalog'
 import { due, daily, freeze, day } from '@engine/fsrs.engine'
 import { edit } from '@engine/storage.db'
-import { ChevronRight, Layers } from 'lucide-react'
+import { ChevronRight, Layers, Pause, Play } from 'lucide-react'
 export default function Review() {
   const p = useP(),
     ts = useTs(),
@@ -31,9 +31,11 @@ export default function Review() {
   const n = daily(p).reviews,
     queue = list.slice(0, Math.max(0, p.settings.limit - n))
   return (
-    <div className="narrow stack">
-      <div className="panel stack reviewIntro">
-        <Layers />
+    <div className="narrow stack reviewPage">
+      <div className="illustratedBanner reviewIntro">
+        <div className="overline">
+          <Layers size={16} /> Ôn tập hôm nay
+        </div>
         <h2 className="withHelp">
           {p.settings.freeze ? 'Đang tạm nghỉ' : queue.length + ' bài đến hạn'}
           <Help topic="review" />
@@ -42,7 +44,8 @@ export default function Review() {
           Đã ôn {n}/{p.settings.limit} lượt hôm nay
         </small>
         <Bar value={Math.min(100, (100 * n) / p.settings.limit)} />
-        <button onClick={() => edit(freeze)}>
+        <button className="bannerAction" onClick={() => edit(freeze)}>
+          {p.settings.freeze ? <Play size={15} /> : <Pause size={15} />}
           {p.settings.freeze ? 'Tiếp tục lịch ôn' : 'Tạm nghỉ ôn tập'}
         </button>
       </div>
@@ -58,6 +61,7 @@ export default function Review() {
           <Link
             key={k}
             to={'/review/' + k}
+            aria-current={k === mode ? 'page' : undefined}
             className={k === mode ? 'active' : ''}
           >
             {v}
@@ -74,18 +78,21 @@ export default function Review() {
         </Link>
       ))}
       {!queue.length && (
-        <p>
-          {n >= p.settings.limit
-            ? 'Bạn đã đạt giới hạn hôm nay.'
-            : p.settings.freeze
-              ? 'Lịch ôn sẽ được dời khi bạn tiếp tục.'
-              : next
-                ? 'Lần ôn tiếp theo · ' +
-                  day(p.cards[next.lesson.id].card.due) +
-                  ' · ' +
-                  next.lesson.title
-                : 'Chưa có bài đến hạn. Hoàn thành một bài để bắt đầu lịch ôn.'}
-        </p>
+        <div className="panel emptyReview">
+          <img alt="" src={import.meta.env.BASE_URL + 'prints/tea.webp'} />
+          <p>
+            {n >= p.settings.limit
+              ? 'Bạn đã đạt giới hạn hôm nay.'
+              : p.settings.freeze
+                ? 'Lịch ôn sẽ được dời khi bạn tiếp tục.'
+                : next
+                  ? 'Lần ôn tiếp theo · ' +
+                    day(p.cards[next.lesson.id].card.due) +
+                    ' · ' +
+                    next.lesson.title
+                  : 'Chưa có bài đến hạn. Hoàn thành một bài để bắt đầu lịch ôn.'}
+          </p>
+        </div>
       )}
     </div>
   )

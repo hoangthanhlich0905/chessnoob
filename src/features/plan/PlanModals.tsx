@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { FocusChoices } from './PlanChoices'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -12,11 +13,7 @@ import {
   Target,
 } from 'lucide-react'
 import type { Progress } from '@models/progress.types'
-import type {
-  EloSourceKey,
-  FocusAreaId,
-  SyncedGame,
-} from '@models/plan.types'
+import type { EloSourceKey, FocusAreaId, SyncedGame } from '@models/plan.types'
 import {
   CONCEPT_GUIDES,
   FOCUS_AREAS,
@@ -48,6 +45,7 @@ export function TaskGuideModal({
   onClose: () => void
   onOpenGameReview: () => void
 }) {
+  const record = useRef<HTMLDivElement>(null)
   const guide = TASK_GUIDES[item.kind]
   const extLinks = getExternalLinks(item.kind, p.accounts.preferredTrainer)
   const existing = item.log
@@ -134,10 +132,7 @@ export function TaskGuideModal({
 
   async function advanceWoodpeckerCycle() {
     const startMs = new Date(p.woodpecker.cycleStartedAt).getTime()
-    const daysTaken = Math.max(
-      1,
-      Math.round((Date.now() - startMs) / 86400000),
-    )
+    const daysTaken = Math.max(1, Math.round((Date.now() - startMs) / 86400000))
     await edit((d) => {
       d.woodpecker.history.push({
         cycle: d.woodpecker.cycle,
@@ -153,213 +148,233 @@ export function TaskGuideModal({
 
   return (
     <Pop title={item.title} close={onClose}>
-      <div className="stack taskGuideBody">
-        <div className="inline wrap">
-          <span className={'pill ' + (item.category === 'deep' ? 'accent' : '')}>
-            {guide.categoryLabel}
-          </span>
-          <span
-            className={'pill ' + (item.tracking === 'auto' ? 'good' : 'warn')}
-          >
-            {item.tracking === 'auto' ? 'Tự động cập nhật' : 'Tự tick thủ công'}
-          </span>
-          <span className="pill">~{item.minutes} phút</span>
-        </div>
+      <div className="taskGuideBody">
+        <div className="stack guideInstructions">
+          <div className="inline wrap">
+            <span
+              className={'pill ' + (item.category === 'deep' ? 'accent' : '')}
+            >
+              {guide.categoryLabel}
+            </span>
+            <span
+              className={'pill ' + (item.tracking === 'auto' ? 'good' : 'warn')}
+            >
+              {item.tracking === 'auto' ? 'Tự động cập nhật' : 'Tự đánh dấu'}
+            </span>
+            <span className="pill">~{item.minutes} phút</span>
+          </div>
 
-        <div className="guideBlock">
-          <b>Mục này là gì?</b>
-          <p>{guide.whatIsIt}</p>
-        </div>
-
-        <div className="guideBlock">
-          <b>Vì sao giúp tăng Elo?</b>
-          <p>{guide.whyItHelps}</p>
-        </div>
-
-        <div className="guideBlock">
-          <b>Các bước thực hiện</b>
-          <ol className="stepList">
-            {guide.steps.map((s, i) => (
-              <li key={i}>
-                <span className="stepNum">{i + 1}</span>
-                <span>{s}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="readingCallout warnCallout">
-          <b>Sai lầm cần tránh</b>
-          <p>{guide.avoid}</p>
-        </div>
-
-        <div className="guideMetaNote">
-          <small>
-            <b>Cách chấm hoàn thành:</b> {guide.howCompleted}
-          </small>
-        </div>
-
-        {/* Action buttons: in-app & external */}
-        <div className="inline wrap">
-          {item.kind === 'game_review' && (
+          {item.kind !== 'game_review' && (
             <button
               type="button"
-              className="primary"
+              className="guideJump"
               onClick={() => {
-                onClose()
-                onOpenGameReview()
+                record.current?.scrollIntoView({ block: 'start' })
+                record.current?.focus({ preventScroll: true })
               }}
             >
-              Mở phiếu Hậu kiểm 3 bước <ArrowRight size={17} />
+              <CheckCircle2 size={17} /> Ghi kết quả
             </button>
           )}
-          {item.internalTo && (
-            <Link
-              className="btn primary"
-              to={item.internalTo}
-              onClick={onClose}
-            >
-              {item.internalLabel ?? 'Mở trong ChessNoob'}{' '}
-              <ArrowRight size={17} />
-            </Link>
-          )}
-          {extLinks.map((lnk) => (
-            <a
-              key={lnk.url}
-              className="btn"
-              href={lnk.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {lnk.label} <ExternalLink size={15} />
-            </a>
-          ))}
-        </div>
-
-        {/* Woodpecker cycle box */}
-        {item.kind === 'woodpecker' && (
-          <div className="panel stack woodBox">
-            <div className="row">
-              <b>Chu kỳ Woodpecker #{p.woodpecker.cycle}</b>
-              <small>
-                {p.woodpecker.solvedInCycle}/{p.woodpecker.totalPuzzles} thế
-              </small>
-            </div>
-            <div className="meter">
-              <div
-                style={{
-                  width:
-                    Math.min(
-                      100,
-                      Math.round(
-                        (100 * p.woodpecker.solvedInCycle) /
-                          Math.max(1, p.woodpecker.totalPuzzles),
-                      ),
-                    ) + '%',
-                }}
-              />
-            </div>
-            {p.woodpecker.solvedInCycle >= p.woodpecker.totalPuzzles && (
-              <button
-                type="button"
-                className="btn"
-                onClick={advanceWoodpeckerCycle}
-              >
-                <Sparkles size={16} /> Chốt Chu kỳ #{p.woodpecker.cycle} → Sang
-                Chu kỳ #{p.woodpecker.cycle + 1}
-              </button>
-            )}
+          <div className="guideBlock">
+            <b>Mục này là gì?</b>
+            <p>{guide.whatIsIt}</p>
           </div>
-        )}
 
-        {/* Result Recorder & Manual Tick */}
-        {item.kind !== 'game_review' && (
-          <div className="panel stack recordBox">
-            <div className="row">
-              <b>
-                {item.kind === 'vision'
-                  ? 'Ghi kết quả luyện Tầm nhìn'
-                  : 'Đánh dấu hoàn thành & ghi kết quả'}
-              </b>
-              {item.kind === 'vision' && currentPB !== undefined && (
-                <span className="pill accent">
-                  <Award size={13} /> Kỷ lục: {currentPB}/30s
-                </span>
-              )}
-            </div>
+          <div className="guideBlock">
+            <b>Vì sao giúp tăng Elo?</b>
+            <p>{guide.whyItHelps}</p>
+          </div>
 
-            {prompt && (
-              <div className="recordGrid">
-                <label className="stack field">
-                  <small>{prompt.scoreLabel}</small>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    placeholder={prompt.scorePlaceholder}
-                    value={score}
-                    onChange={(e) => setScore(e.target.value)}
-                  />
-                </label>
-                <div className="stack field">
-                  <small>Trong bao lâu?</small>
-                  <div className="inline durGroup">
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      value={durationVal}
-                      onChange={(e) => setDurationVal(e.target.value)}
-                    />
-                    <select
-                      value={unit}
-                      onChange={(e) =>
-                        setUnit(e.target.value as 'sec' | 'min')
-                      }
-                    >
-                      <option value="sec">giây</option>
-                      <option value="min">phút</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            )}
+          <div className="guideBlock">
+            <b>Các bước thực hiện</b>
+            <ol className="stepList">
+              {guide.steps.map((s, i) => (
+                <li key={i}>
+                  <span className="stepNum">{i + 1}</span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
 
-            {item.kind === 'vision' && (
-              <small className="visionBench">
-                Mốc chuẩn 30 giây: &lt;15 Mới quen · 15–24 Ổn định · 25–34 Nhanh
-                · 35+ Rất sắc.
-              </small>
-            )}
+          <div className="readingCallout warnCallout">
+            <b>Sai lầm cần tránh</b>
+            <p>{guide.avoid}</p>
+          </div>
 
-            <input
-              placeholder="Ghi chú nhanh (không bắt buộc, VD: góc nhìn Đen còn chậm...)"
-              value={note}
-              maxLength={120}
-              onChange={(e) => setNote(e.target.value)}
-            />
-
-            <div className="row wrap">
+          <div className="guideMetaNote">
+            <small>
+              <b>Cách chấm hoàn thành:</b> {guide.howCompleted}
+            </small>
+          </div>
+        </div>
+        <div className="stack guidePractice">
+          {/* Action buttons: in-app & external */}
+          <div className="inline wrap">
+            {item.kind === 'game_review' && (
               <button
                 type="button"
-                className="primary grow"
-                onClick={() => saveCompletion(true)}
+                className="primary"
+                onClick={() => {
+                  onClose()
+                  onOpenGameReview()
+                }}
               >
-                <CheckCircle2 size={17} />{' '}
-                {item.done ? 'Cập nhật kết quả' : 'Lưu & Tick hoàn thành'}
+                Mở phiếu Hậu kiểm 3 bước <ArrowRight size={17} />
               </button>
-              {item.done && item.log?.mode === 'manual' && (
+            )}
+            {item.internalTo && (
+              <Link
+                className="btn primary"
+                to={item.internalTo}
+                onClick={onClose}
+              >
+                {item.internalLabel ?? 'Mở trong ChessNoob'}{' '}
+                <ArrowRight size={17} />
+              </Link>
+            )}
+            {extLinks.map((lnk) => (
+              <a
+                key={lnk.url}
+                className="btn"
+                href={lnk.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {lnk.label} <ExternalLink size={15} />
+              </a>
+            ))}
+          </div>
+
+          {/* Woodpecker cycle box */}
+          {item.kind === 'woodpecker' && (
+            <div className="panel stack woodBox">
+              <div className="row">
+                <b>Chu kỳ Woodpecker #{p.woodpecker.cycle}</b>
+                <small>
+                  {p.woodpecker.solvedInCycle}/{p.woodpecker.totalPuzzles} thế
+                </small>
+              </div>
+              <div className="meter">
+                <div
+                  style={{
+                    width:
+                      Math.min(
+                        100,
+                        Math.round(
+                          (100 * p.woodpecker.solvedInCycle) /
+                            Math.max(1, p.woodpecker.totalPuzzles),
+                        ),
+                      ) + '%',
+                  }}
+                />
+              </div>
+              {p.woodpecker.solvedInCycle >= p.woodpecker.totalPuzzles && (
                 <button
                   type="button"
-                  className="bare"
-                  onClick={() => saveCompletion(false)}
+                  className="btn"
+                  onClick={advanceWoodpeckerCycle}
                 >
-                  <RotateCcw size={15} /> Bỏ tick
+                  <Sparkles size={16} /> Chốt Chu kỳ #{p.woodpecker.cycle} →
+                  Sang Chu kỳ #{p.woodpecker.cycle + 1}
                 </button>
               )}
             </div>
-          </div>
-        )}
+          )}
+
+          {/* Result Recorder & Manual Tick */}
+          {item.kind !== 'game_review' && (
+            <div className="panel stack recordBox" ref={record} tabIndex={-1}>
+              <div className="row">
+                <b>
+                  {item.kind === 'vision'
+                    ? 'Ghi kết quả luyện Tầm nhìn'
+                    : 'Đánh dấu hoàn thành & ghi kết quả'}
+                </b>
+                {item.kind === 'vision' && currentPB !== undefined && (
+                  <span className="pill accent">
+                    <Award size={13} /> Kỷ lục: {currentPB}/30s
+                  </span>
+                )}
+              </div>
+
+              {prompt && (
+                <div className="recordGrid">
+                  <label className="stack field">
+                    <small>{prompt.scoreLabel}</small>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      placeholder={prompt.scorePlaceholder}
+                      value={score}
+                      onChange={(e) => setScore(e.target.value)}
+                    />
+                  </label>
+                  <div className="stack field">
+                    <small>Trong bao lâu?</small>
+                    <div className="inline durGroup">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        aria-label="Thời lượng"
+                        value={durationVal}
+                        onChange={(e) => setDurationVal(e.target.value)}
+                      />
+                      <select
+                        aria-label="Đơn vị thời gian"
+                        value={unit}
+                        onChange={(e) =>
+                          setUnit(e.target.value as 'sec' | 'min')
+                        }
+                      >
+                        <option value="sec">giây</option>
+                        <option value="min">phút</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {item.kind === 'vision' && (
+                <small className="visionBench">
+                  Mốc chuẩn 30 giây: &lt;15 Mới quen · 15–24 Ổn định · 25–34
+                  Nhanh · 35+ Rất sắc.
+                </small>
+              )}
+
+              <input
+                aria-label="Ghi chú nhanh"
+                placeholder="Ghi chú nhanh (tùy chọn)"
+                value={note}
+                maxLength={120}
+                onChange={(e) => setNote(e.target.value)}
+              />
+
+              <div className="row wrap">
+                <button
+                  type="button"
+                  className="primary grow"
+                  onClick={() => saveCompletion(true)}
+                >
+                  <CheckCircle2 size={17} />{' '}
+                  {item.done ? 'Cập nhật kết quả' : 'Lưu và hoàn thành'}
+                </button>
+                {item.done && item.log?.mode === 'manual' && (
+                  <button
+                    type="button"
+                    className="bare"
+                    onClick={() => saveCompletion(false)}
+                  >
+                    <RotateCcw size={15} /> Bỏ tick
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </Pop>
   )
@@ -488,7 +503,8 @@ export function GameReviewModal({
               {game.opening && <small>Khai cuộc: {game.opening}</small>}
               {game.clockFlag === 'too_fast' && (
                 <div className="syncHint warn">
-                  <AlertTriangle size={15} /> Thua khi còn dư {game.remainingPct}% giờ — xem lại các nước đi vội.
+                  <AlertTriangle size={15} /> Thua khi còn dư{' '}
+                  {game.remainingPct}% giờ — xem lại các nước đi vội.
                 </div>
               )}
               {game.clockFlag === 'time_trouble' && (
@@ -502,8 +518,7 @@ export function GameReviewModal({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Mở trên{' '}
-                {game.platform === 'lichess' ? 'Lichess' : 'Chess.com'}{' '}
+                Mở trên {game.platform === 'lichess' ? 'Lichess' : 'Chess.com'}{' '}
                 <ExternalLink size={15} />
               </a>
             </div>
@@ -545,7 +560,9 @@ export function GameReviewModal({
               />
               <div className="grow">
                 <b>Bước 1 — Tự xem không bật máy (2–3p)</b>
-                <small>Tìm 2 chỗ khó nghĩ nhất và tự chọn nước khác trước.</small>
+                <small>
+                  Tìm 2 chỗ khó nghĩ nhất và tự chọn nước khác trước.
+                </small>
               </div>
             </label>
             <label className="row checkCard">
@@ -644,7 +661,9 @@ export function EloChartModal({
     const y = H - padY - ((pt.rating - minR) / span) * (H - padY * 2)
     return { x, y, ...pt }
   })
-  const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')
+  const polyline = coords
+    .map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+    .join(' ')
 
   async function saveManualRating() {
     const num = Number(quickElo)
@@ -860,7 +879,9 @@ export function VisionProgressModal({
               })}
           </div>
         ) : (
-          <small>Chưa có bản ghi nào. Ghi điểm ở mục Luyện tầm nhìn để lưu kỷ lục.</small>
+          <small>
+            Chưa có bản ghi nào. Ghi điểm ở mục Luyện tầm nhìn để lưu kỷ lục.
+          </small>
         )}
       </div>
     </Pop>
@@ -923,27 +944,7 @@ export function FocusAreaModal({
 
         <div className="stack field">
           <b>Đổi trọng tâm (nên giữ 2–3 tuần mỗi mảng):</b>
-          <div className="focusGrid">
-            {(Object.keys(FOCUS_AREAS) as FocusAreaId[]).map((fid) => {
-              const f = FOCUS_AREAS[fid]
-              const active = p.plan.focusArea === fid
-              return (
-                <button
-                  type="button"
-                  key={fid}
-                  className="focusChoice"
-                  aria-pressed={active}
-                  onClick={() => chooseFocus(fid)}
-                >
-                  <div className="grow">
-                    <b>{f.name}</b>
-                    <small>{f.shortDesc}</small>
-                  </div>
-                  {active && <Check size={16} />}
-                </button>
-              )
-            })}
-          </div>
+          <FocusChoices value={p.plan.focusArea} choose={chooseFocus} />
         </div>
       </div>
     </Pop>

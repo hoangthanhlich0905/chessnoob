@@ -461,6 +461,9 @@
   transform-origin: 320px 265px;
   animation: solar 1.2s cubic-bezier(0.22, 0.71, 0.2, 1) both;
 }
+.clock .sunRise {
+  animation: none;
+}
 .orbitDraw {
   stroke-dasharray: 1370;
   animation: orbitTrace 2s ease-out both;
@@ -488,7 +491,6 @@
 }
 .boardArt,
 .pathScene,
-.dial,
 .compass {
   transform-origin: 320px 300px;
   animation: liftDiagram 0.86s cubic-bezier(0.13, 0.81, 0.2, 1) both;
@@ -520,7 +522,7 @@
   animation: lightTarget 0.36s ease-out 0.45s both;
 }
 .dialHand {
-  transform-origin: 320px 293px;
+  transform-origin: 0 0;
   animation: orbitTurn 12s linear infinite;
 }
 .growGraph {
@@ -946,7 +948,9 @@
     font-size: 12px;
   }
 }
-@media (max-width: 760px) and (orientation: portrait), (max-width: 580px) {
+@media (max-aspect-ratio: 9/10),
+  (max-width: 760px) and (orientation: portrait),
+  (max-width: 580px) {
   .cinema {
     padding: 14px 21px max(16px, env(safe-area-inset-bottom));
     gap: 6px;
@@ -1308,3 +1312,317 @@
   clip-path: none !important;
 }
 
+/* Panoramic prints for the welcome sequence */
+.welcomeReel {
+  --margin: clamp(28px, 6.2vw, 110px);
+  --ivory: #fff2db;
+  --orange: #ff9b67;
+  padding-block: clamp(20px, 4.4vh, 50px) clamp(17px, 3.5vh, 40px);
+  background: #0a1b2f;
+}
+.inkSky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #071729eb, #09192d25 26%, transparent 57%),
+    url('/prints/hills.webp') center bottom / cover;
+}
+.welcomeReel .setArt {
+  right: calc(50% - 50vw);
+  width: 50vw;
+  max-width: 900px;
+}
+.welcomeReel .storyArt {
+  max-width: min(96%, 76vh);
+}
+.welcomeReel .reelLayer:has(.storyPrint) {
+  animation: dissolve 0.62s ease-out both;
+}
+.welcomeReel .reelLayer.departing:has(.storyPrint) {
+  animation: dissolve 0.36s ease-in reverse both;
+}
+@keyframes dissolve {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.welcomeReel .arriving:after {
+  display: none;
+}
+.storyPrint {
+  width: auto;
+  height: min(91svh, 61vw);
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(0deg, transparent, #000 12%, #000 98.5%, transparent),
+    linear-gradient(90deg, transparent 41%, #000 62%);
+  mask-composite: intersect;
+}
+.welcomeReel .narration {
+  width: 52%;
+  padding: 24px 0;
+}
+.welcomeReel .caption .rubric {
+  color: #ffaf78;
+  letter-spacing: 0.19em;
+  font-size: clamp(11px, 0.89vw, 14px);
+}
+.welcomeReel .caption h1 {
+  font-size: clamp(38px, 5vw, 86px);
+  letter-spacing: -0.049em;
+  line-height: 1.17;
+  font-weight: 560;
+  margin: clamp(17px, 2.4vh, 27px) 0 clamp(20px, 3vh, 32px);
+}
+.storyAccent {
+  display: block;
+  color: #ffad78;
+  font-style: italic;
+  font-weight: 530;
+}
+.welcomeReel .caption p {
+  max-width: 43ch;
+  font-size: clamp(16px, 1.28vw, 21px);
+  font-weight: 500;
+  color: #d3deea;
+  line-height: 1.72;
+}
+.welcomeReel .filmSkip {
+  background: #091a2e85;
+  backdrop-filter: blur(8px);
+}
+.welcomeReel .cinemaNext {
+  background: var(--orange);
+  color: #101f31;
+  border-radius: 12px;
+  padding-inline: 26px;
+  box-shadow: 0 4px 18px #030f2036;
+}
+.welcomeReel .cinemaNext:before {
+  display: none;
+}
+.welcomeReel .cinemaNext:hover:not(:disabled) {
+  background: #ffb68d;
+  box-shadow: 0 8px 30px #07132372;
+}
+.welcomeReel .filmBack {
+  color: var(--ivory);
+  gap: 7px;
+  font-weight: 620;
+}
+.welcomeReel .filmBottom {
+  border-color: #e3cfac33;
+}
+.welcomeReel .filmRestore {
+  color: #e1e8ef;
+}
+.welcomeReel .captionGhost {
+  animation-duration: 0.19s;
+}
+.welcomeReel .captionLive {
+  animation-duration: 0.52s;
+}
+.welcomeReel .filmActions {
+  animation-delay: 0.05s;
+  gap: clamp(10px, 1.55vw, 24px);
+}
+@media (min-aspect-ratio: 161/100) {
+  .storyPrint {
+    right: 50%;
+    translate: 25% -50%;
+    mask-image:
+      linear-gradient(0deg, transparent, #000 12%, #000 98.5%, transparent),
+      linear-gradient(
+        90deg,
+        transparent 25%,
+        #000 56%,
+        #000 96%,
+        transparent 100%
+      );
+  }
+}
+@media (min-width: 1730px) {
+  .welcomeReel .setArt {
+    right: -6vw;
+  }
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+  .welcomeReel {
+    --margin: 4vw;
+  }
+  .welcomeReel .filmActions {
+    gap: 8px;
+  }
+  .welcomeReel .cinemaNext {
+    padding-inline: 16px;
+  }
+  .welcomeReel .caption p {
+    max-width: 95%;
+  }
+  .welcomeReel .filmBack {
+    padding-inline: 4px;
+  }
+  .welcomeReel .filmBottom {
+    gap: 8px;
+  }
+  .welcomeReel .byline {
+    font-size: 11px;
+  }
+}
+@media (max-aspect-ratio: 9/10),
+  (max-width: 760px) and (orientation: portrait),
+  (max-width: 580px) {
+  .welcomeReel {
+    padding: max(14px, env(safe-area-inset-top)) 20px
+      max(14px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  .welcomeReel .setArt {
+    width: 100vw;
+    right: auto;
+    height: clamp(185px, 38svh, 480px);
+    max-height: 92vw;
+  }
+  .welcomeReel .storyArt {
+    max-width: 100%;
+  }
+  .storyPrint {
+    height: 116%;
+    right: 50%;
+    translate: 25% -50%;
+    mask-image:
+      linear-gradient(0deg, transparent, #000 17%, #000 95%, transparent),
+      linear-gradient(90deg, transparent, #000 45%, #000 93%, transparent);
+  }
+  .inkSky {
+    background-position:
+      center,
+      78% top;
+    background-size:
+      cover,
+      auto 55%;
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(#000 29%, transparent 55%);
+  }
+  .welcomeReel .narration {
+    width: 100%;
+    padding: 10px 0 0;
+  }
+  .welcomeReel .caption .rubric {
+    font-size: 10px;
+  }
+  .welcomeReel .caption h1 {
+    font-size: clamp(29px, 9.35vw, 54px);
+    margin: 12px 0;
+    line-height: 1.2;
+  }
+  .welcomeReel .caption p {
+    font-size: clamp(14px, 3.65vw, 17px);
+    line-height: 1.58;
+    max-width: 42ch;
+  }
+  .welcomeReel .cinemaNext {
+    padding-inline: 18px;
+    gap: 14px;
+    min-width: 128px;
+  }
+  .welcomeReel .filmBack {
+    padding-inline: 4px;
+  }
+  .welcomeReel .filmActions {
+    margin-top: 20px;
+  }
+  .welcomeReel .filmRestore {
+    min-height: 32px;
+    padding-block: 5px;
+  }
+  .welcomeReel .filmBottom {
+    gap: 0;
+  }
+  .welcomeReel .filmBottom .byline {
+    margin-top: 4px;
+  }
+  .welcomeReel .timeline {
+    max-width: 335px;
+  }
+}
+@media (max-height: 730px) and (max-width: 580px) {
+  .welcomeReel {
+    padding: 10px 16px;
+  }
+  .welcomeReel .setArt {
+    height: 31svh;
+  }
+  .welcomeReel .caption h1 {
+    font-size: 8.8vw;
+    margin: 8px 0;
+  }
+  .welcomeReel .caption p {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .welcomeReel .filmActions {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .welcomeReel .cinemaNext {
+    min-width: 108px;
+    padding-inline: 8px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .welcomeReel .filmBack {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 0;
+  }
+  .welcomeReel .filmActions {
+    gap: 7px;
+  }
+}
+@media (max-height: 620px) and (max-width: 580px) {
+  .welcomeReel .setArt {
+    height: 28svh;
+    min-height: 140px;
+  }
+  .welcomeReel .narration {
+    padding-top: 5px;
+  }
+}
+@media (min-width: 581px) and (max-height: 580px) {
+  .welcomeReel {
+    padding: 10px 24px;
+  }
+  .welcomeReel .caption h1 {
+    font-size: clamp(28px, 4.7vw, 48px);
+    margin: 8px 0;
+  }
+  .welcomeReel .caption p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .welcomeReel .narration {
+    padding: 4px 0;
+  }
+  .welcomeReel .cinemaNext {
+    padding: 7px 12px;
+  }
+  .welcomeReel .filmActions {
+    gap: 6px;
+  }
+  .welcomeReel .filmBack {
+    padding: 7px 3px;
+  }
+  .welcomeReel .filmBottom {
+    border: 0;
+  }
+}

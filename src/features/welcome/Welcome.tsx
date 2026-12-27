@@ -89,36 +89,23 @@ export function Welcome() {
   }
 
   return (
-    <div className="welcome setup">
-      <div className="print">
-        <img
-          src={import.meta.env.BASE_URL + 'cover.webp'}
-          alt="Quân Mã bằng sứ trước vầng mặt trời đỏ và núi xa"
-        />
-      </div>
-      <section className="paper">
-        <div className="welcomeTop">
-          <div className="signature">
-            <img alt="" src={import.meta.env.BASE_URL + 'seal.svg'} />
-            ChessNoob
-          </div>
-          <div className="inline">
-            <ColorMode />
-            <button className="bare" onClick={() => skip(false)}>
-              Bỏ qua
-            </button>
-          </div>
-        </div>
-        <PlanWizard
-          initial={p}
-          mode="onboarding"
-          onBackFromStep1={() => setShowSetup(false)}
-          onFinish={() => nav('/', { replace: true })}
-        />
-        <div className="credit">
-          Được làm bởi <strong>Hoàng The Elegant</strong>.
-        </div>
-      </section>
-    </div>
+    <PlanWizard
+      initial={p}
+      mode="onboarding"
+      onBackFromStep1={() => setShowSetup(false)}
+      onFinish={() => nav('/', { replace: true })}
+      toolbar={
+        <>
+          <ColorMode />
+          <button
+            type="button"
+            className="bare skipSetup"
+            onClick={() => skip(false)}
+          >
+            Bỏ qua
+          </button>
+        </>
+      }
+    />
   )
 }

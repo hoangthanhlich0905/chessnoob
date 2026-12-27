@@ -1,51 +1,384 @@
-/* Cuốn sổ Kế hoạch & Trình thiết lập Kế hoạch tăng Elo */
+/* Daily journal */
 .planLayout {
-  gap: 20px;
+  --pad: clamp(17px, 1.8vw, 26px);
+  --space: clamp(16px, 1.5vw, 23px);
+}
+.planLayout,
+.journalMain,
+.journalSide {
+  gap: var(--space);
+}
+.planLayout .panel {
+  box-shadow: 0 4px 16px #10263905;
+  padding: var(--pad);
+  border-radius: 18px;
+}
+.planLayout h3 {
+  font: 650 20px/1.35 var(--title);
+  letter-spacing: -0.035em;
+}
+.planLayout .meter {
+  height: 6px;
 }
 .planSetupBanner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 18px;
-  flex-wrap: wrap;
-  background: var(--tint);
-  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+}
+.planLayout .planSetupBanner {
+  padding-block: 15px;
+}
+.planSetupBanner > svg {
+  color: var(--primary);
+  margin-left: 3px;
 }
 .planSetupBanner h2 {
-  font-size: 22px;
-  margin: 4px 0 6px;
+  font-size: 19px;
 }
-.planHeroGrid {
+.planSetupBanner p {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.planSetupBanner .primary {
+  min-height: 42px;
+  padding: 9px 15px;
+  font-size: 14px;
+}
+.planBodyGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(305px, 1fr);
+  gap: var(--space);
+  align-items: start;
 }
-.eloCard {
+.stack.tight {
+  gap: 3px;
+}
+.planLayout .compactBtn {
+  min-height: 41px;
+  padding: 9px 15px;
+  font-size: 13px;
+  gap: 6px;
+}
+.planLayout .checklistCard {
+  overflow: hidden;
+  padding: 0;
+}
+.dayCover {
+  background:
+    linear-gradient(90deg, #0b2037f0, #0b203796 49%, transparent 73%),
+    #10233b url('/rook.webp') 76% 48% / cover;
+  padding: 26px calc(var(--pad) + 4px) 28px;
+  color: #fff1d9;
+}
+.dayCover .overline {
+  color: #ffb889;
+  letter-spacing: 0.13em;
+  font-size: 11px;
+}
+.dayCover .overline:before {
+  display: none;
+}
+.dayCover h2 {
+  font-size: clamp(32px, 3vw, 43px);
+  margin: 5px 0;
+  font-weight: 590;
+  letter-spacing: -0.045em;
+}
+.dayCover .helpBtn {
+  color: #ffeed3bb;
+}
+.dayCover .helpBtn:hover:not(:disabled) {
+  color: #fff;
+  background: #ffffff28;
+}
+.dayDetails {
+  color: #f3efe7;
+  gap: 15px;
+  font-size: 14px;
+  font-weight: 590;
+}
+.dayDetails span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.dayDetails svg {
+  color: #ffd7a8;
+}
+.dayActions {
+  margin-top: 24px;
+  gap: 9px;
+}
+.dayActions button {
+  font-size: 13px;
+  gap: 7px;
+  padding: 8px 15px;
+  min-height: 40px;
+  border: 1px solid transparent;
+}
+.dayActions .editPlanBtn {
+  color: #152b40;
+  background: #ffebc9;
+}
+.dayActions .editPlanBtn:hover:not(:disabled) {
+  background: #fff6de;
+}
+.dayActions .busyBtn {
+  color: #fff4df;
+  border-color: #fde8c559;
+  background: #0e223889;
+}
+.dayActions .busyBtn svg {
+  color: #ffbb81;
+}
+.dayActions .busyBtn:hover:not(:disabled) {
+  background: #1a3855;
+}
+.dayActions .busyBtn[aria-pressed='true'] {
+  border-color: #ffb073;
+  color: #ffbf92;
+}
+.checklistCard .focusBanner {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+  padding: 15px var(--pad);
+  background: color-mix(in srgb, var(--tint) 28%, var(--paper));
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.focusBanner .focusArt {
+  width: 49px;
+  height: 49px;
+}
+.focusBanner small {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.focusBanner > svg {
+  color: var(--secondary);
+}
+.checklistCard .focusBanner:hover:not(:disabled) {
+  background: var(--tint);
+}
+.checklistCard .focusBanner:focus-visible {
+  outline-offset: -3px;
+}
+.dayProgress {
+  padding: 21px var(--pad) 0;
+}
+.dayProgress .row {
+  margin-bottom: 11px;
+}
+.dayProgress b {
+  color: var(--primary);
+}
+.dayProgress .meter > div {
+  background: var(--signal);
+}
+.checklistList {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 8px;
+}
+.taskItem {
+  display: flex;
+  align-items: center;
+  padding: 8px calc(var(--pad) - 12px);
+  gap: 7px;
+  transition: background 0.18s ease;
+  position: relative;
+}
+.taskItem + .taskItem:before {
+  content: '';
+  position: absolute;
+  height: 1px;
+  background: var(--border);
+  top: 0;
+  inset-inline: var(--pad);
+}
+.taskItem:hover {
+  background: var(--bg);
+}
+.taskItem.isDone {
+  background: color-mix(in srgb, var(--tint) 40%, var(--paper));
+}
+.taskItem button.taskCheck {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--on);
+  background: transparent;
+}
+.taskCheck:before {
+  content: '';
+  position: absolute;
+  border: 1.7px solid color-mix(in srgb, var(--primary) 44%, var(--border));
+  width: 22px;
+  height: 22px;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.taskCheck.checked:before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.taskCheck svg {
+  position: relative;
+}
+.taskCheck:hover:before {
+  box-shadow: 0 0 0 4px var(--tint);
+  border-color: var(--primary);
+}
+.taskItem .taskMain,
+.taskItem .taskMain:hover {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 4px;
+  border-radius: 4px;
+}
+.taskTopRow {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.taskTitle {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.taskItem.isDone .taskTitle {
+  text-decoration: line-through;
+  color: var(--secondary);
+}
+.taskTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.taskSub {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.taskTags {
+  margin-top: 4px;
+  gap: 6px;
+}
+.taskItem .taskGuideTrigger {
+  flex: none;
+  min-width: 34px;
+  padding: 6px 2px;
+}
+.taskItem .taskGuideTrigger svg {
+  width: 19px;
+  height: 19px;
+}
+.restDayBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 24px var(--pad) 30px;
+  text-align: center;
+}
+.restDayBox img {
+  width: 126px;
+  height: auto;
+  margin-bottom: 4px;
+}
+.restDayBox h3 {
+  font-size: 23px;
+}
+.restDayBox p,
+.emptyGames small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--secondary);
+}
+.restDayBox p {
+  max-width: 38ch;
+  text-wrap: balance;
+}
+.restDayBox .inline {
+  margin-top: 9px;
+  justify-content: center;
+}
+.planLayout .journalSide .panel {
+  padding: clamp(16px, 1.5vw, 21px);
   gap: 14px;
 }
-.eloHeroMain {
+.journalSide .inline {
+  gap: 8px;
+}
+.journalSide h3 {
+  font-size: 18px;
+}
+.journalSide .statIcon {
+  color: var(--primary);
+}
+.journalSide .bare {
+  min-height: 32px;
+  min-width: 32px;
+}
+.eloCard > .row {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.eloCard > .row .inline {
+  gap: 5px;
+}
+.eloCard .eloHeroMain {
   width: 100%;
   justify-content: space-between;
   text-align: left;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tint) 49%, var(--paper));
+  border: 0;
+}
+.eloHeroMain:hover:not(:disabled) {
+  background: var(--tint);
+}
+.eloHeroMain small {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 5px;
 }
 .eloHeadline {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 4px;
+}
+.eloCurrent {
+  font: 650 33px/1.2 var(--title);
+  color: var(--primary);
+  letter-spacing: -0.04em;
 }
 .eloDeltaBig {
-  font-family: var(--title);
-  font-size: clamp(26px, 3vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-size: 12px;
+  font-weight: 760;
+  padding: 4px 9px;
+  background: var(--paper);
+  border-radius: 18px;
 }
 .eloDeltaBig.up,
 .eloDelta.up {
@@ -59,187 +392,56 @@
 .eloDelta.flat {
   color: var(--primary);
 }
-:root[data-theme='dark'] .eloDeltaBig.up,
-:root[data-theme='dark'] .eloDelta.up {
+:root[data-theme='dark'] :is(.eloDeltaBig, .eloDelta).up {
   color: #7ee3b0;
-}
-.eloNowPill {
-  font-size: 13px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--primary);
-}
-.eloIcon {
-  color: var(--primary);
-  opacity: 0.78;
-}
-.eloBadges {
-  gap: 7px;
 }
 .syncTime {
   font-size: 12px;
   margin-left: auto;
 }
-.syncBtn {
-  padding: 4px 9px;
+.eloCard .syncBtn {
+  padding: 4px 7px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--primary);
   background: var(--tint);
-}
-.metricsCard {
-  gap: 12px;
 }
 .metricRow {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  gap: 7px;
 }
 .metricRow b {
-  font-size: 13.5px;
-}
-
-.planBodyGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-.checklistCard {
-  gap: 14px;
-}
-.stack.tight {
-  gap: 3px;
-}
-.compactBtn {
-  min-height: 36px;
-  padding: 6px 12px;
   font-size: 13px;
-  gap: 6px;
 }
-.activeBtn {
-  background: var(--tint);
-  border-color: var(--primary);
-  color: var(--primary);
+.metricsCard .metricRow:nth-child(3) .meter > div {
+  background: var(--signal);
 }
-.focusBanner {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: left;
-  padding: 12px 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 13px;
+.metricsCard .metricRow:nth-child(4) .meter > div {
+  background: #378071;
 }
-.focusBanner small {
-  font-size: 12px;
-  margin-bottom: 2px;
-}
-.tapTip {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: 11px;
-  background: var(--tint);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.45;
-}
-.tapTip svg {
-  color: var(--primary);
-  margin-top: 2px;
-}
-
-.checklistList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.taskItem {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--paper);
-  transition:
-    border-color 0.16s,
-    background 0.16s;
-}
-.taskItem:hover {
-  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
-}
-.taskItem.isDone {
-  background: color-mix(in srgb, var(--tint) 42%, var(--paper));
-  border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
-}
-.taskCheck {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+.planLayout .journalSide .trainingInsights {
   padding: 0;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  background: var(--bg);
-  color: var(--on);
-  align-self: center;
-  flex: none;
 }
-.taskCheck.checked {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-.taskMain {
-  flex: 1;
-  min-width: 0;
+.trainingInsights .visionSummaryBtn {
   border: 0;
   background: transparent;
-  padding: 0;
-  min-height: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  text-align: left;
-  gap: 3px;
+  padding: 18px;
+  border-radius: inherit;
 }
-.taskMain:hover {
-  background: transparent !important;
+.visionSummaryBtn small {
+  margin-top: 3px;
 }
-.taskTopRow {
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+.trainingInsights .leakBox {
+  margin: 0 18px 20px;
 }
-.taskTitle {
-  font-size: 14.5px;
-  line-height: 1.35;
-  color: var(--ink);
+.gamesHeading h3 {
+  margin-bottom: 3px;
 }
-.taskItem.isDone .taskTitle {
-  text-decoration: line-through;
-  opacity: 0.78;
+.emptyGames {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
 }
-.taskTime {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 12px;
-  color: var(--secondary);
-  white-space: nowrap;
-}
-.taskSub {
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-.taskTags {
-  margin-top: 4px;
-  gap: 5px;
-}
+
 .miniTag {
   display: inline-flex;
   align-items: center;
@@ -270,24 +472,6 @@
   background: #3d2d14;
   color: #ffd58f;
 }
-.taskGuideTrigger {
-  align-self: center;
-  font-size: 12px;
-  padding: 4px 6px;
-  gap: 2px;
-  color: var(--primary);
-  white-space: nowrap;
-}
-
-.restDayBox {
-  text-align: center;
-  align-items: center;
-  padding: 22px 16px;
-  border-radius: 14px;
-  background: var(--bg);
-  border: 1px dashed var(--border);
-}
-
 /* Alerts & Games */
 .alertCard {
   gap: 10px;
@@ -495,16 +679,6 @@
 }
 
 /* Wizard & Modals */
-.planWizard {
-  max-width: 560px;
-}
-.planWizard input,
-.planWizardModal input,
-.planWizard select,
-.planWizardModal select {
-  font-size: 15px;
-  padding: 11px 13px;
-}
 .field {
   gap: 5px;
 }
@@ -527,61 +701,10 @@
   font-size: 13px;
 }
 .chipBtn[aria-pressed='true'],
-.focusChoice[aria-pressed='true'],
 .tagChoiceBtn[aria-pressed='true'] {
   border-color: var(--primary);
   background: var(--tint);
   color: var(--primary);
-}
-.presetGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-.presetCard {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 13px 14px;
-  border-radius: 14px;
-  border: 1.5px solid var(--border);
-  background: var(--paper);
-  cursor: pointer;
-  position: relative;
-  transition:
-    border-color 0.16s,
-    background 0.16s;
-}
-.presetCard:hover {
-  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
-}
-.presetCard.selected {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
-}
-.presetMeta {
-  color: var(--primary);
-  font-weight: 700;
-}
-.presetDesc {
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--secondary);
-}
-.presetSelectedTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 750;
-  color: var(--primary);
-  margin-top: 2px;
-}
-.infoBtn {
-  font-size: 12.5px;
-  color: var(--primary);
-  padding: 2px 6px;
-  min-height: 28px;
 }
 .weekPick {
   display: grid;
@@ -616,33 +739,19 @@
   font-size: 14px;
   cursor: pointer;
 }
-.focusGrid,
 .tagChoices {
   display: grid;
   grid-template-columns: 1fr;
   gap: 8px;
 }
-.focusChoice,
 .tagChoiceBtn {
   justify-content: flex-start;
   text-align: left;
   padding: 11px 13px;
 }
-.focusChoice small,
 .tagChoiceBtn small {
   font-size: 12.5px;
   margin-top: 2px;
-}
-.duolingoCard {
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  cursor: pointer;
-}
-.timeInput {
-  width: auto;
-  min-width: 118px;
 }
 .plainList {
   margin: 0;
@@ -652,15 +761,6 @@
   gap: 6px;
   font-size: 14px;
   line-height: 1.5;
-}
-.modeBox {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 11px;
-  border-radius: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
 }
 .coachHint {
   font-size: 13.5px;
@@ -775,7 +875,6 @@
   border: 1px solid var(--border);
 }
 
-.eloNowPill,
 .syncBtn,
 .compactBtn,
 .pill,
@@ -825,8 +924,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 960px) {
-  .planHeroGrid,
+@media (max-width: 895px) {
   .planBodyGrid {
     grid-template-columns: 1fr;
   }
@@ -843,13 +941,239 @@
   .recordGrid {
     grid-template-columns: 1fr;
   }
-  .taskGuideTrigger span {
-    display: none;
-  }
   .eloHeroMain {
     padding: 12px;
   }
-  .planWizard {
-    max-width: 100%;
+}
+@media (min-width: 896px) and (max-width: 1150px) {
+  .dayCover {
+    background-position: 72% center;
+  }
+  .journalSide h3 {
+    font-size: 17px;
+  }
+  .focusBanner b {
+    font-size: 14px;
+  }
+  .dayDetails {
+    gap: 9px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 601px) and (max-width: 895px) {
+  .journalSide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .journalSide .alertCard {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  .planLayout {
+    --space: 14px;
+    --pad: 16px;
+  }
+  .planLayout .panel {
+    border-radius: 15px;
+  }
+  .planSetupBanner {
+    gap: 10px;
+  }
+  .planSetupBanner > svg {
+    display: none;
+  }
+  .planSetupBanner h2 {
+    font-size: 16px;
+  }
+  .planSetupBanner p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .planSetupBanner .primary {
+    padding-inline: 10px;
+    font-size: 12px;
+    gap: 2px;
+  }
+  .dayCover {
+    padding: 20px 17px;
+    background-position: 66% center;
+  }
+  .dayCover .overline {
+    font-size: 10px;
+  }
+  .dayCover h2 {
+    font-size: 31px;
+  }
+  .dayDetails {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .dayActions {
+    margin-top: 20px;
+  }
+  .dayActions button {
+    padding: 7px 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .checklistCard .focusBanner {
+    gap: 10px;
+    padding-block: 13px;
+  }
+  .focusBanner .focusArt {
+    width: 42px;
+    height: 42px;
+  }
+  .focusBanner b {
+    font-size: 13px;
+  }
+  .dayProgress {
+    padding-top: 16px;
+  }
+  .dayProgress h3 {
+    font-size: 18px;
+  }
+  .taskItem {
+    padding: 6px 5px;
+    gap: 2px;
+  }
+  .taskItem .taskGuideTrigger {
+    min-width: 30px;
+  }
+  .taskTitle {
+    font-size: 14px;
+  }
+  .taskTime {
+    font-size: 11px;
+  }
+  .taskSub {
+    font-size: 12px;
+  }
+  .miniTag {
+    font-size: 11px;
+  }
+  .restDayBox {
+    padding-block: 19px 24px;
+  }
+  .restDayBox img {
+    width: 108px;
+  }
+  .restDayBox h3 {
+    font-size: 21px;
+  }
+  .restDayBox p,
+  .emptyGames small {
+    font-size: 13px;
+  }
+  .planLayout .compactBtn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .gamesHeading h3 {
+    font-size: 18px;
+  }
+  .gamesHeading .compactBtn {
+    padding: 6px 8px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .gameRow .inline {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+@media (max-width: 390px) {
+  .dayCover {
+    background-position: 63% center;
+  }
+  .taskTopRow {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .planLayout .compactBtn {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .weekStrip {
+    gap: 2px;
+  }
+}
+
+/* Keep the exercise instructions and recording controls close together. */
+.dialog:has(.taskGuideBody) {
+  max-width: 935px;
+}
+.taskGuideBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(310px, 1fr);
+  gap: 27px;
+  align-items: start;
+}
+.guidePractice > .inline {
+  gap: 8px;
+}
+.guidePractice > .inline > :is(button, a) {
+  width: 100%;
+  font-size: 14px;
+}
+.guidePractice .recordBox,
+.guidePractice .woodBox {
+  padding: 17px;
+}
+.guidePractice .recordBox > .row {
+  flex-wrap: wrap;
+}
+.recordBox .recordGrid {
+  grid-template-columns: 1fr;
+}
+.guideInstructions .stepNum {
+  color: var(--primary);
+}
+.guideInstructions .warnCallout {
+  border-left-color: var(--signal);
+}
+.guideInstructions .stepList li {
+  font-weight: 560;
+}
+.guideInstructions .guideBlock > b {
+  font: 640 17px var(--title);
+}
+.guideInstructions .pill {
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .taskGuideBody {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .guidePractice .recordBox {
+    padding: 14px;
+  }
+}
+html:has(body > .overlay) {
+  overflow: hidden;
+}
+.overlay .dialog {
+  overscroll-behavior: contain;
+  outline: none;
+}
+.recordBox {
+  scroll-margin-top: 14px;
+}
+.recordBox:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.guideInstructions .guideJump {
+  display: none;
+}
+@media (max-width: 760px) {
+  .guideInstructions .guideJump {
+    display: flex;
+    background: var(--tint);
+    color: var(--primary);
+    border: 0;
   }
 }

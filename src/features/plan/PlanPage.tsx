@@ -13,11 +13,12 @@ import {
   Flame,
   Loader2,
   NotebookPen,
+  Plus,
+  ChartNoAxesCombined,
+  Timer,
   RefreshCw,
   ShieldAlert,
-  Sliders,
-  Sparkles,
-  Target,
+  SlidersHorizontal,
   TrendingUp,
   Zap,
 } from 'lucide-react'
@@ -35,12 +36,9 @@ import {
   getWeeklyCoachReport,
   type DailyChecklistItem,
 } from '@engine/plan.engine'
-import {
-  CONCEPT_GUIDES,
-  FOCUS_AREAS,
-  PLAN_PRESETS,
-} from '@content/plan/guides'
+import { CONCEPT_GUIDES, FOCUS_AREAS, PLAN_PRESETS } from '@content/plan/guides'
 import type { SyncedGame } from '@models/plan.types'
+import { FocusArt } from './PlanChoices'
 import { PlanWizard } from './PlanWizard'
 import {
   ConceptModal,
@@ -169,11 +167,20 @@ export default function PlanPage() {
     ? Math.round((100 * dailyView.completedCount) / dailyView.totalCount)
     : 100
 
+  const dateLabel = new Date(today + 'T12:00:00').toLocaleDateString('vi-VN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  const isRest = dailyView.isRestDay && !dailyView.isBusyDay
+  const otherSources = elo.allSources.filter((s) => s.source !== elo.source)
+
   return (
     <div className="planLayout stack">
       {/* Gentle banner for returning users who haven't set up their plan yet */}
       {!p.plan.configured && (
         <section className="panel planSetupBanner">
+          <NotebookPen size={24} />
           <div className="grow">
             <h2>Thiết lập kế hoạch tăng Elo</h2>
             <p>Liên kết Lichess / Chess.com và chọn nhịp luyện phù hợp.</p>
@@ -183,235 +190,112 @@ export default function PlanPage() {
             className="primary"
             onClick={() => setShowWizard(true)}
           >
-            <NotebookPen size={18} /> Thiết lập ngay
+            Thiết lập ngay <ChevronRight size={16} />
           </button>
         </section>
       )}
 
-      {/* TOP HERO: Elo Delta Counter + 3 Discipline Metrics */}
-      <section className="planHeroGrid">
-        <div className="panel stack eloCard" data-guide="elo">
-          <div className="row">
-            <div className="inline">
-              <span className="overline">Tiến bộ Elo</span>
-              <Help topic="elo" />
-            </div>
-            <div className="inline">
-              {hasAccounts && (
-                <button
-                  type="button"
-                  className="bare syncBtn"
-                  disabled={syncing}
-                  onClick={() => runSync(true)}
-                >
-                  {syncing ? (
-                    <Loader2 size={15} className="spin" />
-                  ) : (
-                    <RefreshCw size={15} />
-                  )}
-                  Đồng bộ
-                </button>
-              )}
-              <button
-                type="button"
-                className="bare"
-                aria-label="Giải thích cách đọc bộ đếm Elo"
-                onClick={() => setConcept('elo_counter')}
-              >
-                <CircleHelp size={16} />
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="eloHeroMain"
-            onClick={() => setShowEloModal(true)}
-          >
-            <div className="grow">
-              {elo.current !== undefined ? (
-                <>
-                  <div className="eloHeadline">
-                    <span
-                      className={
-                        'eloDeltaBig ' +
-                        (elo.delta > 0 ? 'up' : elo.delta < 0 ? 'down' : 'flat')
-                      }
-                    >
-                      {elo.delta >= 0 ? `+${elo.delta}` : elo.delta} Elo
-                    </span>
-                    <span className="eloNowPill">
-                      {elo.label}: <b>{elo.current}</b>
-                    </span>
-                  </div>
-                  <small>
-                    Từ mốc {elo.baseline} ({elo.baselineDate})
-                  </small>
-                </>
-              ) : (
-                <>
-                  <div className="eloHeadline">
-                    <span className="eloDeltaBig flat">Chưa có mốc Elo</span>
-                  </div>
-                  <small>Bấm để nhập Elo hoặc liên kết Lichess / Chess.com</small>
-                </>
-              )}
-            </div>
-            <TrendingUp size={24} className="eloIcon" />
-          </button>
-
-          {elo.allSources.length > 0 && (
-            <div className="inline wrap eloBadges">
-              {elo.allSources.map((s) => (
-                <span key={s.source} className="pill">
-                  {s.label}: <b>{s.current}</b> (
-                  {s.delta >= 0 ? `+${s.delta}` : s.delta})
-                </span>
-              ))}
-              {hasAccounts && (
-                <small className="syncTime">
-                  {fmtSyncAge(p.accounts.lastSyncedAt)}
-                </small>
-              )}
-            </div>
-          )}
-
-          {(syncNotice || p.accounts.lastSyncStatus?.message) && (
-            <div className="syncHint warn">
-              <span>{syncNotice || p.accounts.lastSyncStatus?.message}</span>
-              <button
-                type="button"
-                className="bare"
-                onClick={() => setShowEloModal(true)}
-              >
-                Nhập Elo tay
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 3 Weekly Discipline Metrics (GM Studer) */}
-        <div className="panel stack metricsCard">
-          <div className="row">
-            <b>Kỷ luật tuần này</b>
-            <button
-              type="button"
-              className="bare"
-              onClick={() => setConcept('three_metrics')}
-            >
-              <CircleHelp size={16} />
-            </button>
-          </div>
-          <div className="metricRow">
-            <div className="row">
-              <small>Ngày đạt kế hoạch</small>
-              <b>{report.metrics.trainingDaysPct}%</b>
-            </div>
-            <Bar value={report.metrics.trainingDaysPct} />
-          </div>
-          <div className="metricRow">
-            <div className="row">
-              <small>Ván thua đã hậu kiểm</small>
-              <b>{report.metrics.gamesReviewedPct}%</b>
-            </div>
-            <Bar value={report.metrics.gamesReviewedPct} />
-          </div>
-          <div className="metricRow">
-            <div className="row">
-              <small>Buổi luyện sâu</small>
-              <b>{report.metrics.deepWorkDays}/3</b>
-            </div>
-            <Bar value={Math.min(100, (report.metrics.deepWorkDays / 3) * 100)} />
-          </div>
-          {report.metrics.trainingDaysStatus === 'overload' &&
-            dailyView.weekday >= 3 && (
-              <div className="syncHint warn">
-                <span>
-                  Đạt dưới 50% tuần này — cân nhắc hạ xuống gói nhẹ hơn cho bền.
-                </span>
-              </div>
-            )}
-        </div>
-      </section>
-
-      {/* MAIN TWO COLUMNS: Left Checklist Notebook · Right Games & Coach Insights */}
       <div className="planBodyGrid">
-        {/* LEFT: DAILY CHECKLIST NOTEBOOK */}
-        <section className="panel stack checklistCard" data-guide="checklist">
-          <div className="row wrap">
-            <div className="stack tight">
-              <div className="inline">
-                <NotebookPen size={20} color="var(--signal)" />
-                <h2 className="withHelp">
-                  Hôm nay
-                  <Help topic="checklist" />
-                </h2>
+        <div className="stack journalMain">
+          <section className="panel checklistCard">
+            <div className="dayCover" data-guide="checklist">
+              <div className="overline">{dateLabel}</div>
+              <h2 className="withHelp">
+                Hôm nay <Help topic="checklist" />
+              </h2>
+              <div className="dayDetails inline wrap">
+                <span>
+                  {p.plan.preset === 'custom'
+                    ? 'Lịch cá nhân'
+                    : presetSpec.name}
+                </span>
+                {p.plan.anchorTime && (
+                  <span>
+                    <Clock3 size={15} />
+                    {p.plan.anchorTime}
+                  </span>
+                )}
+                {dailyView.totalCount > 0 && (
+                  <span>
+                    <Timer size={16} />
+                    {dailyView.totalMinutes} phút
+                  </span>
+                )}
               </div>
-              <small>
-                {presetSpec.name} · {p.plan.anchorTime}
-                {dailyView.totalCount > 0 &&
-                  ` · ${dailyView.completedCount}/${dailyView.totalCount} mục (~${dailyView.totalMinutes}p)`}
-              </small>
-            </div>
-            <div className="inline wrap">
-              <button
-                type="button"
-                className={
-                  'btn compactBtn ' + (dailyView.isBusyDay ? 'activeBtn' : '')
-                }
-                title="Rút gọn kế hoạch hôm nay về 10–15 phút"
-                onClick={toggleBusyDay}
-              >
-                <Zap size={15} />{' '}
-                {dailyView.isBusyDay ? 'Ngày bận' : 'Ngày bận (10p)'}
-              </button>
-              <button
-                type="button"
-                className="btn compactBtn"
-                onClick={() => setShowWizard(true)}
-              >
-                <Sliders size={15} /> Chỉnh kế hoạch
-              </button>
-            </div>
-          </div>
-
-          {/* Clickable Focus Area Pill */}
-          <button
-            type="button"
-            className="focusBanner"
-            onClick={() => setShowFocusModal(true)}
-          >
-            <Target size={18} color="var(--signal)" />
-            <div className="grow">
-              <small>Trọng tâm hiện tại</small>
-              <b>{focus.name}</b>
-            </div>
-            <ChevronRight size={18} />
-          </button>
-
-          {dailyView.totalCount > 0 && <Bar value={pctToday} />}
-
-          {/* Rest Day State */}
-          {dailyView.isRestDay && !dailyView.isBusyDay ? (
-            <div className="restDayBox stack">
-              <Sparkles size={28} color="var(--signal)" />
-              <h3>Ngày nghỉ cờ</h3>
-              <p>Nghỉ trọn 1 ngày để giữ phong độ và tránh quá tải.</p>
-              <div className="inline wrap">
+              <div className="inline dayActions">
                 <button
                   type="button"
-                  className="btn"
+                  className="editPlanBtn"
+                  onClick={() => setShowWizard(true)}
+                >
+                  <SlidersHorizontal size={16} /> Chỉnh kế hoạch
+                </button>
+                <button
+                  type="button"
+                  className="busyBtn"
+                  aria-pressed={dailyView.isBusyDay}
+                  title="Bật hoặc tắt lịch rút gọn cho ngày bận"
                   onClick={toggleBusyDay}
                 >
-                  Học nhẹ 10 phút
+                  <Zap size={16} />{' '}
+                  {dailyView.isBusyDay ? 'Tắt ngày bận' : 'Ngày bận'}
                 </button>
-                <Link className="btn" to="/path">
-                  Mở Lộ trình
-                </Link>
               </div>
             </div>
-          ) : (
-            <div className="checklistList">
+
+            <button
+              type="button"
+              className="focusBanner"
+              onClick={() => setShowFocusModal(true)}
+            >
+              <FocusArt id={focus.id} />
+              <span className="grow">
+                <small>Trọng tâm hiện tại</small>
+                <b>{focus.name}</b>
+              </span>
+              <ChevronRight size={18} />
+            </button>
+
+            {dailyView.totalCount > 0 && (
+              <div className="dayProgress">
+                <div className="row">
+                  <h3>Buổi luyện</h3>
+                  <small aria-live="polite">
+                    <b>
+                      {dailyView.completedCount}/{dailyView.totalCount}
+                    </b>{' '}
+                    hoàn thành
+                  </small>
+                </div>
+                <Bar value={pctToday} />
+              </div>
+            )}
+            {isRest ? (
+              <div className="restDayBox">
+                <img
+                  src={import.meta.env.BASE_URL + 'prints/tea.webp'}
+                  alt=""
+                />
+                <h3>Ngày nghỉ cờ</h3>
+                <p>
+                  Nghỉ ngơi để đôi mắt và tâm trí sẵn sàng cho buổi luyện tiếp
+                  theo.
+                </p>
+                <div className="inline wrap">
+                  <button
+                    type="button"
+                    className="primary compactBtn"
+                    onClick={toggleBusyDay}
+                  >
+                    Học nhẹ 10 phút
+                  </button>
+                  <Link className="btn compactBtn" to="/path">
+                    Mở Lộ trình
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="checklistList">
                 {dailyView.items.map((item) => (
                   <div
                     key={item.id}
@@ -419,6 +303,7 @@ export default function PlanPage() {
                   >
                     <button
                       type="button"
+                      aria-pressed={item.done}
                       className={'taskCheck ' + (item.done ? 'checked' : '')}
                       aria-label={
                         item.done
@@ -438,7 +323,7 @@ export default function PlanPage() {
                       <div className="taskTopRow">
                         <b className="taskTitle">{item.title}</b>
                         <span className="taskTime">
-                          <Clock3 size={12} /> {item.minutes}p
+                          <Clock3 size={12} /> {item.minutes} phút
                         </span>
                       </div>
                       <small className="taskSub">{item.subtitle}</small>
@@ -452,9 +337,7 @@ export default function PlanPage() {
                           {item.tracking === 'auto' ? 'Tự động' : 'Tự tick'}
                         </span>
                         <span className="miniTag">
-                          {item.category === 'deep'
-                            ? 'Luyện sâu'
-                            : 'Giữ nhịp'}
+                          {item.category === 'deep' ? 'Luyện sâu' : 'Giữ nhịp'}
                         </span>
                         {item.doneDetail && (
                           <span className="miniTag doneNote">
@@ -470,83 +353,24 @@ export default function PlanPage() {
                       aria-label={'Xem hướng dẫn ' + item.title}
                       onClick={() => setActiveTask(item)}
                     >
-                      <span>Hướng dẫn</span>
                       <ChevronRight size={16} />
                     </button>
                   </div>
                 ))}
               </div>
-          )}
-        </section>
-
-        {/* RIGHT: GAMES SYNC, SMART COACH ALERTS & WEEKLY OVERVIEW */}
-        <div className="stack">
-          {/* Smart Alerts (Stop-Loss / Clock Audit / Weak Opening / Blitz Hygiene) */}
-          {report.stopLossTriggered && (
-            <div className="panel stack alertCard danger">
-              <div className="row">
-                <div className="inline">
-                  <ShieldAlert size={20} />
-                  <b>Dừng đánh — Chống Tilt</b>
-                </div>
-                <button
-                  type="button"
-                  className="bare"
-                  onClick={() => setConcept('stop_loss')}
-                >
-                  <CircleHelp size={16} />
-                </button>
-              </div>
-              <p>
-                Bạn vừa thua <b>{report.consecutiveLossesToday} ván liên tiếp</b>{' '}
-                hôm nay. Dừng bấm ván mới — soi lại 1 ván thua rồi nghỉ.
-              </p>
-            </div>
-          )}
-
-          {report.clockAlert && (
-            <div className="panel stack alertCard warn">
-              <div className="row">
-                <div className="inline">
-                  <Clock3 size={18} />
-                  <b>Đồng hồ trận đấu</b>
-                </div>
-                <button
-                  type="button"
-                  className="bare"
-                  onClick={() => setConcept('clock_audit')}
-                >
-                  <CircleHelp size={16} />
-                </button>
-              </div>
-              <p>{report.clockAlert.message}</p>
-              <Link className="btn" to="/track/mental-os?unit=mental-os-clock">
-                Mở bài Quản lý đồng hồ <ChevronRight size={16} />
-              </Link>
-            </div>
-          )}
-
-          {report.weakOpening && (
-            <div className="panel stack alertCard info">
-              <b>Khai cuộc mất nhiều điểm nhất</b>
-              <p>
-                <b>{report.weakOpening.name}</b> ({report.weakOpening.wins}T ·{' '}
-                {report.weakOpening.draws}H · <b>{report.weakOpening.losses}B</b>
-                ). Soi đúng nước đầu tiên rời sách.
-              </p>
-              <Link className="btn" to="/openings">
-                Mở Kho khai cuộc <ChevronRight size={16} />
-              </Link>
-            </div>
-          )}
+            )}
+          </section>
 
           {/* Recent Games & Post-Game Review Coach */}
           <section className="panel stack gamesCard">
-            <div className="row">
+            <div className="row wrap gamesHeading">
               <div className="stack tight">
-                <h3>Lịch sử ván đấu & Hậu kiểm</h3>
+                <h3>Lịch sử & hậu kiểm</h3>
                 <small>
-                  Tuần này: <b>{report.slowGamesThisWeek}/{p.plan.weeklySlowGames}</b>{' '}
+                  Tuần này:{' '}
+                  <b>
+                    {report.slowGamesThisWeek}/{p.plan.weeklySlowGames}
+                  </b>{' '}
                   ván chậm (≥ {p.plan.minTimeControlLabel})
                   {report.blitzGamesThisWeek > 0 &&
                     ` · ${report.blitzGamesThisWeek} ván Blitz/Bullet`}
@@ -557,14 +381,15 @@ export default function PlanPage() {
                 className="btn compactBtn"
                 onClick={() => setReviewGame('manual')}
               >
-                + Hậu kiểm tay
+                <Plus size={15} /> Hậu kiểm tay
               </button>
             </div>
 
             {report.blitzAlert && (
               <div className="syncHint warn">
-                <AlertTriangle size={15} /> Tuần này đánh {report.blitzGamesThisWeek} ván
-                Blitz — ưu tiên ván ≥ {p.plan.minTimeControlLabel} để tăng Elo ổn định.
+                <AlertTriangle size={15} /> Tuần này đánh{' '}
+                {report.blitzGamesThisWeek} ván Blitz — ưu tiên ván ≥{' '}
+                {p.plan.minTimeControlLabel} để tăng Elo ổn định.
               </div>
             )}
 
@@ -613,7 +438,11 @@ export default function PlanPage() {
                   return (
                     <div key={g.id} className="gameRow">
                       <span className={'resDot ' + g.result}>
-                        {g.result === 'win' ? 'T' : g.result === 'loss' ? 'B' : 'H'}
+                        {g.result === 'win'
+                          ? 'T'
+                          : g.result === 'loss'
+                            ? 'B'
+                            : 'H'}
                       </span>
                       <div className="grow">
                         <div className="inline">
@@ -658,11 +487,179 @@ export default function PlanPage() {
                 <small>
                   {hasAccounts
                     ? 'Chưa có ván nào trong 14 ngày gần đây. Đánh xong bấm "Đồng bộ".'
-                    : 'Chưa liên kết tài khoản. Nhập trong "Chỉnh kế hoạch" hoặc dùng "+ Hậu kiểm tay".'}
+                    : 'Chưa liên kết tài khoản. Bạn có thể liên kết ở mục “Chỉnh kế hoạch” hoặc chọn “Hậu kiểm tay”.'}
                 </small>
               </div>
             )}
           </section>
+        </div>
+        <div className="stack journalSide">
+          {/* Smart Alerts (Stop-Loss / Clock Audit / Weak Opening / Blitz Hygiene) */}
+          {report.stopLossTriggered && (
+            <div className="panel stack alertCard danger">
+              <div className="row">
+                <div className="inline">
+                  <ShieldAlert size={20} />
+                  <b>Dừng đánh — Chống Tilt</b>
+                </div>
+                <button
+                  type="button"
+                  className="bare"
+                  onClick={() => setConcept('stop_loss')}
+                >
+                  <CircleHelp size={16} />
+                </button>
+              </div>
+              <p>
+                Bạn vừa thua{' '}
+                <b>{report.consecutiveLossesToday} ván liên tiếp</b> hôm nay.
+                Dừng bấm ván mới — soi lại 1 ván thua rồi nghỉ.
+              </p>
+            </div>
+          )}
+
+          {report.clockAlert && (
+            <div className="panel stack alertCard warn">
+              <div className="row">
+                <div className="inline">
+                  <Clock3 size={18} />
+                  <b>Đồng hồ trận đấu</b>
+                </div>
+                <button
+                  type="button"
+                  className="bare"
+                  onClick={() => setConcept('clock_audit')}
+                >
+                  <CircleHelp size={16} />
+                </button>
+              </div>
+              <p>{report.clockAlert.message}</p>
+              <Link className="btn" to="/track/mental-os?unit=mental-os-clock">
+                Mở bài Quản lý đồng hồ <ChevronRight size={16} />
+              </Link>
+            </div>
+          )}
+
+          {report.weakOpening && (
+            <div className="panel stack alertCard info">
+              <b>Khai cuộc mất nhiều điểm nhất</b>
+              <p>
+                <b>{report.weakOpening.name}</b> ({report.weakOpening.wins}T ·{' '}
+                {report.weakOpening.draws}H ·{' '}
+                <b>{report.weakOpening.losses}B</b>
+                ). Soi đúng nước đầu tiên rời sách.
+              </p>
+              <Link className="btn" to="/openings">
+                Mở Kho khai cuộc <ChevronRight size={16} />
+              </Link>
+            </div>
+          )}
+
+          <div className="panel stack eloCard" data-guide="elo">
+            <div className="row">
+              <div className="inline">
+                <TrendingUp className="statIcon" size={20} />
+                <h3>Tiến bộ Elo</h3>
+                <Help topic="elo" />
+              </div>
+              <div className="inline">
+                {hasAccounts && (
+                  <button
+                    type="button"
+                    className="bare syncBtn"
+                    disabled={syncing}
+                    onClick={() => runSync(true)}
+                  >
+                    {syncing ? (
+                      <Loader2 size={15} className="spin" />
+                    ) : (
+                      <RefreshCw size={15} />
+                    )}
+                    Đồng bộ
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="bare"
+                  aria-label="Giải thích cách đọc bộ đếm Elo"
+                  onClick={() => setConcept('elo_counter')}
+                >
+                  <ChartNoAxesCombined size={18} />
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="eloHeroMain"
+              onClick={() => setShowEloModal(true)}
+            >
+              <div className="grow">
+                {elo.current !== undefined ? (
+                  <>
+                    <div className="eloHeadline">
+                      <span className="eloCurrent">{elo.current}</span>
+                      <span
+                        className={
+                          'eloDeltaBig ' +
+                          (elo.delta > 0
+                            ? 'up'
+                            : elo.delta < 0
+                              ? 'down'
+                              : 'flat')
+                        }
+                      >
+                        {elo.delta >= 0 ? '+' : ''}
+                        {elo.delta} Elo
+                      </span>
+                    </div>
+                    <small>
+                      {elo.label} · Mốc {elo.baseline} (
+                      {elo.baselineDate?.split('-').reverse().join('/')})
+                    </small>
+                  </>
+                ) : (
+                  <>
+                    <b>Thêm mốc Elo</b>
+                    <small>
+                      Nhập Elo hoặc liên kết Lichess, Chess.com để theo dõi tiến
+                      bộ.
+                    </small>
+                  </>
+                )}
+              </div>
+              <ChevronRight size={18} />
+            </button>
+
+            {(otherSources.length > 0 || hasAccounts) && (
+              <div className="inline wrap eloBadges">
+                {otherSources.map((s) => (
+                  <span key={s.source} className="pill">
+                    {s.label}: <b>{s.current}</b> (
+                    {s.delta >= 0 ? `+${s.delta}` : s.delta})
+                  </span>
+                ))}
+                {hasAccounts && (
+                  <small className="syncTime">
+                    {fmtSyncAge(p.accounts.lastSyncedAt)}
+                  </small>
+                )}
+              </div>
+            )}
+
+            {(syncNotice || p.accounts.lastSyncStatus?.message) && (
+              <div className="syncHint warn">
+                <span>{syncNotice || p.accounts.lastSyncStatus?.message}</span>
+                <button
+                  type="button"
+                  className="bare"
+                  onClick={() => setShowEloModal(true)}
+                >
+                  Nhập Elo tay
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* 7-Day Week Strip + Vision PB + Top Leaks */}
           <section className="panel stack weekSummaryCard">
@@ -674,6 +671,7 @@ export default function PlanPage() {
               <button
                 type="button"
                 className="bare"
+                aria-label="Tìm hiểu về ngày bận"
                 onClick={() => setConcept('busy_day')}
               >
                 <CircleHelp size={16} />
@@ -702,8 +700,54 @@ export default function PlanPage() {
                 </div>
               ))}
             </div>
+          </section>
+          <div className="panel stack metricsCard">
+            <div className="row">
+              <h3>Kỷ luật tuần này</h3>
+              <button
+                type="button"
+                className="bare"
+                aria-label="Giải thích các chỉ số tuần"
+                onClick={() => setConcept('three_metrics')}
+              >
+                <CircleHelp size={16} />
+              </button>
+            </div>
+            <div className="metricRow">
+              <div className="row">
+                <small>Ngày đạt kế hoạch</small>
+                <b>{report.metrics.trainingDaysPct}%</b>
+              </div>
+              <Bar value={report.metrics.trainingDaysPct} />
+            </div>
+            <div className="metricRow">
+              <div className="row">
+                <small>Ván thua đã hậu kiểm</small>
+                <b>{report.metrics.gamesReviewedPct}%</b>
+              </div>
+              <Bar value={report.metrics.gamesReviewedPct} />
+            </div>
+            <div className="metricRow">
+              <div className="row">
+                <small>Buổi luyện sâu</small>
+                <b>{report.metrics.deepWorkDays}/3</b>
+              </div>
+              <Bar
+                value={Math.min(100, (report.metrics.deepWorkDays / 3) * 100)}
+              />
+            </div>
+            {report.metrics.trainingDaysStatus === 'overload' &&
+              dailyView.weekday >= 3 && (
+                <div className="syncHint warn">
+                  <span>
+                    Đạt dưới 50% tuần này — cân nhắc hạ xuống gói nhẹ hơn cho
+                    bền.
+                  </span>
+                </div>
+              )}
+          </div>
 
-            {/* Vision PB Shortcut */}
+          <section className="panel stack trainingInsights">
             <button
               type="button"
               className="visionSummaryBtn"
@@ -772,7 +816,10 @@ export default function PlanPage() {
 
       {/* Modals */}
       {showWizard && (
-        <Pop title="Thiết lập & chỉnh sửa Kế hoạch" close={() => setShowWizard(false)}>
+        <Pop
+          title="Thiết lập & chỉnh sửa Kế hoạch"
+          close={() => setShowWizard(false)}
+        >
           <PlanWizard
             initial={p}
             mode="edit"

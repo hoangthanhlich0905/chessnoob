@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useSyncExternalStore,
   type ReactNode,
@@ -52,11 +53,50 @@ export function Pop({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const opener = useRef(
+    typeof document !== 'undefined' ? document.activeElement : null,
+  )
+  useLayoutEffect(() => {
+    const overlay = ref.current
+    if (!overlay?.contains(document.activeElement)) {
+      overlay
+        ?.querySelector<HTMLElement>('.dialog')
+        ?.focus({ preventScroll: true })
+    }
+    const previous = opener.current
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus({ preventScroll: true })
+      }
+    }
+  }, [])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key !== 'Escape' && e.key !== 'Tab') return
       const overlays = document.querySelectorAll('body > .overlay')
       if (overlays[overlays.length - 1] !== ref.current) return
+      if (e.key === 'Tab') {
+        const controls = Array.from(
+          ref.current!.querySelectorAll<HTMLElement>(
+            'button:enabled, input:enabled, select:enabled, textarea:enabled, a[href], summary, [tabindex="0"]',
+          ),
+        ).filter(
+          (control) =>
+            control.getClientRects().length > 0 && control.tabIndex >= 0,
+        )
+        const edge = e.shiftKey ? controls[0] : controls.at(-1)
+        if (
+          document.activeElement === edge ||
+          !ref.current?.contains(document.activeElement) ||
+          (e.shiftKey &&
+            !controls.includes(document.activeElement as HTMLElement))
+        ) {
+          e.preventDefault()
+          const destination = e.shiftKey ? controls.at(-1) : controls[0]
+          destination?.focus()
+        }
+        return
+      }
       e.stopPropagation()
       close()
     }
@@ -67,6 +107,7 @@ export function Pop({
     <div ref={ref} className="overlay" onClick={close}>
       <div
         role="dialog"
+        tabIndex={-1}
         aria-modal="true"
         aria-label={title}
         className="dialog panel stack"
@@ -87,7 +128,9 @@ export function Pop({
       </div>
     </div>
   )
-  return typeof document !== 'undefined' ? createPortal(node, document.body) : node
+  return typeof document !== 'undefined'
+    ? createPortal(node, document.body)
+    : node
 }
 export const path = (s: Source) => '/lesson/' + s.lesson.id
 export function Finish({

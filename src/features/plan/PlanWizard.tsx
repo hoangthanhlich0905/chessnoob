@@ -1,29 +1,29 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { FocusChoices, PresetChoices } from './PlanChoices'
+import { PlanSummary } from './PlanSummary'
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
-  CircleHelp,
+  ChartNoAxesColumnIncreasing,
+  ChessKnight,
+  ChessPawn,
+  Clock3,
+  LockKeyhole,
+  UserRound,
   Link2,
   Loader2,
   RefreshCw,
-  Sliders,
-  Sparkles,
-  UserCheck,
+  CalendarDays,
 } from 'lucide-react'
 import type { Progress } from '@models/progress.types'
 import type {
   EloSourceKey,
-  FocusAreaId,
   PlanPresetId,
   TrainingPlan,
 } from '@models/plan.types'
-import {
-  FOCUS_AREAS,
-  PLAN_PRESETS,
-  type PresetGuide,
-} from '@content/plan/guides'
+import { type PresetGuide } from '@content/plan/guides'
 import {
   ELO_SOURCE_LABELS,
   applyRatingsToProgress,
@@ -35,7 +35,6 @@ import { WEEKDAY_SHORT, buildPlanFromPreset } from '@engine/plan.engine'
 import { day } from '@engine/fsrs.engine'
 import { edit, read } from '@engine/storage.db'
 import { Pop } from '@shared/ui'
-import { FlowText } from '../welcome/FlowText'
 
 const TIME_CONTROL_OPTIONS: { sec: number; label: string; desc: string }[] = [
   { sec: 600, label: '10+0', desc: 'Rapid 10 phút' },
@@ -48,6 +47,7 @@ const TIME_CONTROL_OPTIONS: { sec: number; label: string; desc: string }[] = [
 export interface PlanWizardProps {
   initial: Progress
   mode: 'onboarding' | 'edit'
+  toolbar?: ReactNode
   onBackFromStep1?: () => void
   onFinish: (startTour: boolean) => void
 }
@@ -55,6 +55,7 @@ export interface PlanWizardProps {
 export function PlanWizard({
   initial,
   mode,
+  toolbar,
   onBackFromStep1,
   onFinish,
 }: PlanWizardProps) {
@@ -93,6 +94,18 @@ export function PlanWizard({
     structuredClone(initial.plan),
   )
   const [inspectPreset, setInspectPreset] = useState<PresetGuide | null>(null)
+
+  const [expanded, expand] = useState(initial.plan.preset === 'custom')
+  const form = useRef<HTMLFormElement>(null)
+  useLayoutEffect(() => {
+    const el = form.current
+    const dialog = el?.closest('.dialog')
+    if (dialog) dialog.scrollTop = 0
+    else window.scrollTo(0, 0)
+    el?.querySelector<HTMLElement>('.wizardTitle')?.focus({
+      preventScroll: true,
+    })
+  }, [step])
 
   function go(next: number) {
     setStepDir(next >= step ? 1 : -1)
@@ -199,6 +212,7 @@ export function PlanWizard({
   }
 
   function selectPreset(id: PlanPresetId) {
+    expand(id === 'custom')
     if (id === 'custom') {
       setPlan((prev) => ({
         ...prev,
@@ -247,26 +261,25 @@ export function PlanWizard({
     if (Number.isFinite(mNum) && mNum >= 200 && mNum <= 3500) {
       ratingsToSave.manual = Math.round(mNum)
     }
-    const chosenPrimary: EloSourceKey =
-      ratingsToSave[primarySource]
-        ? primarySource
-        : ratingsToSave.lichess_rapid
-          ? 'lichess_rapid'
-          : ratingsToSave.chesscom_rapid
-            ? 'chesscom_rapid'
-            : ratingsToSave.lichess_classical
-              ? 'lichess_classical'
-              : ratingsToSave.lichess_blitz
-                ? 'lichess_blitz'
-                : ratingsToSave.chesscom_blitz
-                  ? 'chesscom_blitz'
-                  : ratingsToSave.manual
-                    ? 'manual'
-                    : li
-                      ? 'lichess_rapid'
-                      : cc
-                        ? 'chesscom_rapid'
-                        : 'manual'
+    const chosenPrimary: EloSourceKey = ratingsToSave[primarySource]
+      ? primarySource
+      : ratingsToSave.lichess_rapid
+        ? 'lichess_rapid'
+        : ratingsToSave.chesscom_rapid
+          ? 'chesscom_rapid'
+          : ratingsToSave.lichess_classical
+            ? 'lichess_classical'
+            : ratingsToSave.lichess_blitz
+              ? 'lichess_blitz'
+              : ratingsToSave.chesscom_blitz
+                ? 'chesscom_blitz'
+                : ratingsToSave.manual
+                  ? 'manual'
+                  : li
+                    ? 'lichess_rapid'
+                    : cc
+                      ? 'chesscom_rapid'
+                      : 'manual'
 
     await edit((d) => {
       d.settings.displayName = displayName.trim().slice(0, 28)
@@ -280,7 +293,8 @@ export function PlanWizard({
       d.plan = {
         ...plan,
         configured: true,
-        startedAt: mode === 'edit' && d.plan.startedAt ? d.plan.startedAt : today,
+        startedAt:
+          mode === 'edit' && d.plan.startedAt ? d.plan.startedAt : today,
         focusStartedAt:
           mode === 'edit' && d.plan.focusArea === plan.focusArea
             ? d.plan.focusStartedAt
@@ -315,461 +329,491 @@ export function PlanWizard({
     Object.keys(fetchedRatings) as EloSourceKey[]
   ).filter((k) => Boolean(fetchedRatings[k]))
 
-  const activePresetSpec =
-    PLAN_PRESETS.find((x) => x.id === plan.preset) ?? PLAN_PRESETS[1]
+  const onboarding = mode === 'onboarding'
+  const steps = [
+    [
+      'Hồ sơ',
+      'Hồ sơ & tài khoản cờ',
+      'Bạn có thể thêm tên, Elo và tài khoản cờ ngay bây giờ hoặc để sau.',
+    ],
+    [
+      'Mức độ',
+      'Chọn mức độ kế hoạch',
+      'Chọn nhịp luyện phù hợp với thời gian bạn có mỗi ngày.',
+    ],
+    [
+      'Trọng tâm',
+      onboarding
+        ? 'Trọng tâm ' + plan.focusWeeks + ' tuần đầu'
+        : 'Trọng tâm luyện tập',
+      'Chọn một kỹ năng bạn muốn cải thiện nhất trong thời gian tới.',
+    ],
+    [
+      'Xác nhận',
+      onboarding ? 'Xác nhận kế hoạch' : 'Xác nhận thay đổi',
+      'Xem lại lịch luyện và các mục tiêu trước khi lưu.',
+    ],
+  ]
+  const [, heading, description] = steps[step - 1]
+  const Heading = onboarding ? 'h1' : 'h3'
 
   return (
-    <div className={mode === 'onboarding' ? 'setupBody planWizard' : 'stack planWizardModal'}>
-      <div className="stepCount">
-        <span>Bước {step} / 4</span>
-        {[1, 2, 3, 4].map((k) => (
-          <i className={k <= step ? 'passed' : ''} key={k} />
-        ))}
-      </div>
-
-      <form
-        key={step}
-        className={'stack popIn ' + (stepDir > 0 ? 'fromNext' : 'fromPrev')}
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (step === 4) saveAll(mode === 'onboarding')
-          else go(step + 1)
-        }}
-      >
-        {mode === 'onboarding' ? (
-          <h1>
-            <FlowText
-              heading
-              pace="setup"
-              delay={50}
-              text={
-                step === 1
-                  ? 'Hồ sơ & tài khoản cờ'
-                  : step === 2
-                    ? 'Chọn mức độ kế hoạch'
-                    : step === 3
-                      ? 'Trọng tâm 2 tuần đầu'
-                      : 'Xác nhận kế hoạch'
-              }
-            />
-          </h1>
-        ) : (
-          <h3 className="wizardSubhead">
-            {step === 1
-              ? 'Tài khoản Lichess / Chess.com'
-              : step === 2
-                ? 'Mức độ kế hoạch & lịch tuần'
-                : step === 3
-                  ? 'Trọng tâm & tùy chọn'
-                  : 'Xác nhận thay đổi'}
-          </h3>
+    <div
+      className={'planner ' + (onboarding ? 'planWizard' : 'planWizardModal')}
+      data-step={step}
+    >
+      <div className="wizardRail">
+        {onboarding && (
+          <div className="railTop">
+            <div className="signature">
+              <img alt="" src={import.meta.env.BASE_URL + 'seal.svg'} />
+              ChessNoob
+            </div>
+            <div className="wizardTools">{toolbar}</div>
+          </div>
         )}
-
-        {step === 1 && (
-          <div className="stack wizardFields">
-            <label className="stack field">
-              <b>Tên hiển thị</b>
-              <input
-                autoFocus={mode === 'onboarding'}
-                placeholder="Tên hoặc biệt danh"
-                value={displayName}
-                maxLength={28}
-                onChange={(e) => setDisplayName(e.target.value)}
-              />
-            </label>
-
-            <div className="panel stack accountBox">
-              <div className="row">
-                <b>
-                  <Link2 size={16} /> Lichess & Chess.com
-                </b>
-                <small>Tùy chọn · nhập được cả 2</small>
-              </div>
-              <small>Dùng để tự đếm ván chậm và tính +Elo (không cần mật khẩu).</small>
-              <div className="twoCols">
-                <label className="stack field">
-                  <small>Lichess</small>
-                  <input
-                    placeholder="Username Lichess"
-                    value={lichess}
-                    onChange={(e) => setLichess(e.target.value)}
-                  />
-                </label>
-                <label className="stack field">
-                  <small>Chess.com</small>
-                  <input
-                    placeholder="Username Chess.com"
-                    value={chesscom}
-                    onChange={(e) => setChesscom(e.target.value)}
-                  />
-                </label>
-              </div>
-              <button
-                type="button"
-                className="btn"
-                disabled={checking || (!lichess.trim() && !chesscom.trim())}
-                onClick={checkAccounts}
+        <div className="stepNav">
+          {onboarding && <h2>Thiết lập kế hoạch</h2>}
+          <ol className="wizardSteps" aria-label="Tiến trình thiết lập">
+            {steps.map(([label], i) => (
+              <li
+                key={label}
+                aria-current={step === i + 1 ? 'step' : undefined}
+                className={i + 1 < step ? 'complete' : ''}
               >
-                {checking ? (
-                  <>
-                    <Loader2 size={16} className="spin" /> Đang kiểm tra…
-                  </>
-                ) : (
-                  <>
-                    <RefreshCw size={16} /> Lấy Elo hiện tại
-                  </>
+                <button
+                  type="button"
+                  onClick={() => go(i + 1)}
+                  disabled={i + 1 >= step}
+                >
+                  <span>{i + 1 < step ? <Check size={17} /> : i + 1}</span>
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {onboarding && (
+          <div className="credit">
+            Được làm bởi <strong>Hoàng The Elegant</strong>.
+          </div>
+        )}
+      </div>
+      <div className="wizardPage">
+        <form
+          ref={form}
+          key={step}
+          className={
+            'wizardForm popIn ' + (stepDir > 0 ? 'fromNext' : 'fromPrev')
+          }
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (step === 4) saveAll(onboarding)
+            else go(step + 1)
+          }}
+        >
+          <div className="wizardHeading">
+            {onboarding && <span className="overline">Bước 0{step} / 04</span>}
+            <Heading className="wizardTitle" tabIndex={-1}>
+              {heading}
+            </Heading>
+            <p>{description}</p>
+          </div>
+          {step === 1 && (
+            <div className="wizardFields">
+              <div className="profileFields">
+                <label className="stack field">
+                  <b>Tên hiển thị</b>
+                  <span className="inputWrap">
+                    <UserRound size={19} />
+                    <input
+                      autoComplete="nickname"
+                      placeholder="Tên hoặc biệt danh"
+                      value={displayName}
+                      maxLength={28}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                    />
+                  </span>
+                </label>
+                <label className="stack field">
+                  <b>Elo hiện tại</b>
+                  <span className="inputWrap">
+                    <ChartNoAxesColumnIncreasing size={19} />
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={200}
+                      max={3200}
+                      placeholder="Ví dụ 1350"
+                      value={manualElo}
+                      onChange={(e) => setManualElo(e.target.value)}
+                    />
+                  </span>
+                </label>
+              </div>
+              <div className="accountBox">
+                <div className="accountIntro">
+                  <div className="row wrap">
+                    <b>
+                      <Link2 size={19} />
+                      Liên kết tài khoản
+                    </b>
+                    <span>Tùy chọn</span>
+                  </div>
+                  <small>
+                    Nhập một hoặc cả hai tài khoản để tự cập nhật Elo và đếm ván
+                    chậm.
+                  </small>
+                </div>
+                <div className="twoCols">
+                  <label className="stack field">
+                    <b>
+                      <ChessKnight size={17} /> Lichess
+                    </b>
+                    <span className="inputWrap">
+                      <span aria-hidden="true">@</span>
+                      <input
+                        placeholder="Tên Lichess"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        value={lichess}
+                        onChange={(e) => setLichess(e.target.value)}
+                      />
+                    </span>
+                  </label>
+                  <label className="stack field">
+                    <b>
+                      <ChessPawn size={17} /> Chess.com
+                    </b>
+                    <span className="inputWrap">
+                      <span aria-hidden="true">@</span>
+                      <input
+                        placeholder="Tên Chess.com"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        value={chesscom}
+                        onChange={(e) => setChesscom(e.target.value)}
+                      />
+                    </span>
+                  </label>
+                </div>
+                <div className="row syncRow">
+                  <small>
+                    <LockKeyhole size={14} /> Không cần mật khẩu
+                  </small>
+                  <button
+                    type="button"
+                    className="syncElo"
+                    disabled={checking || (!lichess.trim() && !chesscom.trim())}
+                    onClick={checkAccounts}
+                  >
+                    {checking ? (
+                      <>
+                        <Loader2 size={16} className="spin" />
+                        Đang kiểm tra…
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw size={16} />
+                        Lấy Elo hiện tại
+                      </>
+                    )}
+                  </button>
+                </div>
+                {checkMsg && (
+                  <div role="status" className={'syncHint ' + checkMsg.kind}>
+                    {checkMsg.text}
+                  </div>
                 )}
-              </button>
+                {availableRatingKeys.some((key) => key !== 'manual') && (
+                  <div className="stack field">
+                    <small>Thước đo Elo chính:</small>
+                    <div className="chipGrid">
+                      {availableRatingKeys.map((k) => (
+                        <button
+                          type="button"
+                          key={k}
+                          className="chipBtn"
+                          aria-pressed={primarySource === k}
+                          onClick={() => setPrimarySource(k)}
+                        >
+                          {ELO_SOURCE_LABELS[k]}: <b>{fetchedRatings[k]}</b>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
-              {checkMsg && (
-                <div className={'syncHint ' + checkMsg.kind}>{checkMsg.text}</div>
-              )}
+          {step === 2 && (
+            <div className="stack intensityOptions">
+              <PresetChoices
+                plan={plan}
+                choose={selectPreset}
+                inspect={setInspectPreset}
+                expanded={expanded}
+                expand={expand}
+              />
+              <div id="weekly-options" hidden={!expanded}>
+                <div className="stack customPanel">
+                  <div className="row">
+                    <b>
+                      <CalendarDays size={17} /> Lịch luyện tập
+                    </b>
+                    <small>{7 - plan.restDays.length} buổi/tuần</small>
+                  </div>
+                  <div className="stack field">
+                    <small>
+                      Chọn ngày nghỉ, nên dành ít nhất một ngày mỗi tuần để
+                      nghỉ.
+                    </small>
+                    <div className="weekPick">
+                      {WEEKDAY_SHORT.map((lbl, idx) => {
+                        const isRest = plan.restDays.includes(idx)
+                        return (
+                          <button
+                            type="button"
+                            key={lbl}
+                            aria-pressed={isRest}
+                            className={isRest ? 'restPicked' : ''}
+                            onClick={() => toggleRestDay(idx)}
+                          >
+                            {lbl}
+                            <span>{isRest ? 'Nghỉ' : 'Học'}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
 
-              {availableRatingKeys.length > 0 && (
-                <div className="stack field">
-                  <small>Thước đo Elo chính:</small>
-                  <div className="chipGrid">
-                    {availableRatingKeys.map((k) => (
+                  <div className="twoCols">
+                    <label className="stack field">
+                      <small>Số ván chậm / tuần</small>
+                      <select
+                        value={plan.weeklySlowGames}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            weeklySlowGames: Number(e.target.value),
+                          })
+                        }
+                      >
+                        {[2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
+                          <option key={n} value={n}>
+                            {n} ván / tuần
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="stack field">
+                      <small>Ngưỡng thời gian ván chậm</small>
+                      <select
+                        value={plan.minTimeControlLabel}
+                        onChange={(e) => {
+                          const opt =
+                            TIME_CONTROL_OPTIONS.find(
+                              (x) => x.label === e.target.value,
+                            ) ?? TIME_CONTROL_OPTIONS[2]
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            minTimeControlSec: opt.sec,
+                            minTimeControlLabel: opt.label,
+                          })
+                        }}
+                      >
+                        {TIME_CONTROL_OPTIONS.map((o) => (
+                          <option key={o.label} value={o.label}>
+                            ≥ {o.label} ({o.desc})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="stack field">
+                      <small>Chiến thuật mỗi buổi</small>
+                      <select
+                        value={plan.tacticsMinutes}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            tacticsMinutes: Number(e.target.value),
+                          })
+                        }
+                      >
+                        {[10, 15, 20, 25, 30, 40].map((m) => (
+                          <option key={m} value={m}>
+                            {m} phút / buổi
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="stack field">
+                      <small>Buổi luyện Tầm nhìn / tuần</small>
+                      <select
+                        value={plan.visionDaysPerWeek}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            visionDaysPerWeek: Number(e.target.value),
+                          })
+                        }
+                      >
+                        {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+                          <option key={n} value={n}>
+                            {n === 0 ? 'Tắt mục Tầm nhìn' : `${n} buổi / tuần`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="stack field">
+                      <small>Bài học ChessNoob / tuần</small>
+                      <select
+                        value={plan.weeklyLessons}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            weeklyLessons: Number(e.target.value),
+                          })
+                        }
+                      >
+                        {[1, 2, 3, 4, 5, 6].map((n) => (
+                          <option key={n} value={n}>
+                            {n} bài / tuần
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="stack field">
+                      <small>Luật Dừng Lỗ chống cay cú</small>
+                      <select
+                        value={plan.stopLossLimit}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            stopLossLimit: Number(e.target.value) as 0 | 2 | 3,
+                          })
+                        }
+                      >
+                        <option value={2}>Nhắc nghỉ sau 2 ván thua liền</option>
+                        <option value={3}>Nhắc nghỉ sau 3 ván thua liền</option>
+                        <option value={0}>Tắt cảnh báo Dừng Lỗ</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="toggleList">
+                    <label className="row checkRow">
+                      <span>Bật chu kỳ phản xạ Woodpecker</span>
+                      <input
+                        type="checkbox"
+                        checked={plan.includeWoodpecker}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            includeWoodpecker: e.target.checked,
+                          })
+                        }
+                      />
+                    </label>
+                    <label className="row checkRow">
+                      <span>Thêm buổi thực chiến Cờ tàn (2 buổi/tuần)</span>
+                      <input
+                        type="checkbox"
+                        checked={plan.includeEndgame}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            includeEndgame: e.target.checked,
+                          })
+                        }
+                      />
+                    </label>
+                    <label className="row checkRow">
+                      <span>Thêm ván mẫu Đại kiện tướng hằng tuần</span>
+                      <input
+                        type="checkbox"
+                        checked={plan.includeClassics}
+                        onChange={(e) =>
+                          setPlan({
+                            ...plan,
+                            preset: 'custom',
+                            includeClassics: e.target.checked,
+                          })
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="focusFields">
+              <FocusChoices
+                value={plan.focusArea}
+                choose={(focusArea) => setPlan({ ...plan, focusArea })}
+              />
+              <div className="trainerSettings">
+                <div className="trainer">
+                  <b>Nền tảng luyện tập</b>
+                  <div
+                    className="tabs split"
+                    role="group"
+                    aria-label="Nền tảng luyện tập"
+                  >
+                    {(
+                      [
+                        ['lichess', 'Lichess'],
+                        ['chesscom', 'Chess.com'],
+                        ['both', 'Cả hai'],
+                      ] as const
+                    ).map(([k, lbl]) => (
                       <button
                         type="button"
                         key={k}
-                        className="chipBtn"
-                        aria-pressed={primarySource === k}
-                        onClick={() => setPrimarySource(k)}
-                      >
-                        {ELO_SOURCE_LABELS[k]}: <b>{fetchedRatings[k]}</b>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <label className="stack field">
-              <small>Hoặc nhập Elo hiện tại thủ công (tùy chọn):</small>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={200}
-                max={3200}
-                placeholder="VD: 1350"
-                value={manualElo}
-                onChange={(e) => setManualElo(e.target.value)}
-              />
-            </label>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="stack">
-            <div className="presetGrid">
-              {PLAN_PRESETS.map((preset) => {
-                const active = plan.preset === preset.id
-                return (
-                  <div
-                    key={preset.id}
-                    className={'presetCard ' + (active ? 'selected' : '')}
-                    onClick={() => selectPreset(preset.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        selectPreset(preset.id)
-                      }
-                    }}
-                  >
-                    <div className="row">
-                      <div className="inline">
-                        <b>{preset.name}</b>
-                        {preset.badge && (
-                          <span className="pill accent">{preset.badge}</span>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        className="bare infoBtn"
-                        title={'Chi tiết gói ' + preset.name}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setInspectPreset(preset)
-                        }}
-                      >
-                        <CircleHelp size={16} /> Chi tiết
-                      </button>
-                    </div>
-                    <small className="presetMeta">
-                      {preset.durationLabel} · {preset.weeklyHoursLabel}
-                    </small>
-                    <p className="presetDesc">{preset.summary}</p>
-                    {active && (
-                      <span className="presetSelectedTag">
-                        <Check size={14} /> Đang chọn
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-
-            <div className="panel stack customPanel">
-              <div className="row">
-                <b>
-                  <Sliders size={16} />{' '}
-                  {plan.preset === 'custom'
-                    ? 'Tùy chỉnh chi tiết lịch của bạn'
-                    : 'Tinh chỉnh nhanh (tùy chọn)'}
-                </b>
-                <small>{7 - plan.restDays.length} buổi/tuần</small>
-              </div>
-
-              <div className="stack field">
-                <small>Chọn ngày nghỉ cờ trong tuần (nên nghỉ ít nhất 1 ngày):</small>
-                <div className="weekPick">
-                  {WEEKDAY_SHORT.map((lbl, idx) => {
-                    const isRest = plan.restDays.includes(idx)
-                    return (
-                      <button
-                        type="button"
-                        key={lbl}
-                        aria-pressed={isRest}
-                        className={isRest ? 'restPicked' : ''}
-                        onClick={() => toggleRestDay(idx)}
+                        aria-pressed={preferredTrainer === k}
+                        className={preferredTrainer === k ? 'active' : ''}
+                        onClick={() => setPreferredTrainer(k)}
                       >
                         {lbl}
-                        <span>{isRest ? 'Nghỉ' : 'Học'}</span>
                       </button>
-                    )
-                  })}
+                    ))}
+                  </div>
                 </div>
-              </div>
-
-              <div className="twoCols">
-                <label className="stack field">
-                  <small>Số ván chậm / tuần</small>
-                  <select
-                    value={plan.weeklySlowGames}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        weeklySlowGames: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {[2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
-                      <option key={n} value={n}>
-                        {n} ván / tuần
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="stack field">
-                  <small>Ngưỡng thời gian ván chậm</small>
-                  <select
-                    value={plan.minTimeControlLabel}
-                    onChange={(e) => {
-                      const opt =
-                        TIME_CONTROL_OPTIONS.find(
-                          (x) => x.label === e.target.value,
-                        ) ?? TIME_CONTROL_OPTIONS[2]
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        minTimeControlSec: opt.sec,
-                        minTimeControlLabel: opt.label,
-                      })
-                    }}
-                  >
-                    {TIME_CONTROL_OPTIONS.map((o) => (
-                      <option key={o.label} value={o.label}>
-                        ≥ {o.label} ({o.desc})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="stack field">
-                  <small>Chiến thuật mỗi buổi</small>
-                  <select
-                    value={plan.tacticsMinutes}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        tacticsMinutes: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {[10, 15, 20, 25, 30, 40].map((m) => (
-                      <option key={m} value={m}>
-                        {m} phút / buổi
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="stack field">
-                  <small>Buổi luyện Tầm nhìn / tuần</small>
-                  <select
-                    value={plan.visionDaysPerWeek}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        visionDaysPerWeek: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {[0, 1, 2, 3, 4, 5, 6].map((n) => (
-                      <option key={n} value={n}>
-                        {n === 0 ? 'Tắt mục Tầm nhìn' : `${n} buổi / tuần`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="stack field">
-                  <small>Bài học ChessNoob / tuần</small>
-                  <select
-                    value={plan.weeklyLessons}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        weeklyLessons: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <option key={n} value={n}>
-                        {n} bài / tuần
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="stack field">
-                  <small>Luật Dừng Lỗ chống cay cú</small>
-                  <select
-                    value={plan.stopLossLimit}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        stopLossLimit: Number(e.target.value) as 0 | 2 | 3,
-                      })
-                    }
-                  >
-                    <option value={2}>Nhắc nghỉ sau 2 ván thua liền</option>
-                    <option value={3}>Nhắc nghỉ sau 3 ván thua liền</option>
-                    <option value={0}>Tắt cảnh báo Dừng Lỗ</option>
-                  </select>
-                </label>
-              </div>
-
-              <div className="toggleList">
-                <label className="row checkRow">
-                  <span>Bật chu kỳ phản xạ Woodpecker</span>
+                <label className="timeField">
+                  <b>
+                    <Clock3 size={16} /> Giờ luyện
+                  </b>
                   <input
-                    type="checkbox"
-                    checked={plan.includeWoodpecker}
+                    type="time"
+                    className="timeInput"
+                    value={plan.anchorTime}
                     onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        includeWoodpecker: e.target.checked,
-                      })
-                    }
-                  />
-                </label>
-                <label className="row checkRow">
-                  <span>Thêm buổi thực chiến Cờ tàn (2 buổi/tuần)</span>
-                  <input
-                    type="checkbox"
-                    checked={plan.includeEndgame}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        includeEndgame: e.target.checked,
-                      })
-                    }
-                  />
-                </label>
-                <label className="row checkRow">
-                  <span>Thêm ván mẫu Đại kiện tướng hằng tuần</span>
-                  <input
-                    type="checkbox"
-                    checked={plan.includeClassics}
-                    onChange={(e) =>
-                      setPlan({
-                        ...plan,
-                        preset: 'custom',
-                        includeClassics: e.target.checked,
-                      })
+                      setPlan({ ...plan, anchorTime: e.target.value })
                     }
                   />
                 </label>
               </div>
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="stack">
-            <div className="stack field">
-              <b>Chọn 1 mảng yếu nhất để tập trung trước</b>
-              <div className="focusGrid">
-                {(Object.keys(FOCUS_AREAS) as FocusAreaId[]).map((fid) => {
-                  const f = FOCUS_AREAS[fid]
-                  const active = plan.focusArea === fid
-                  return (
-                    <button
-                      type="button"
-                      key={fid}
-                      className="focusChoice"
-                      aria-pressed={active}
-                      onClick={() => setPlan({ ...plan, focusArea: fid })}
-                    >
-                      <div className="grow">
-                        <b>{f.name}</b>
-                        <small>{f.shortDesc}</small>
-                      </div>
-                      {active && <Check size={17} />}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="panel stack">
-              <b>Nền tảng chơi & luyện</b>
-              <div className="tabs split">
-                {(
-                  [
-                    ['lichess', 'Lichess'],
-                    ['chesscom', 'Chess.com'],
-                    ['both', 'Cả hai'],
-                  ] as const
-                ).map(([k, lbl]) => (
-                  <button
-                    type="button"
-                    key={k}
-                    className={preferredTrainer === k ? 'active' : ''}
-                    onClick={() => setPreferredTrainer(k)}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
-
-              <label className="row duolingoCard">
-                <div className="grow">
-                  <b>Thêm Duolingo Chess vào kế hoạch</b>
-                  <small>Tự tick sau khi học trên app Duolingo.</small>
-                </div>
+              <label className="row checkRow duoRow">
+                <span>
+                  Thêm Duolingo Chess{' '}
+                  <small>Tự đánh dấu sau khi học trên Duolingo.</small>
+                </span>
                 <input
                   type="checkbox"
                   checked={plan.includeDuolingo}
@@ -778,117 +822,48 @@ export function PlanWizard({
                   }
                 />
               </label>
-
-              <label className="row">
-                <span>Giờ luyện quen thuộc</span>
-                <input
-                  type="time"
-                  className="timeInput"
-                  value={plan.anchorTime}
-                  onChange={(e) =>
-                    setPlan({ ...plan, anchorTime: e.target.value })
-                  }
-                />
-              </label>
             </div>
-          </div>
-        )}
+          )}
 
-        {step === 4 && (
-          <div className="stack">
-            <div className="panel stack summaryCard">
-              <div className="row">
-                <b>
-                  <Sparkles size={17} /> Tóm tắt
-                </b>
-                <span className="pill accent">{activePresetSpec.name}</span>
-              </div>
-              <ul className="plainList">
-                <li>
-                  <b>{7 - plan.restDays.length} buổi/tuần</b> · Nghỉ:{' '}
-                  <b>
-                    {plan.restDays.length
-                      ? plan.restDays.map((d) => WEEKDAY_SHORT[d]).join(', ')
-                      : 'Không'}
-                  </b>{' '}
-                  · {plan.anchorTime}
-                </li>
-                <li>
-                  <b>{plan.weeklySlowGames} ván chậm/tuần</b> (≥{' '}
-                  {plan.minTimeControlLabel}) · Chiến thuật{' '}
-                  <b>{plan.tacticsMinutes}p</b> · Tầm nhìn{' '}
-                  <b>{plan.visionDaysPerWeek} buổi</b> · Học{' '}
-                  <b>{plan.weeklyLessons} bài</b>
-                  {plan.includeDuolingo ? ' · Duolingo Chess' : ''}
-                </li>
-                <li>
-                  Trọng tâm: <b>{FOCUS_AREAS[plan.focusArea].name}</b>
-                </li>
-              </ul>
-            </div>
+          {step === 4 && <PlanSummary plan={plan} go={go} />}
 
-            <div className="panel stack honestyBox">
-              <b>
-                <UserCheck size={17} /> Lưu ý cách tick tiến độ
-              </b>
-              <div className="twoCols">
-                <div className="modeBox auto">
-                  <span className="pill good">Tự động</span>
-                  <small>
-                    Ván đấu & Elo từ Lichess/Chess.com; bài học & FSRS trong
-                    ChessNoob.
-                  </small>
-                </div>
-                <div className="modeBox manual">
-                  <span className="pill warn">Tự tick</span>
-                  <small>
-                    Tầm nhìn, chiến thuật ngoài app, hậu kiểm
-                    {plan.includeDuolingo ? ', Duolingo Chess' : ''}.
-                  </small>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="row actions">
-          {step === 1 ? (
-            onBackFromStep1 ? (
+          <div className="row actions">
+            {step === 1 ? (
+              onBackFromStep1 ? (
+                <button
+                  type="button"
+                  className="bare"
+                  onClick={onBackFromStep1}
+                >
+                  <ArrowLeft size={17} /> Quay lại
+                </button>
+              ) : (
+                <span />
+              )
+            ) : (
               <button
                 type="button"
                 className="bare"
-                onClick={onBackFromStep1}
+                onClick={() => go(step - 1)}
               >
                 <ArrowLeft size={17} /> Quay lại
               </button>
-            ) : (
-              <span />
-            )
-          ) : (
-            <button
-              type="button"
-              className="bare"
-              onClick={() => go(step - 1)}
-            >
-              <ArrowLeft size={17} /> Quay lại
-            </button>
-          )}
-          <button className="primary">
-            {step === 4 ? (
-              <>
-                <CheckCircle2 size={18} />{' '}
-                {mode === 'onboarding'
-                  ? 'Mở Cuốn sổ Kế hoạch'
-                  : 'Lưu kế hoạch'}
-              </>
-            ) : (
-              <>
-                Tiếp tục <ArrowRight size={17} />
-              </>
             )}
-          </button>
-        </div>
-      </form>
+            <button className="primary">
+              {step === 4 ? (
+                <>
+                  <CheckCircle2 size={18} />{' '}
+                  {mode === 'onboarding' ? 'Mở sổ kế hoạch' : 'Lưu kế hoạch'}
+                </>
+              ) : (
+                <>
+                  Tiếp tục <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
 
       {inspectPreset && (
         <Pop
@@ -900,6 +875,7 @@ export function PlanWizard({
               <span className="pill accent">{inspectPreset.durationLabel}</span>
               <span className="pill">{inspectPreset.weeklyHoursLabel}</span>
             </div>
+            <p>{inspectPreset.summary}</p>
             <p>
               <b>Phù hợp với ai?</b> {inspectPreset.whoFor}
             </p>
