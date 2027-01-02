@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Lightbulb } from 'lucide-react'
 import type { OpeningMoveStep } from '@models/opening.types'
 
 export function OpeningLearnView({
@@ -10,6 +10,8 @@ export function OpeningLearnView({
   toggleVisuals,
   activeVisual,
   setActiveVisual,
+  hideAnswer = false,
+  reveal,
 }: {
   step: OpeningMoveStep
   lastOpp?: { sideLabel: string; san: string; goal: string }
@@ -19,9 +21,14 @@ export function OpeningLearnView({
   toggleVisuals: () => void
   activeVisual: number | null
   setActiveVisual: (index: number | null) => void
+  hideAnswer?: boolean
+  reveal?: () => void
 }) {
   const visuals = step.visuals ?? []
-  const labeled = visuals
+  const visibleVisuals = hideAnswer
+    ? visuals.filter((v) => v.kind === 'threat')
+    : visuals
+  const labeled = visibleVisuals
     .map((v, idx) => ({ v, idx }))
     .filter(({ v }) => Boolean(v.label))
 
@@ -37,11 +44,34 @@ export function OpeningLearnView({
           </small>
         </div>
       )}
-      <p className="moveReason">{step.goal}</p>
+      {hideAnswer ? (
+        <div className="activeThinkBox stack">
+          <p className="moveReason">
+            {lastOpp
+              ? 'Đọc ý đồ vừa rồi của đối thủ rồi tự đi nước đáp đúng trên bàn cờ.'
+              : 'Nhìn cấu trúc thế cờ và tự tìm nước đi đúng kế hoạch trên bàn cờ.'}
+          </p>
+          {reveal && (
+            <button
+              type="button"
+              disabled={busy}
+              className="bare revealMoveBtn"
+              onClick={reveal}
+            >
+              <Lightbulb size={15} />
+              Hiện nước đi & giải thích
+            </button>
+          )}
+        </div>
+      ) : (
+        <p className="moveReason">{step.goal}</p>
+      )}
       {labeled.length > 0 && (
         <div className="visualLegend">
           <div className="row visualLegendHead">
-            <small>Ý chính trên bàn cờ</small>
+            <small>
+              {hideAnswer ? 'Mối đe dọa cần xử lý' : 'Ý chính trên bàn cờ'}
+            </small>
             <button
               type="button"
               className="bare visualToggle"
@@ -77,18 +107,19 @@ export function OpeningLearnView({
           )}
         </div>
       )}
-      {step.thinking !== step.goal && (
+      {!hideAnswer && step.thinking !== step.goal && (
         <p className="openingPlan">{step.thinking}</p>
       )}
-      {step.commonMistakes?.map((m) => (
-        <button
-          disabled={busy}
-          key={m.wrongSan}
-          onClick={() => trap(m.wrongSan, m.refutationLine)}
-        >
-          Xem bẫy {m.wrongSan}
-        </button>
-      ))}
+      {!hideAnswer &&
+        step.commonMistakes?.map((m) => (
+          <button
+            disabled={busy}
+            key={m.wrongSan}
+            onClick={() => trap(m.wrongSan, m.refutationLine)}
+          >
+            Xem bẫy {m.wrongSan}
+          </button>
+        ))}
     </>
   )
 }

@@ -28,7 +28,11 @@ export default function Path() {
   if (!t) return <Back to="/" />
   const focus = params.get('unit')
   const all = sources([t]).filter((s) => !missing(p, ts, t, s.unit).length)
+  const lineLessons = all.filter((s) => s.lesson.lines?.length)
   const next = all.find((s) => !p.mastery[s.lesson.id]) ?? all[0]
+  const firstStrategyIdx = t.side
+    ? t.units.findIndex((u) => u.lessons.every((l) => !l.lines?.length))
+    : -1
   return (
     <div className="narrow stack">
       <Back
@@ -74,11 +78,13 @@ export default function Path() {
               <ChevronRight size={18} />
             </Link>
           )}
-          {t.side && all.length > 0 && (
+          {t.side && lineLessons.length > 0 && (
             <Link
               className="btn"
               to={
-                path(all[Math.floor(Math.random() * all.length)]) + '?drill=1'
+                path(
+                  lineLessons[Math.floor(Math.random() * lineLessons.length)],
+                ) + '?drill=1'
               }
             >
               <Shuffle size={18} /> Luyện biến ngẫu nhiên
@@ -90,6 +96,20 @@ export default function Path() {
         {t.units.map((u, i) => {
           const locked = missing(p, ts, t, u).length > 0,
             done = percent(p, u) === 100
+          const isStrategyStage =
+            Boolean(t.side) && u.lessons.every((l) => !l.lines?.length)
+          const stageBanner =
+            t.side && firstStrategyIdx > 0 && i === 0
+              ? {
+                  tag: 'Giai đoạn 1 · Hình cờ & Biến nền tảng',
+                  desc: 'Nắm khung thế cờ, biến chính và bẫy sớm (có thể bật "Tự đoán" để không học thụ động).',
+                }
+              : t.side && firstStrategyIdx >= 0 && i === firstStrategyIdx
+                ? {
+                    tag: 'Giai đoạn 2 · Tấn công, Phòng thủ, Cải thiện & Điểm yếu',
+                    desc: 'Học xong hình cờ thì làm gì tiếp? Luyện chủ động bằng so sánh nước, tìm điểm yếu, giải đòn và đấu thực chiến.',
+                  }
+                : null
           const label = (
             <>
               <span
@@ -110,21 +130,20 @@ export default function Path() {
                     ? u.lessons.filter((x) => p.mastery[x.id]).length +
                       '/' +
                       u.lessons.length +
-                      ' bài'
+                      (isStrategyStage ? ' bài thực chiến' : ' bài')
                     : levels[p.mastery[u.lessons[0].id] || 0]}
                 </small>
               </div>
               <ChevronRight />
             </>
           )
-          return locked ? (
-            <button key={u.id} onClick={() => set(u)} className="line">
+          const node = locked ? (
+            <button onClick={() => set(u)} className="line">
               {label}
             </button>
           ) : !t.side && u.lessons.length === 1 ? (
             <Link
               className={focus === u.id ? 'line active' : 'line'}
-              key={u.id}
               to={'/lesson/' + u.lessons[0].id}
             >
               {label}
@@ -132,7 +151,6 @@ export default function Path() {
           ) : (
             <details
               className="panel"
-              key={u.id}
               open={
                 params.get('unit') === u.id ||
                 i === t.units.findIndex((v) => percent(p, v) < 100)
@@ -147,12 +165,13 @@ export default function Path() {
                   <div className="grow">
                     {l.title}
                     <small>
-                      {l.lines &&
-                        {
-                          core: 'Rất hay gặp',
-                          standard: 'Hay gặp',
-                          deep: 'Vũ khí phụ',
-                        }[l.lines[0].frequency]}{' '}
+                      {l.lines
+                        ? {
+                            core: 'Rất hay gặp',
+                            standard: 'Hay gặp',
+                            deep: 'Vũ khí phụ',
+                          }[l.lines[0].frequency]
+                        : `Thực chiến · ${l.activities.length} bài tập`}{' '}
                       · {levels[p.mastery[l.id] || 0]}
                     </small>
                   </div>
@@ -160,6 +179,17 @@ export default function Path() {
                 </Link>
               ))}
             </details>
+          )
+          return (
+            <div key={u.id} className="stack routeUnit">
+              {stageBanner && (
+                <div className="openingStageHead">
+                  <span className="overline">{stageBanner.tag}</span>
+                  <small>{stageBanner.desc}</small>
+                </div>
+              )}
+              {node}
+            </div>
           )
         })}
       </div>

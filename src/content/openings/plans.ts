@@ -44,4 +44,16 @@ export const reminders: Record<string, string> = {
     'Gặp 1. b3 không đi máy móc …g6 mà chiếm 1…e5; luôn nhớ Mã g8 canh h6 để bắt lỗi Bh6??.',
   'modern-b-mastery':
     'Trong trung–tàn cuộc Phòng thủ Hiện đại, kích hoạt Tượng Rồng g7 qua …c5 hoặc …f5 đúng nhịp.',
+  'italian-w-strategy':
+    'Thuộc hình cờ mới là nửa chặng đường — nắm chắc đòn công f5/d4, xoay Mã, giữ Tượng Ý và 4 bẫy chí mạng!',
+  'italian-w-middlegame':
+    'Thực hành 4 mô-típ chiến thuật Ý, tàn cuộc cấu trúc tốt, ván mẫu Carlsen và đấu trực tiếp với Stockfish.',
+  'english-w-strategy':
+    'Vận hành cánh Hậu a3–b4, hai gọng kìm Botvinnik f4/b4, tiền đồn d5 và canh chặt hố yếu d4.',
+  'english-w-middlegame':
+    'Chinh phục đòn thí Hậu Qxd4!!, Qa4+, tàn cuộc tốt cô lập, kiệt tác Kasparov–Karpov 1987 và đấu Stockfish.',
+  'modern-b-strategy':
+    'Làm chủ bão tốt …b5–…b4 công O-O-O, chọn đúng cú đấm …c5/…e5/…f5, giữ Tượng Rồng g7 và khóa cột h bằng …h5.',
+  'modern-b-middlegame':
+    'Giải 4 mô-típ chiến thuật 1…g6, khai thác cánh Hậu vỡ ở tàn cuộc, ván mẫu bẻ gãy Đòn Áo và đấu Stockfish.',
 }

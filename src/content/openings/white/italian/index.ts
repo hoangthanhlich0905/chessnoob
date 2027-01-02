@@ -7,4 +7,6 @@ import u5 from './unit-w6-traps'
 import u6 from './unit-w7-gambits'
 import u7 from './unit-w8-sidelines'
 import u8 from './unit-w9-mastery'
-export default [u0, u1, u2, u3, u4, u5, u6, u7, u8]
+import u9 from './unit-w10-strategy'
+import u10 from './unit-w11-middlegame'
+export default [u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10]

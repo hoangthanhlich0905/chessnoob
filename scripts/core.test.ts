@@ -101,11 +101,11 @@ test('Tiến độ cũ, sao lưu và gộp giữ dấu đã xem giới thiệu',
 
 const t = (id: string) => ts.find((x) => x.id === id)!
 
-test('Các khai cuộc Trắng & Đen tự động mở khóa tuần tự không cần điều kiện chéo, không lặp biến và kết thúc ở nước người học', () => {
+test('Các khai cuộc Trắng & Đen đủ 2 giai đoạn (Biến nền tảng + Chiến lược thực chiến), tự mở khóa tuần tự, không lặp biến và không tạo lịch ôn FSRS', () => {
   const expected: Array<[string, 'white' | 'black', number, number]> = [
-    ['italian-white', 'white', 9, 44],
-    ['english-white', 'white', 7, 28],
-    ['modern-black', 'black', 7, 28],
+    ['italian-white', 'white', 11, 52],
+    ['english-white', 'white', 9, 36],
+    ['modern-black', 'black', 9, 36],
   ]
   assert.equal(ts.filter((x) => x.side === 'white').length, 2)
   assert.equal(ts.filter((x) => x.side === 'black').length, 1)
@@ -116,6 +116,40 @@ test('Các khai cuộc Trắng & Đen tự động mở khóa tuần tự không
       tr = t(id)
     assert.equal(tr.side, side)
     assert.deepEqual([tr.units.length, sources([tr]).length], [unitCount, lessonCount])
+
+    // Bắt buộc có cả Giai đoạn 1 (biến nền tảng) và Giai đoạn 2 (tối thiểu 2 chương / 8 bài thực chiến chiến lược)
+    const stage1Units = tr.units.filter((u) =>
+      u.lessons.every((l) => Boolean(l.lines?.length)),
+    )
+    const stage2Units = tr.units.filter((u) =>
+      u.lessons.every((l) => !l.lines?.length && l.activities.length > 0),
+    )
+    assert(stage1Units.length >= 5, `${id} thiếu chương Giai đoạn 1`)
+    assert(stage2Units.length >= 2, `${id} thiếu tối thiểu 2 chương Giai đoạn 2`)
+    const stage2Lessons = stage2Units.flatMap((u) => u.lessons)
+    assert(
+      stage2Lessons.length >= 8,
+      `${id} cần ít nhất 8 bài chiến lược/thực chiến Giai đoạn 2`,
+    )
+    const stage2Kinds = new Set<string>(
+      stage2Lessons.flatMap((l) => l.activities.map((a) => a.type)),
+    )
+    for (const reqKind of [
+      'board-quiz',
+      'compare-moves',
+      'board-spotter',
+      'tactical-puzzle',
+      'blunder-timer',
+      'priority-sort',
+      'guess-move',
+      'live-stockfish',
+    ]) {
+      assert(
+        stage2Kinds.has(reqKind),
+        `${id} Giai đoạn 2 thiếu dạng bài chủ động ${reqKind}`,
+      )
+    }
+
     for (let i = 0; i < tr.units.length; i++) {
       assert.equal(
         missing(p, ts, tr, tr.units[i]).length,
@@ -373,7 +407,7 @@ test('Thực hành giữ đủ các dạng bài tập giàu tương tác (đã b
   const seen = new Set<string>()
   for (const s of sources(ts)) {
     const a = boardPractice(s.lesson)
-    if (s.track.side) {
+    if (s.lesson.lines) {
       assert.equal(a.length, 0)
       continue
     }
@@ -586,8 +620,8 @@ test('Chế độ Kế hoạch: mọi gói & mục checklist đều có hướng
 test('Không còn bài tập trùng lặp, lý thuyết đủ cấu trúc 2000+, khai cuộc Ý hết lời giải thích mẫu và 3 chặng cân bằng 4-3-2', () => {
   const seenPuzzles = new Map<string, string>()
   for (const s of sources(ts)) {
-    if (s.track.side) {
-      for (const v of s.lesson.lines ?? []) {
+    if (s.lesson.lines) {
+      for (const v of s.lesson.lines) {
         for (const m of v.moves) {
           assert(
             !/^(Xét vai trò của ô|Bắt quân ở |Ăn ở )/.test(m.goal),

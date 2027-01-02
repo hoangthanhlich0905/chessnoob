@@ -17,6 +17,7 @@ import { Chess } from 'chess.js'
 import type { OpeningVariation, OpeningVisual } from '@models/opening.types'
 import type { ArrowShape } from '@models/chess.types'
 import {
+  Brain,
   Lightbulb,
   RotateCcw,
   FastForward,
@@ -87,6 +88,8 @@ export function Drill({
     [msg, notify] = useState(''),
     [showVisuals, setShowVisuals] = useState(true),
     [activeVisual, setActiveVisual] = useState<number | null>(null),
+    [activeGuess, setActiveGuess] = useState(false),
+    [revealed, setRevealed] = useState(false),
     [branchAnim, setBranchAnim] = useState<BranchAnimPhase>(() =>
       branch && !drill && !p.settings.lowMotion
         ? branch.altMove
@@ -109,6 +112,7 @@ export function Drill({
   useEffect(() => () => stop(), [])
   useEffect(() => {
     setActiveVisual(null)
+    setRevealed(false)
   }, [i, drill, v.id])
 
   // Dừng hiệu ứng tua nhánh nếu chuyển sang Luyện thuộc
@@ -246,6 +250,7 @@ export function Drill({
     }
   }, [branchAnim, branch, v.startFen, moverName, mySideName])
 
+  const hideAnswer = !drill && activeGuess && !revealed
   const fen = animView ? animView.fen : playFen
   const lastMove = animView ? animView.lastMove : playLastMove
   const mark: ArrowShape[] = animView
@@ -258,17 +263,20 @@ export function Drill({
             wrong ? 'red' : 'green',
           ),
         ]
-      : !drill || hint >= 3
+      : (!drill && !hideAnswer) || hint >= 3
         ? [arrow(base, step.san)]
         : hint >= 2
           ? [[arrow(base, step.san)[0], '', 'blue']]
           : []
+  const stepVisuals = hideAnswer
+    ? (step.visuals ?? []).filter((vis) => vis.kind === 'threat')
+    : (step.visuals ?? [])
   const visuals: OpeningVisual[] = animView
     ? animView.visuals
     : demo.length
       ? demoVisuals(base, demo)
       : (!drill && showVisuals) || (drill && hint >= 3)
-        ? (step.visuals ?? [])
+        ? stepVisuals
         : []
 
   async function answer(san: string) {
@@ -507,6 +515,24 @@ export function Drill({
             <Help topic="drill" />
           </small>
           <div className="inline drillMetaRight">
+            {!drill && (
+              <button
+                type="button"
+                className={
+                  'bare branchInlineBtn' + (activeGuess ? ' active' : '')
+                }
+                aria-pressed={activeGuess}
+                disabled={busy}
+                onClick={() => {
+                  setActiveGuess((x) => !x)
+                  setRevealed(false)
+                  setActiveVisual(null)
+                }}
+              >
+                <Brain size={12} />
+                {activeGuess ? 'Đang tự đoán' : 'Tự đoán'}
+              </button>
+            )}
             {canSkip && (
               <button
                 type="button"
@@ -535,14 +561,24 @@ export function Drill({
           </div>
         </div>
         <div className="row">
-          <h2>{!drill ? 'Đi ' + step.san : 'Đến lượt bạn'}</h2>
-          {!drill && <small className="pieceHint">{expectedHint}</small>}
+          <h2>
+            {drill
+              ? 'Đến lượt bạn'
+              : hideAnswer
+                ? 'Tự tìm nước đúng'
+                : 'Đi ' + step.san}
+          </h2>
+          {!drill && !hideAnswer && (
+            <small className="pieceHint">{expectedHint}</small>
+          )}
         </div>
         {!drill && (
           <OpeningLearnView
             step={step}
             lastOpp={lastOpp}
             busy={locked}
+            hideAnswer={hideAnswer}
+            reveal={() => setRevealed(true)}
             showVisuals={showVisuals}
             toggleVisuals={() => {
               setShowVisuals((x) => !x)

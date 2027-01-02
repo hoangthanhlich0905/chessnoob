@@ -50,14 +50,14 @@ rules['master-games-italian'] = {
 }
 chain(
   'italian-w',
-  'foundation pianissimo sharp classical two-knights traps gambits sidelines mastery',
+  'foundation pianissimo sharp classical two-knights traps gambits sidelines mastery strategy middlegame',
 )
 chain(
   'english-w',
-  'foundation reversed botvinnik symmetrical indian sidelines mastery',
+  'foundation reversed botvinnik symmetrical indian sidelines mastery strategy middlegame',
 )
 chain(
   'modern-b',
-  'foundation attack150 austrian variants versus-d4 flank-traps mastery',
+  'foundation attack150 austrian variants versus-d4 flank-traps mastery strategy middlegame',
 )
 export default rules

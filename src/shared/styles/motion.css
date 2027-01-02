@@ -570,6 +570,44 @@ input[type='checkbox']:checked {
   border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
   white-space: nowrap;
 }
+.branchInlineBtn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.activeThinkBox {
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tint) 55%, var(--paper));
+  border: 1px dashed color-mix(in srgb, var(--primary) 32%, var(--border));
+}
+.revealMoveBtn {
+  align-self: flex-start;
+  min-height: 30px;
+  padding: 4px 10px;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  color: var(--primary);
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+}
+.routeUnit {
+  gap: 10px;
+}
+.openingStageHead {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 4px 2px;
+}
+.openingStageHead small {
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
 .drillMetaRight {
   gap: 6px;
 }

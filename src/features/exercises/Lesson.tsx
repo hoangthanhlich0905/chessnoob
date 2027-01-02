@@ -47,7 +47,7 @@ export default function Lesson() {
     const units = s.track.units,
       unit = s.unit,
       pool = (
-        s.lesson.challenge >= 12 || unit === units.at(-1) ? units : [unit]
+        s.lesson.challenge >= 10 || unit === units.at(-1) ? units : [unit]
       ).flatMap((u) => u.lessons.flatMap((l) => l.lines ?? []))
     return shuffle(pool).slice(0, s.lesson.challenge)
   }, [s?.lesson.id])
@@ -123,9 +123,7 @@ export default function Lesson() {
             : undefined
         }
         duel={
-          v && l.challenge && l.challenge >= 10 && u === t.units.at(-1)
-            ? () => play(true)
-            : undefined
+          v && l.challenge && l.challenge >= 10 ? () => play(true) : undefined
         }
       />
     )
@@ -236,7 +234,7 @@ export default function Lesson() {
               .filter(Boolean)
               .map((line, k) => {
                 const match = line.match(
-                  /^(Nguyên tắc|Khi nào áp dụng|Cách thực hiện|Sai lầm hay gặp|Mẹo nhớ|Tư duy thực chiến|Điểm then chốt):\s*(.+)$/,
+                  /^(Nguyên tắc|Khi nào áp dụng|Cách thực hiện|Sai lầm hay gặp|Mẹo nhớ|Tư duy thực chiến|Điểm then chốt|Ý tưởng tấn công|Phòng thủ & Phòng ngừa|Cải thiện quân|Điểm yếu cần nhớ|Lưu ý thực chiến):\s*(.+)$/,
                 )
                 if (match)
                   return (
