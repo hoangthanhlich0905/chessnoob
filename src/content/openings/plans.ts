@@ -16,4 +16,32 @@ export const reminders: Record<string, string> = {
     'Nếu Nxe5, hậu Đen ra g5 đe dọa đồng thời nhiều mục tiêu.',
   'italian-w-mastery':
     'So sánh độ an toàn của vua và số quân tham chiến trước khi đẩy d4.',
+  'english-w-foundation':
+    '1. c4 khống chế ô d5 từ sườn và giữ Tượng g2 bắn xuyên đường chéo h1–a8.',
+  'english-w-reversed':
+    'Trước 1…e5, Trắng chơi Sicilia có thêm một nhịp — luôn ưu tiên ô d5 và cánh hậu b4.',
+  'english-w-botvinnik':
+    'Khung c4–d3–e4 + g3–Bg2 + Nge2 khóa cứng d5 rồi chọn mở đánh bằng b4 hoặc f4.',
+  'english-w-symmetrical':
+    'Trước 1…c5, chớp nhịp phá d4 sớm hoặc dựng thế Nhím ngược kiểm soát cột d.',
+  'english-w-indian':
+    'Gặp 1…Nf6 2. Nc3 e6, 3. e4 tranh ngay trung tâm; gặp fianchetto, khóa cánh hậu trước.',
+  'english-w-sidelines':
+    'Đừng đổi vội ở trung tâm — giữ đường chéo dài Tượng g2 mở cho các đòn chiến thuật.',
+  'english-w-mastery':
+    'Nhận diện nhanh cấu trúc Rồng Đảo ngược, Botvinnik hay Đối xứng để chọn đúng đòn phá b4/f4/d4.',
+  'modern-b-foundation':
+    '1…g6 + 2…Bg7 đặt Tượng Rồng trên đường chéo h8–a1 và trì hoãn …Nf6 để tránh e5.',
+  'modern-b-attack150':
+    'Chống Be3–Qd2–O-O-O, tung ngay …a6–…b5–…Nd7–…Bb7 đua cánh hậu và chặn h4 bằng …h5.',
+  'modern-b-austrian':
+    'Trung tâm 3 tốt e4–d4–f4 trông lớn nhưng dễ vỡ — dùng …a6–…b5–…Bb7 và đấm …c5 phá gốc.',
+  'modern-b-variants':
+    'Gurgenidze đánh …c6–…d5 chắc chắn; Pterodactyl dùng …Qa5 ghim Mã c3; Hà Mã phòng thủ kín chờ phản đòn.',
+  'modern-b-versus-d4':
+    'Chống 1. d4/Averbakh, phối hợp …d6 + …c5 hoặc …e5 rồi xoay Mã …Ne7 chuẩn bị …f5.',
+  'modern-b-flank-traps':
+    'Gặp 1. b3 không đi máy móc …g6 mà chiếm 1…e5; luôn nhớ Mã g8 canh h6 để bắt lỗi Bh6??.',
+  'modern-b-mastery':
+    'Trong trung–tàn cuộc Phòng thủ Hiện đại, kích hoạt Tượng Rồng g7 qua …c5 hoặc …f5 đúng nhịp.',
 }

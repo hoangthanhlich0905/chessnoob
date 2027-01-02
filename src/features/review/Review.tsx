@@ -5,17 +5,24 @@ import { sources } from '@engine/catalog'
 import { due, daily, freeze, day } from '@engine/fsrs.engine'
 import { edit } from '@engine/storage.db'
 import { ChevronRight, Layers, Pause, Play } from 'lucide-react'
+const tabs = {
+  all: 'Tất cả',
+  cards: 'Lý thuyết',
+  practice: 'Thực hành',
+  hard: 'Hay sai',
+} as const
+
 export default function Review() {
   const p = useP(),
     ts = useTs(),
-    mode = useParams().side ?? 'all',
-    ss = sources(ts)
+    rawMode = useParams().side ?? 'all',
+    mode = rawMode in tabs ? rawMode : 'all',
+    ss = sources(ts.filter((t) => !t.side))
   function matches(x: (typeof ss)[number]) {
     return (
       mode === 'all' ||
-      mode === x.track.side ||
       (mode === 'cards' && x.track.id === 'mindset') ||
-      (mode === 'practice' && !x.track.side && x.track.id !== 'mindset') ||
+      (mode === 'practice' && x.track.id !== 'mindset') ||
       (mode === 'hard' && p.cards[x.lesson.id].misses >= 3)
     )
   }
@@ -50,14 +57,7 @@ export default function Review() {
         </button>
       </div>
       <div className="tabs wrap" data-guide="review">
-        {Object.entries({
-          all: 'Tất cả',
-          white: 'Trắng',
-          black: 'Đen',
-          cards: 'Lý thuyết',
-          practice: 'Thực hành',
-          hard: 'Hay sai',
-        }).map(([k, v]) => (
+        {Object.entries(tabs).map(([k, v]) => (
           <Link
             key={k}
             to={'/review/' + k}

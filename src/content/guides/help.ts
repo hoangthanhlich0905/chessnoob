@@ -32,7 +32,7 @@ export const help = {
   ),
   wings: tip(
     'Hai bên độc lập',
-    'Tiến độ và lịch ôn bên Trắng và bên Đen tách riêng hoàn toàn.',
+    'Tiến độ bên Trắng và bên Đen tách riêng hoàn toàn.',
     'Chọn bên muốn luyện rồi mở từng biến để học và đánh lại.',
   ),
   pgn: tip(
@@ -42,7 +42,7 @@ export const help = {
   ),
   review: tip(
     'Ôn tập ngắt quãng',
-    'Tự nhắc lại đúng các bài và biến khai cuộc bạn dễ quên.',
+    'Tự nhắc lại đúng các bài lý thuyết và thực hành bạn dễ quên.',
     'Giải quyết bài đến hạn mỗi ngày để giữ phản xạ.',
   ),
   radar: tip(
@@ -83,7 +83,7 @@ export const help = {
   mastery: tip(
     'Mức tinh thông',
     'Đo độ chắc tay từ Mới bắt đầu đến Tinh thông.',
-    'Ôn đúng lịch và tự đi không gợi ý để lên mức cao nhất.',
+    'Tự đi chuẩn không gợi ý qua các biến để lên mức cao nhất.',
   ),
   drill: tip(
     'Học nước vs. Luyện thuộc',

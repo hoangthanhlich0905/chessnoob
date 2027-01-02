@@ -36,18 +36,28 @@ export function enqueue(p: Progress, id: string) {
   c.card.due = new Date()
   p.cards[id] = c
 }
-export function study(p: Progress, id: string, grade: Grade, review = false) {
-  const now = new Date(),
-    old = p.cards[id]
-  const card = scheduler.next(
-    old?.card ?? createEmptyCard(now),
-    now,
-    grade,
-  ).card
-  p.cards[id] = {
-    card,
-    lastReviewAt: +now,
-    misses: (old?.misses ?? 0) + (grade === 1 ? 1 : 0),
+export function study(
+  p: Progress,
+  id: string,
+  grade: Grade,
+  review = false,
+  schedule = true,
+) {
+  if (schedule) {
+    const now = new Date(),
+      old = p.cards[id]
+    const card = scheduler.next(
+      old?.card ?? createEmptyCard(now),
+      now,
+      grade,
+    ).card
+    p.cards[id] = {
+      card,
+      lastReviewAt: +now,
+      misses: (old?.misses ?? 0) + (grade === 1 ? 1 : 0),
+    }
+  } else {
+    delete p.cards[id]
   }
   if (grade > 1) p.mastery[id] = Math.min(3, (p.mastery[id] || 0) + 1)
   p.last = id
@@ -64,9 +74,12 @@ export function freeze(p: Progress) {
     }
   p.settings.freeze = then ? 0 : Date.now()
 }
-export const due = (p: Progress) =>
+export const due = (p: Progress, eligible?: Set<string>) =>
   p.settings.freeze
     ? []
     : Object.keys(p.cards)
-        .filter((k) => +p.cards[k].card.due <= Date.now())
+        .filter(
+          (k) =>
+            (!eligible || eligible.has(k)) && +p.cards[k].card.due <= Date.now(),
+        )
         .sort((a, b) => +p.cards[a].card.due - +p.cards[b].card.due)

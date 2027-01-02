@@ -212,7 +212,13 @@ export function feedback(s: OpeningMoveStep, san: string) {
 export const initial = (v: OpeningVariation) =>
   v.moves[0].actor === 'user' ? 0 : 1
 
-const ITALIAN_STEM = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4']
+const OPENING_STEMS = [
+  ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'],
+  ['c4', 'e5', 'Nc3', 'Nc6', 'g3'],
+  ['c4', 'e5', 'Nc3', 'Nf6', 'g3'],
+  ['c4', 'c5', 'Nf3', 'Nf6', 'Nc3'],
+  ['e4', 'g6', 'd4', 'Bg7', 'Nc3', 'd6'],
+]
 
 // Vào thẳng đúng điểm rẽ nhánh (hoặc ngay sau nước rẽ nhánh của đối thủ) mà không tele lùi về nước cũ đã học.
 export function branchStart(
@@ -226,11 +232,11 @@ export function branchStart(
   let shared = 0
   if (div) {
     shared = div.ply
-  } else if (
-    !v.startFen &&
-    ITALIAN_STEM.every((san, idx) => v.moves[idx]?.san === san)
-  ) {
-    shared = ITALIAN_STEM.length
+  } else if (!v.startFen) {
+    const stem = OPENING_STEMS.find((s) =>
+      s.every((san, idx) => v.moves[idx]?.san === san),
+    )
+    if (stem) shared = stem.length
   }
 
   if (shared <= base) return base

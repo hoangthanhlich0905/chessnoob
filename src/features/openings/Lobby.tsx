@@ -9,7 +9,6 @@ import { percent, missing } from '@engine/unlock.engine'
 import { edit } from '@engine/storage.db'
 import { imported } from '@engine/pgn-importer'
 import { sources } from '@engine/catalog'
-import { due } from '@engine/fsrs.engine'
 export default function Lobby() {
   const side = useParams().side === 'black' ? 'black' : 'white',
     ts = useTs(),
@@ -20,8 +19,7 @@ export default function Lobby() {
     [title, name] = useState(''),
     [err, msg] = useState('')
   const list = ts.filter((t) => t.side === side),
-    ss = sources(list),
-    n = due(p).filter((id) => ss.some((s) => s.lesson.id === id)).length
+    ss = sources(list)
   function submit() {
     try {
       const pack = {
@@ -81,10 +79,9 @@ export default function Lobby() {
               bài tinh thông
               <Help topic="mastery" />
             </h2>
-            <small>{n} bài đến hạn ôn</small>
-            <Link className="btn bannerAction" to={'/review/' + side}>
-              Ôn tập <ArrowRight size={16} />
-            </Link>
+            <small>
+              {list.length} khai cuộc · {ss.length} bài luyện
+            </small>
           </>
         ) : (
           <>

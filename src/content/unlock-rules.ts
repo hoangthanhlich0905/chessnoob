@@ -52,4 +52,12 @@ chain(
   'italian-w',
   'foundation pianissimo sharp classical two-knights traps gambits sidelines mastery',
 )
+chain(
+  'english-w',
+  'foundation reversed botvinnik symmetrical indian sidelines mastery',
+)
+chain(
+  'modern-b',
+  'foundation attack150 austrian variants versus-d4 flank-traps mastery',
+)
 export default rules

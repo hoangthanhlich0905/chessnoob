@@ -357,6 +357,35 @@ const exactVisuals: Record<string, VisualBuilder> = {
     { kind: 'threat', to: 'e7', badge: '!', label: 'Vua kẹt giữa bàn ở e7' },
     { kind: 'threat', from: 'c3', to: 'd5', badge: 'x', label: 'Dính ngay Nd5# chiếu bí!' },
   ],
+  // === ENGLISH OPENING & MODERN DEFENSE EXACT VISUALS ===
+  'white:Nxd4 Bxd4:Qxd4': () => [
+    { kind: 'threat', to: 'd4', badge: '!', label: 'Thí Hậu nhử Mã Đen ăn vào d4' },
+    { kind: 'plan', from: 'd5', to: 'f6', badge: '1', label: 'Nếu …Nxd4 sẽ chiếu ngay Nf6+' },
+    { kind: 'plan', from: 'g5', to: 'h6', badge: '2', label: 'rồi tung Bh6# chiếu bí!' },
+  ],
+  'white:Qxd4 Nxd4:Nf6+': () => [
+    { kind: 'threat', from: 'f6', to: 'e8', badge: '!', label: 'Chiếu ép Vua Đen vào góc f8' },
+    { kind: 'plan', from: 'g5', to: 'h6', badge: 'star', label: 'Dọn đường cho nước chiếu bí Bh6#' },
+  ],
+  'white:Nf6+ Kf8:Bh6#': () => [
+    { kind: 'threat', from: 'h6', to: 'f8', badge: '!', label: 'Chiếu bí kiểu Khai cuộc Anh!' },
+    { kind: 'threat', from: 'f6', to: 'e8', badge: 'x', label: 'Mã f6 khóa kín đường thoát của Vua' },
+  ],
+  'black:Qd2 Nd7:Bxh6': () => [
+    { kind: 'threat', to: 'h6', badge: '!', label: 'Chớp lỗi! Mã g8 vẫn đang canh ô h6' },
+    { kind: 'plan', from: 'g8', to: 'h6', badge: 'star', label: 'Nếu Trắng ăn Qxh6?? sẽ mất trắng Hậu!' },
+  ],
+  'black:Bh6 Bxh6:Nxh6': () => [
+    { kind: 'threat', to: 'h6', badge: '!', label: 'Ăn gọn Hậu Trắng nhờ trì hoãn …Nf6!' },
+  ],
+  'black:c5 dxc5:Qa5': () => [
+    { kind: 'threat', from: 'a5', to: 'e1', badge: '!', label: 'Ghim Mã c3 vào Vua Trắng' },
+    { kind: 'threat', from: 'a5', to: 'c5', badge: 'x', label: 'Đòi ăn lại tốt c5 với nhịp đẹp' },
+  ],
+  'black:c5 dxc5:Bxc3+': () => [
+    { kind: 'threat', from: 'c3', to: 'e1', badge: '!', label: 'Chiếu phá nát cấu trúc tốt cánh hậu' },
+    { kind: 'plan', from: 'd8', to: 'a5', badge: 'star', label: 'Tiếp theo tung Hậu Qa5 đánh kép tốt c' },
+  ],
 }
 
 const sideVisuals: Record<string, VisualBuilder> = {
@@ -697,6 +726,93 @@ const sideVisuals: Record<string, VisualBuilder> = {
   'white:Rxe8+': () => [
     { kind: 'threat', from: 'e8', to: 'g8', badge: '!', label: 'Đổi Xe có chiếu giành cột e' },
   ],
+  'white:c4': () => [
+    { kind: 'control', from: 'c4', to: 'd5', badge: 'shield', label: 'Kiểm soát ô trung tâm d5 từ sườn' },
+    { kind: 'plan', from: 'b1', to: 'c3', badge: 'star', label: 'Mở đường cho Mã c3 chồng lực lên d5' },
+  ],
+  'white:g3': () => [
+    { kind: 'plan', from: 'f1', to: 'g2', badge: 'star', label: 'Mở ổ fianchetto cho Tượng sáng g2' },
+    { kind: 'control', from: 'g2', to: 'd5', badge: 'shield', label: 'Chuẩn bị bắn xuyên đường chéo dài' },
+  ],
+  'white:Bg2': () => [
+    { kind: 'control', from: 'g2', to: 'd5', badge: 'star', label: 'Khẩu pháo đường chéo dài nhắm d5' },
+    { kind: 'threat', from: 'g2', to: 'b7', badge: 'x', label: 'Gây áp lực dài hạn lên cánh hậu Đen' },
+  ],
+  'white:Nge2': () => [
+    { kind: 'control', from: 'e2', to: 'd4', badge: 'shield', label: 'Giữ thoáng đường chéo Tượng g2' },
+    { kind: 'plan', from: 'f2', to: 'f4', badge: 'star', label: 'Mở đường sẵn cho đòn phá cánh vua f4' },
+  ],
+  'white:Rb1': () => [
+    { kind: 'plan', from: 'b2', to: 'b4', badge: 'star', label: 'Yểm trợ đòn đẩy bão tốt cánh hậu b4' },
+    { kind: 'control', from: 'b1', to: 'b7', badge: 'shield', label: 'Rời khỏi đường chéo Tượng Đen' },
+  ],
+  'white:a3': () => [
+    { kind: 'control', from: 'a3', to: 'b4', badge: 'shield', label: 'Ngăn quân Đen ghim hoặc nhảy b4' },
+    { kind: 'plan', from: 'b2', to: 'b4', badge: 'star', label: 'Chuẩn bị mở rộng cánh hậu bằng b4' },
+  ],
+  'white:b3': () => [
+    { kind: 'plan', from: 'c1', to: 'b2', badge: 'star', label: 'Chuẩn bị đặt Tượng lên đường chéo a1–h8' },
+    { kind: 'control', from: 'b3', to: 'c4', badge: 'shield', label: 'Củng cố tốt cánh hậu c4' },
+  ],
+  'white:Bb2': () => [
+    { kind: 'control', from: 'b2', to: 'e5', badge: 'star', label: 'Tượng kiểm soát đường chéo trung tâm' },
+    { kind: 'threat', from: 'b2', to: 'g7', badge: 'x', label: 'Nhắm xuyên về phía cánh vua Đen' },
+  ],
+  'white:Qc2': () => [
+    { kind: 'control', from: 'c2', to: 'c3', badge: 'shield', label: 'Bảo vệ Mã c3 tránh bị đôi tốt' },
+    { kind: 'plan', from: 'c2', to: 'c6', badge: 'star', label: 'Kiểm soát cột c nửa mở' },
+  ],
+  'white:Qd3': () => [
+    { kind: 'control', from: 'd3', to: 'd6', badge: 'shield', label: 'Né đường chéo Tượng Đen & nhường d1 cho Xe' },
+  ],
+  'white:Rd1': () => [
+    { kind: 'threat', from: 'd1', to: 'd6', badge: 'x', label: 'Tập trung hỏa lực cột d lên tốt d6' },
+  ],
+  'white:f4': () => [
+    { kind: 'threat', from: 'f4', to: 'e5', badge: '!', label: 'Đòn phá cánh vua Botvinnik đánh e5' },
+    { kind: 'plan', from: 'f1', to: 'f7', badge: 'star', label: 'Sẵn sàng mở cột f cho Xe tấn công' },
+  ],
+  'white:f3': () => [
+    { kind: 'threat', from: 'f3', to: 'e4', badge: '!', label: 'Phá tốt e4 lấn sâu của Đen' },
+    { kind: 'control', from: 'f3', to: 'g4', badge: 'shield', label: 'Chặn quân Đen xâm nhập g4' },
+  ],
+  'white:cxd5': () => [
+    { kind: 'threat', to: 'd5', badge: 'x', label: 'Đổi tốt cánh lấy tốt trung tâm Đen' },
+    { kind: 'plan', from: 'a1', to: 'c1', badge: 'star', label: 'Mở cột c cho Xe Trắng kiểm soát' },
+  ],
+  'white:Qxc3': () => [
+    { kind: 'control', to: 'c3', badge: 'shield', label: 'Giữ nguyên cấu trúc tốt cánh hậu sạch sẽ' },
+    { kind: 'control', from: 'c3', to: 'g7', badge: 'star', label: 'Tạo áp lực trên đường chéo lớn' },
+  ],
+  'white:Qxd4': () => [
+    { kind: 'control', to: 'd4', badge: 'star', label: 'Hậu chiếm trung tâm kiểm soát toàn bàn cờ' },
+  ],
+  'white:Ndb5': () => [
+    { kind: 'threat', from: 'b5', to: 'd6', badge: '!', label: 'Uy hiếp ô yếu d6' },
+    { kind: 'threat', from: 'b5', to: 'c7', badge: 'x', label: 'Dọa nhảy c7 đánh chĩa cánh hậu' },
+  ],
+  'white:Ne4': () => [
+    { kind: 'plan', from: 'e4', to: 'c5', badge: 'star', label: 'Mở đường chéo Tượng g2 & nhắm ô c5' },
+    { kind: 'threat', from: 'e4', to: 'd6', badge: 'x', label: 'Gây áp lực lên trung tâm Đen' },
+  ],
+  'white:Nd2': () => [
+    { kind: 'control', from: 'g2', to: 'b7', badge: 'star', label: 'Mở thông hoàn toàn đường chéo Tượng g2' },
+    { kind: 'plan', from: 'd2', to: 'c4', badge: '1', label: 'Sẵn sàng chuyển Mã sang c4 hoặc e4' },
+  ],
+  'white:Nd4': () => [
+    { kind: 'control', to: 'd4', badge: 'shield', label: 'Rút Mã về trung tâm an toàn' },
+    { kind: 'plan', from: 'd4', to: 'c2', badge: 'star', label: 'Sẵn sàng xoay về c2 giữ vững cấu trúc' },
+  ],
+  'white:Nf6+': ({ after }) => [
+    { kind: 'threat', from: 'f6', to: findKing(after, 'b') ?? 'e8', badge: '!', label: 'Chiếu ép Vua Đen vào thế bí' },
+  ],
+  'white:Bh6#': () => [
+    { kind: 'threat', from: 'h6', to: 'f8', badge: '!', label: 'Chiếu bí tuyệt đẹp trên đường chéo đen!' },
+  ],
+  'white:exd4': () => [
+    { kind: 'plan', from: 'f1', to: 'e1', badge: 'star', label: 'Mở cột e nửa mở cho Xe Trắng' },
+    { kind: 'control', from: 'd4', to: 'c5', badge: 'shield', label: 'Kiểm soát trung tâm vững chắc' },
+  ],
 
   // === BLACK MOVES ===
   'black:e5': () => [
@@ -728,15 +844,22 @@ const sideVisuals: Record<string, VisualBuilder> = {
   'black:a6': ({ after }) => [
     ...(hasPiece(after, 'c5', 'b', 'b')
       ? [{ kind: 'plan' as const, from: 'c5', to: 'a7', badge: 'star' as const, label: 'Mở ô rút lui a7 cho Tượng c5' }]
-      : [{ kind: 'plan' as const, to: 'a7', badge: 'star' as const, label: 'Giữ sẵn tổ rút lui a7' }]),
-    { kind: 'control', from: 'a6', to: 'b5', badge: 'shield', label: 'Hạn chế quân Trắng vào b5' },
+      : hasPiece(after, 'g7', 'b', 'b')
+        ? [{ kind: 'plan' as const, from: 'b7', to: 'b5', badge: 'star' as const, label: 'Chuẩn bị đẩy bão tốt cánh hậu …b5' }]
+        : [{ kind: 'plan' as const, to: 'a7', badge: 'star' as const, label: 'Giữ sẵn tổ rút lui a7' }]),
+    { kind: 'control', from: 'a6', to: 'b5', badge: 'shield', label: 'Kiểm soát ô b5 bên cánh hậu' },
   ],
   'black:a5': () => [
     { kind: 'control', from: 'a5', to: 'b4', badge: 'shield', label: 'Khóa cánh hậu, ngăn b4' },
     { kind: 'control', to: 'a4', label: 'Cố định tốt a4 của Trắng' },
   ],
-  'black:b5': () => [
-    { kind: 'threat', from: 'b5', to: 'c4', badge: '!', label: 'Đuổi thẳng Tượng c4 cướp nhịp' },
+  'black:b5': ({ after }) => [
+    ...(hasPiece(after, 'c4', 'w', 'b')
+      ? [{ kind: 'threat' as const, from: 'b5', to: 'c4', badge: '!' as const, label: 'Đuổi thẳng Tượng c4 cướp nhịp' }]
+      : [
+          { kind: 'plan' as const, from: 'b5', to: 'b4', badge: 'star' as const, label: 'Chuẩn bị đẩy …b4 đuổi Mã c3' },
+          { kind: 'plan' as const, from: 'c8', to: 'b7', badge: '1' as const, label: 'Mở ổ đặt Tượng b7 nhắm e4' },
+        ]),
   ],
   'black:c6': ({ after }) => [
     ...(hasPiece(after, 'b5', 'w', 'b')
@@ -756,14 +879,26 @@ const sideVisuals: Record<string, VisualBuilder> = {
     { kind: 'plan', from: 'f8', to: 'f2', badge: 'star', label: 'Mở thông cột f cho Xe f8!' },
     { kind: 'control', from: 'e6', to: 'd5', badge: 'shield', label: 'Tăng lực bảo vệ ô d5' },
   ],
-  'black:g6': () => [
-    { kind: 'control', from: 'g6', to: 'f5', badge: 'shield', label: 'Chặn Hậu/Mã Trắng vào f5' },
-    { kind: 'threat', to: 'h6', badge: '!', label: 'Cẩn thận yếu ô đen & Bxh6!' },
-  ],
-  'black:h5': () => [
-    { kind: 'threat', from: 'h8', to: 'h2', badge: '!', label: 'Bẫy Cần Câu: mở toang cột h!' },
-    { kind: 'plan', from: 'd8', to: 'h4', badge: 'star', label: 'Dọa tung Hậu h4 chiếu bí' },
-  ],
+  'black:g6': ({ before }) =>
+    hasPiece(before, 'g8', 'b', 'k')
+      ? [
+          { kind: 'control', from: 'g6', to: 'f5', badge: 'shield', label: 'Chặn Hậu/Mã Trắng vào f5' },
+          { kind: 'threat', to: 'h6', badge: '!', label: 'Cẩn thận yếu ô đen & Bxh6!' },
+        ]
+      : [
+          { kind: 'plan', from: 'f8', to: 'g7', badge: 'star', label: 'Mở ổ fianchetto cho Tượng Rồng g7' },
+          { kind: 'control', from: 'g7', to: 'd4', badge: 'shield', label: 'Chuẩn bị bắn xuyên trung tâm từ xa' },
+        ],
+  'black:h5': ({ after }) =>
+    hasPiece(after, 'h4', 'w', 'p') || hasPiece(after, 'g7', 'b', 'b')
+      ? [
+          { kind: 'control', from: 'h5', to: 'g4', badge: 'shield', label: 'Khóa cứng bão tốt cánh vua Trắng' },
+          { kind: 'control', to: 'h4', badge: 'star', label: 'Chặn cột h để rảnh tay công cánh hậu' },
+        ]
+      : [
+          { kind: 'threat', from: 'h8', to: 'h2', badge: '!', label: 'Bẫy Cần Câu: mở toang cột h!' },
+          { kind: 'plan', from: 'd8', to: 'h4', badge: 'star', label: 'Dọa tung Hậu h4 chiếu bí' },
+        ],
   'black:h6': () => [
     { kind: 'control', from: 'h6', to: 'g5', badge: 'shield', label: 'Ngăn quân Trắng nhảy g5' },
     { kind: 'control', to: 'f7', label: 'Giảm đe dọa lên điểm yếu f7' },
@@ -981,6 +1116,83 @@ const sideVisuals: Record<string, VisualBuilder> = {
   ],
   'black:Rxe8': () => [
     { kind: 'control', from: 'e8', to: 'e1', badge: 'shield', label: 'Giữ quyền kiểm soát cột e mở' },
+  ],
+  'black:Bg7': () => [
+    { kind: 'control', from: 'g7', to: 'd4', badge: 'star', label: 'Tượng Rồng ngắm thẳng trung tâm d4' },
+    { kind: 'threat', from: 'g7', to: 'b2', badge: 'x', label: 'Gây áp lực xuyên tới cánh hậu Trắng' },
+  ],
+  'black:b4': ({ after }) => [
+    ...(hasPiece(after, 'c3', 'w', 'n')
+      ? [{ kind: 'threat' as const, from: 'b4', to: 'c3', badge: '!' as const, label: 'Đuổi Mã c3 làm lung lay tốt e4' }]
+      : [{ kind: 'control' as const, from: 'b4', to: 'c3', badge: 'shield' as const, label: 'Chiếm đất cánh hậu & kẹp ô c3' }]),
+  ],
+  'black:Bb7': () => [
+    { kind: 'threat', from: 'b7', to: 'e4', badge: 'x', label: 'Tượng b7 bắn thẳng vào gốc tốt e4' },
+    { kind: 'control', from: 'b7', to: 'd5', badge: 'shield', label: 'Cặp Tượng đôi kẹp chặt trung tâm' },
+  ],
+  'black:Nd7': () => [
+    { kind: 'plan', from: 'c7', to: 'c5', badge: 'star', label: 'Hỗ trợ đòn phá trung tâm …c5' },
+    { kind: 'control', from: 'd7', to: 'e5', badge: 'shield', label: 'Giữ thoáng đường chéo Tượng g7' },
+  ],
+  'black:Nbd7': () => [
+    { kind: 'control', from: 'd7', to: 'e5', badge: 'shield', label: 'Hỗ trợ tốt e5 không chắn Tượng g7' },
+  ],
+  'black:c5': () => [
+    { kind: 'threat', from: 'c5', to: 'd4', badge: '!', label: 'Phá trực diện trung tâm d4 của Trắng' },
+    { kind: 'plan', from: 'g7', to: 'b2', badge: 'star', label: 'Mở đường cho Tượng Rồng g7 bùng nổ' },
+  ],
+  'black:b6': () => [
+    { kind: 'plan', from: 'c8', to: 'b7', badge: 'star', label: 'Mở ổ đặt Tượng cánh hậu lên b7' },
+    { kind: 'control', from: 'b6', to: 'c5', badge: 'shield', label: 'Gia cố tuyến phòng thủ cánh hậu' },
+  ],
+  'black:Qa5': () => [
+    { kind: 'threat', from: 'a5', to: 'e1', badge: '!', label: 'Ghim Mã c3 vào Vua Trắng' },
+    { kind: 'threat', from: 'a5', to: 'c5', badge: 'x', label: 'Tạo áp lực kép cánh hậu & trung tâm' },
+  ],
+  'black:Qb6': () => [
+    { kind: 'threat', from: 'b6', to: 'b2', badge: '!', label: 'Đánh thẳng điểm yếu b2 của London' },
+    { kind: 'threat', from: 'b6', to: 'd4', badge: 'x', label: 'Chồng áp lực lên tốt trung tâm d4' },
+  ],
+  'black:Qxc5': () => [
+    { kind: 'control', from: 'c5', to: 'f2', badge: 'star', label: 'Thu hồi tốt c5 & kiểm soát đường chéo a7–g1' },
+  ],
+  'black:Rc8': () => [
+    { kind: 'plan', from: 'c7', to: 'c5', badge: 'star', label: 'Chuẩn bị phá …c5 mở cột c đánh Vua O-O-O' },
+    { kind: 'threat', from: 'c8', to: 'c1', badge: 'x', label: 'Xe ngắm thẳng trục Vua cánh hậu' },
+  ],
+  'black:Bxh6': () => [
+    { kind: 'threat', to: 'h6', badge: '!', label: 'Đổi Tượng nhử bẫy Mã g8 canh sẵn h6' },
+  ],
+  'black:Nxh6': () => [
+    { kind: 'threat', to: 'h6', badge: '!', label: 'Thu hoạch trọn quân tại ô h6!' },
+  ],
+  'black:Bxc3+': () => [
+    { kind: 'threat', from: 'c3', to: 'e1', badge: '!', label: 'Chiếu phá vỡ cấu trúc tốt cánh hậu' },
+  ],
+  'black:Bxf3': () => [
+    { kind: 'threat', to: 'f3', badge: 'x', label: 'Xóa quân Mã đang bảo vệ ô d4' },
+    { kind: 'plan', from: 'c6', to: 'd4', badge: 'star', label: 'Mở đường cắm Mã vào d4' },
+  ],
+  'black:cxd4': () => [
+    { kind: 'threat', to: 'd4', badge: 'x', label: 'Phá tốt trung tâm d4 của Trắng' },
+    { kind: 'plan', from: 'a8', to: 'c8', badge: 'star', label: 'Mở cột c cho Xe phản công' },
+  ],
+  'black:dxe4': () => [
+    { kind: 'threat', to: 'e4', badge: 'x', label: 'Mở trung tâm giải phóng quân nhẹ Đen' },
+  ],
+  'black:Nh6': () => [
+    { kind: 'plan', from: 'h6', to: 'f5', badge: '1', label: 'Xoay Mã qua f5 đánh thẳng vào d4' },
+    { kind: 'plan', from: 'f5', to: 'd4', badge: '2', label: 'Tập trung lực đánh sập chốt d4' },
+  ],
+  'black:Na6': () => [
+    { kind: 'plan', from: 'a6', to: 'c7', badge: 'star', label: 'Né chắn Tượng g7 & chuẩn bị xoay vào trung tâm' },
+  ],
+  'black:Nbc6': () => [
+    { kind: 'control', from: 'c6', to: 'd4', badge: 'shield', label: 'Gây áp lực lên trung tâm d4' },
+    { kind: 'plan', from: 'f7', to: 'f5', badge: 'star', label: 'Sẵn sàng đẩy …f5 phản công cánh vua' },
+  ],
+  'black:Nce7': () => [
+    { kind: 'plan', from: 'f7', to: 'f5', badge: 'star', label: 'Rút Mã mở đường tung đòn phá …f5' },
   ],
 }
 

@@ -13,7 +13,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useP, useTs, path, Locked, Pop, Bar } from '@shared/ui'
 import { percent, missing } from '@engine/unlock.engine'
-import { sources } from '@engine/catalog'
+import { sources, reviewableIds } from '@engine/catalog'
 import type { Track } from '@models/track.types'
 import { daily, due, day } from '@engine/fsrs.engine'
 import { aims, chessmen } from '@content/preferences'
@@ -87,7 +87,7 @@ export default function Home() {
   const [group, choose] = useState(
     current.track.side ? groups[0] : current.track.group,
   )
-  const count = due(p).length,
+  const count = due(p, reviewableIds(ts)).length,
     bypassAttempt = p.attempts.find((a) => !a.end && a.bypass)
   const tracks = normal.filter((t) => t.group === group)
   return (

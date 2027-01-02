@@ -29,14 +29,14 @@ export default function Lesson() {
     returnPath.startsWith('/exam/run/' + a.id + '/'),
   )
   const back = sourceExam ? returnPath : undefined,
-    review = params.has('review')
+    review = !s?.track.side && params.has('review')
   const [index, set] = useState(0),
     [answer, result] = useState<Answer>(),
     [stage, change] = useState(review ? 'review' : 'read'),
     [drill, mode] = useState(params.has('drill') || review),
     [variant, select] = useState(() => {
       const n = s?.lesson.lines?.length ?? 1
-      return (p.cards[id]?.card.reps ?? 0) % n
+      return ((s?.track.side ? p.mastery[id] : p.cards[id]?.card.reps) ?? 0) % n
     }),
     [playing, play] = useState(false),
     [game, watch] = useState(-1),
@@ -63,8 +63,9 @@ export default function Lesson() {
     )
   function finish(grade: Grade = 3, hadMistake = missed) {
     edit((d) => {
-      study(d, id, hadMistake && grade > 2 ? 2 : grade, review)
-      if (hadMistake && grade !== 1) d.cards[id].misses++
+      study(d, id, hadMistake && grade > 2 ? 2 : grade, review, !t.side)
+      if (!t.side && hadMistake && grade !== 1 && d.cards[id])
+        d.cards[id].misses++
     })
     change('done')
   }

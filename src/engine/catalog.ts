@@ -16,6 +16,8 @@ export const sources = (ts: Track[]): Source[] =>
       unit.lessons.map((lesson) => ({ track, unit, lesson })),
     ),
   )
+export const reviewableIds = (ts: Track[]) =>
+  new Set(sources(ts.filter((t) => !t.side)).map((s) => s.lesson.id))
 export const origin = ({ track, unit, lesson }: Source) => ({
   trackId: track.id,
   unitId: unit.id,

@@ -15,7 +15,7 @@ import {
   TASK_GUIDES,
 } from '@content/plan/guides'
 import { day, due } from './fsrs.engine'
-import { sources } from './catalog'
+import { sources, reviewableIds } from './catalog'
 import { missing } from './unlock.engine'
 import { estimateCoachingStage } from './platforms.service'
 
@@ -157,7 +157,7 @@ export function getDailyChecklist(
   )
   const focus = FOCUS_AREAS[plan.focusArea] ?? FOCUS_AREAS.safety
   const nextLesson = pickNextLesson(p, ts, focus.trackId)
-  const dueCount = due(p).length
+  const dueCount = due(p, reviewableIds(ts)).length
   const stage = estimateCoachingStage(p)
 
   const items: DailyChecklistItem[] = []

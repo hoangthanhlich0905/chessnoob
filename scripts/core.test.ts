@@ -3,8 +3,8 @@ import { help, tourStops } from '@content/guides/help'
 import { boardPractice } from '@engine/board-practice'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defs, load, sources } from '@engine/catalog'
-import { day, study, daily, streak, freeze, due } from '@engine/fsrs.engine'
+import { defs, load, sources, reviewableIds } from '@engine/catalog'
+import { day, study, daily, streak, freeze, due, enqueue } from '@engine/fsrs.engine'
 import { fresh, migrate } from '@engine/storage.migrations'
 import { pack, unpack, merge } from '@engine/backup.service'
 import { imported } from '@engine/pgn-importer'
@@ -101,41 +101,65 @@ test('Tiến độ cũ, sao lưu và gộp giữ dấu đã xem giới thiệu',
 
 const t = (id: string) => ts.find((x) => x.id === id)!
 
-test('Khai cuộc Trắng tự động mở khóa tuần tự không cần điều kiện chéo, tạm trống Bên Đen và không lặp biến', () => {
-  const p = fresh(),
-    w = t('italian-white')
-  assert.deepEqual([w.units.length, sources([w]).length], [9, 44])
-  assert.equal(ts.filter((x) => x.side === 'black').length, 0)
-  for (let i = 0; i < w.units.length; i++) {
-    assert.equal(
-      missing(p, ts, w, w.units[i]).length,
-      0,
-      `Chương ${w.units[i].id} phải tự mở sau khi xong chương trước`,
-    )
-    for (const l of w.units[i].lessons) study(p, l.id, 3)
-  }
-  assert.equal(percent(p, w), 100)
+test('Các khai cuộc Trắng & Đen tự động mở khóa tuần tự không cần điều kiện chéo, không lặp biến và kết thúc ở nước người học', () => {
+  const expected: Array<[string, 'white' | 'black', number, number]> = [
+    ['italian-white', 'white', 9, 44],
+    ['english-white', 'white', 7, 28],
+    ['modern-black', 'black', 7, 28],
+  ]
+  assert.equal(ts.filter((x) => x.side === 'white').length, 2)
+  assert.equal(ts.filter((x) => x.side === 'black').length, 1)
 
-  // Không có hai biến khai cuộc nào trùng nguyên văn chuỗi nước đi
   const seenLines = new Map<string, string>()
-  for (const s of sources([w])) {
-    for (const v of s.lesson.lines ?? []) {
-      const key = (v.startFen ?? '') + '|' + v.moves.map((m) => m.san).join(' ')
-      assert(
-        !seenLines.has(key),
-        `Biến khai cuộc bị trùng giữa ${seenLines.get(key)} và ${v.id}`,
+  for (const [id, side, unitCount, lessonCount] of expected) {
+    const p = fresh(),
+      tr = t(id)
+    assert.equal(tr.side, side)
+    assert.deepEqual([tr.units.length, sources([tr]).length], [unitCount, lessonCount])
+    for (let i = 0; i < tr.units.length; i++) {
+      assert.equal(
+        missing(p, ts, tr, tr.units[i]).length,
+        0,
+        `Chương ${tr.units[i].id} phải tự mở sau khi xong chương trước`,
       )
-      seenLines.set(key, v.id)
-      // Mọi biến mở rộng (trên 5 nước gốc) phải kết thúc ở nước của người học
-      if (v.moves.length > 5) {
-        assert.equal(
-          v.moves.at(-1)?.actor,
-          'user',
-          `Biến ${v.id} kết thúc ở nước của đối thủ`,
+      for (const l of tr.units[i].lessons) study(p, l.id, 3)
+    }
+    assert.equal(percent(p, tr), 100)
+
+    // Không có hai biến khai cuộc nào trùng nguyên văn chuỗi nước đi
+    for (const s of sources([tr])) {
+      for (const v of s.lesson.lines ?? []) {
+        const key = (v.startFen ?? '') + '|' + v.moves.map((m) => m.san).join(' ')
+        assert(
+          !seenLines.has(key),
+          `Biến khai cuộc bị trùng giữa ${seenLines.get(key)} và ${v.id}`,
         )
+        seenLines.set(key, v.id)
+        // Mọi biến mở rộng (trên 5 nước gốc) phải kết thúc ở nước của người học
+        if (v.moves.length > 5) {
+          assert.equal(
+            v.moves.at(-1)?.actor,
+            'user',
+            `Biến ${v.id} kết thúc ở nước của đối thủ`,
+          )
+        }
       }
     }
   }
+
+  // Khai cuộc không tạo thẻ ôn tập FSRS và luôn bị loại khỏi danh sách ôn tập đến hạn
+  const eligible = reviewableIds(ts)
+  const sampleOpening = t('english-white').units[0].lessons[0].id
+  const sampleCore = t('mental-os').units[0].lessons[0].id
+  assert.equal(eligible.has(sampleOpening), false)
+  assert.equal(eligible.has(sampleCore), true)
+  const pr = fresh()
+  enqueue(pr, sampleOpening)
+  enqueue(pr, sampleCore)
+  assert.deepEqual(due(pr, eligible), [sampleCore])
+  study(pr, sampleOpening, 3, false, false)
+  assert.equal(pr.cards[sampleOpening], undefined)
+  assert.equal(pr.mastery[sampleOpening], 1)
 })
 
 test('Nước thay thế, bẫy khai cuộc, vào thẳng điểm rẽ nhánh và dữ liệu tua ngược rẽ nhánh', () => {

@@ -242,14 +242,16 @@ function Report() {
                   >
                     Dịch chuyển học lại ngay
                   </Link>
-                  <button
-                    onClick={() => {
-                      edit((d) => enqueue(d, s.lesson.id))
-                      save(true)
-                    }}
-                  >
-                    {saved ? 'Đã thêm vào ôn tập' : 'Đưa vào ôn tập'}
-                  </button>
+                  {!s.track.side && (
+                    <button
+                      onClick={() => {
+                        edit((d) => enqueue(d, s.lesson.id))
+                        save(true)
+                      }}
+                    >
+                      {saved ? 'Đã thêm vào ôn tập' : 'Đưa vào ôn tập'}
+                    </button>
+                  )}
                 </>
               )}
               <button onClick={() => start(true)}>Thử lại câu này</button>

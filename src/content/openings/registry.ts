@@ -11,6 +11,29 @@ export const WHITE_OPENINGS: TrackDefinition[] = [
     group: 'Khai cuộc',
     load: () => import('./white/italian'),
   },
+  {
+    id: 'english-white',
+    name: 'Khai cuộc Anh',
+    side: 'white',
+    eco: 'A10–A39',
+    preview: 'c4 e5 Nc3 Nf6 g3',
+    icon: 'knight',
+    axis: 1,
+    group: 'Khai cuộc',
+    load: () => import('./white/english'),
+  },
 ]
-export const BLACK_OPENINGS: TrackDefinition[] = []
+export const BLACK_OPENINGS: TrackDefinition[] = [
+  {
+    id: 'modern-black',
+    name: 'Phòng thủ Hiện đại',
+    side: 'black',
+    eco: 'B06 · A40',
+    preview: 'e4 g6 d4 Bg7 Nc3 d6',
+    icon: 'castle',
+    axis: 1,
+    group: 'Khai cuộc',
+    load: () => import('./black/modern'),
+  },
+]
 export const openings = [...WHITE_OPENINGS, ...BLACK_OPENINGS]
